@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SAFE_GIT } from "../head-setup/constants.mjs";
 import { refuse } from "../head-setup/context.mjs";
+import { compare } from "../sort.mjs";
 
 export const REF_PREFIX = "refs/pr-review-chunks";
 
@@ -159,7 +160,7 @@ function listDiffering(git, base, head) {
   return out
     .split("\0")
     .filter((path) => path !== "")
-    .sort();
+    .sort(compare);
 }
 
 // A chunk's base is the head's tree with the chunk's own files as they are at
@@ -194,7 +195,7 @@ function commitChunk(git, plan, chunk, state) {
 
   if (
     listDiffering(git, base, head).join("\0") !==
-    [...chunk.files].sort().join("\0")
+    [...chunk.files].sort(compare).join("\0")
   ) {
     refuse("chunk-mismatch", `chunk ${chunk.index} does not hold its files`);
   }
