@@ -2,12 +2,17 @@ import { posix } from "node:path";
 import { sortBy } from "../sort.mjs";
 
 // A change over SPLIT_OVER lines is reviewed in chunks of about CHUNK_BUDGET
-// lines at most. A review costs about the same whatever the size of its diff,
-// so the budget is the cutoff, which keeps the chunks few. In the one run
-// measured, on 3,500 lines, a single review and two reviews of its halves
-// found the same two seeded defects, and the halves cost over twice as much.
+// lines. Each chunk costs a whole review, so the budget is the cutoff and the
+// chunks stay few. See review/README.md, "Large pull requests".
 export const SPLIT_OVER = 4000;
 export const CHUNK_BUDGET = SPLIT_OVER;
+
+// Past this many chunks the chunks grow instead, so a huge change cannot start
+// reviews without limit.
+export const MAX_CHUNKS = 4;
+
+// A chunk under this share of the target is not worth a review of its own.
+const SCRAP_SHARE = 0.25;
 
 // A cut between two directories is taken when it lies this close to the even
 // cut, as a share of the target chunk size.
@@ -64,8 +69,7 @@ function pickCut(cuts, goal, target) {
 
 // Two goals can land on cuts with the same line count before them, which would
 // leave a chunk with no lines between them, so one cut is kept per line count.
-function pickCuts(cuts, total, budget) {
-  const count = Math.ceil(total / budget);
+function pickCuts(cuts, total, count) {
   const target = total / count;
   const picked = new Map();
 
@@ -89,12 +93,51 @@ function makeChunk(files) {
   };
 }
 
+function joinChunks(first, second) {
+  return {
+    lines: first.lines + second.lines,
+    files: [...first.files, ...second.files],
+  };
+}
+
+// Folds the smallest chunk into the smaller chunk beside it, for as long as
+// the smallest is a scrap.
+function foldScraps(chunks, floor) {
+  let rest = chunks;
+
+  while (rest.length > 1) {
+    const sizes = rest.map((chunk) => chunk.lines);
+    const at = sizes.indexOf(Math.min(...sizes));
+
+    if (sizes[at] >= floor) {
+      break;
+    }
+
+    const before = sizes[at - 1] ?? Number.POSITIVE_INFINITY;
+    const after = sizes[at + 1] ?? Number.POSITIVE_INFINITY;
+    const left = before <= after ? at - 1 : at;
+
+    rest = [
+      ...rest.slice(0, left),
+      joinChunks(rest[left], rest[left + 1]),
+      ...rest.slice(left + 2),
+    ];
+  }
+
+  return rest;
+}
+
 // `files` is every changed file as { path, lines }. Returns the chunks in
 // review order, each { lines, files }, or none when the change is not over the
-// cutoff. Whole files only: a file larger than the budget is a chunk by itself.
+// cutoff. Whole files only, so a file larger than the budget makes its chunk
+// larger than the budget.
 export function planChunks(
   files,
-  { splitOver = SPLIT_OVER, budget = CHUNK_BUDGET } = {},
+  {
+    splitOver = SPLIT_OVER,
+    budget = CHUNK_BUDGET,
+    maxChunks = MAX_CHUNKS,
+  } = {},
 ) {
   const total = files.reduce((sum, file) => sum + file.lines, 0);
 
@@ -103,10 +146,12 @@ export function planChunks(
   }
 
   const ordered = sortBy(files, "path");
-  const cuts = pickCuts(listCuts(ordered, total), total, budget);
+  const count = Math.min(Math.ceil(total / budget), maxChunks);
+  const cuts = pickCuts(listCuts(ordered, total), total, count);
   const edges = [0, ...cuts.map((cut) => cut.index), ordered.length];
-
-  return edges
+  const chunks = edges
     .slice(1)
     .map((edge, index) => makeChunk(ordered.slice(edges[index], edge)));
+
+  return foldScraps(chunks, (total / count) * SCRAP_SHARE);
 }

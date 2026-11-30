@@ -62,12 +62,23 @@ function readPlan(git, baseRef, headRef) {
     files: chunk.files.flatMap((path) => byPath.get(path).paths),
   }));
 
+  const split = chunks.length > 1;
+
+  // git's output is read as UTF-8, and a path that is not UTF-8 comes out
+  // changed, so the script could not name that file to git again.
+  if (
+    split &&
+    changes.some((change) => change.paths.join("").includes("\uFFFD"))
+  ) {
+    refuse("unreadable-path", "a changed path is not valid UTF-8");
+  }
+
   return {
     lines: changes.reduce((sum, change) => sum + change.lines, 0),
     base,
     head,
-    split: chunks.length > 1,
-    chunks: chunks.length > 1 ? chunks : [],
+    split,
+    chunks: split ? chunks : [],
   };
 }
 
@@ -79,12 +90,19 @@ function runPlan(git, args) {
   return { ok: true, ...readPlan(git, args[0], args[1]) };
 }
 
+// `ranges` comes before the chunks and their file lists, so a reader that
+// shows only the start of a long output still has every range.
 function runBuild(git, args) {
-  const result = runPlan(git, args);
+  const { chunks: planned, ...result } = runPlan(git, args);
+  const chunks = result.split
+    ? buildChunks(git, { ...result, chunks: planned })
+    : [];
 
-  return result.split
-    ? { ...result, chunks: buildChunks(git, result) }
-    : result;
+  return {
+    ...result,
+    ranges: chunks.map((chunk) => `${chunk.base}...${chunk.head}`),
+    chunks,
+  };
 }
 
 function runDrop(git, args) {

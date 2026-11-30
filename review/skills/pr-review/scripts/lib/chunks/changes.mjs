@@ -9,25 +9,19 @@ const DIFF = [
   "--no-textconv",
 ];
 
-// pr-size.sh leaves these out of its count with the pathspecs `:!*<suffix>`.
-const UNCOUNTED_SUFFIXES = [
-  ".lock",
-  "package-lock.json",
-  "npm-shrinkwrap.json",
-  "pnpm-lock.yaml",
-  "go.sum",
+// pr-size.sh leaves these out of its count with the same pathspecs.
+const COUNTED = [
+  "--",
+  ".",
+  ":!*.lock",
+  ":!*package-lock.json",
+  ":!*npm-shrinkwrap.json",
+  ":!*pnpm-lock.yaml",
+  ":!*go.sum",
 ];
 
-function isCounted(path) {
-  return !UNCOUNTED_SUFFIXES.some((suffix) => path.endsWith(suffix));
-}
-
 // numstat prints `-` for a binary file, which counts no lines.
-function countLines(added, deleted, path) {
-  if (!isCounted(path)) {
-    return 0;
-  }
-
+function countLines(added, deleted) {
   return (
     (Number.parseInt(added, 10) || 0) + (Number.parseInt(deleted, 10) || 0)
   );
@@ -52,7 +46,7 @@ function parseNumstat(output) {
     changes.push({
       path: paths.at(-1),
       paths,
-      lines: countLines(added, deleted, paths.at(-1)),
+      lines: countLines(added, deleted),
     });
   }
 
@@ -61,7 +55,22 @@ function parseNumstat(output) {
 
 // Every file that differs between the two commits, as { path, paths, lines }:
 // `path` is where the file is at the head, and `paths` adds the old path of a
-// rename.
+// rename. The lines come from a second diff limited as pr-size.sh limits its
+// own, because git pairs renames after it has applied the pathspecs: a file
+// renamed to a lockfile name counts there as deleted.
 export function readChanges(git, base, head) {
-  return parseNumstat(git.text([...DIFF, base, head]));
+  const counted = new Map(
+    parseNumstat(git.text([...DIFF, base, head, ...COUNTED])).map((change) => [
+      change.path,
+      change.lines,
+    ]),
+  );
+
+  return parseNumstat(git.text([...DIFF, base, head])).map((change) => ({
+    ...change,
+    lines: change.paths.reduce(
+      (sum, path) => sum + (counted.get(path) ?? 0),
+      0,
+    ),
+  }));
 }

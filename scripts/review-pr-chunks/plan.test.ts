@@ -2,32 +2,35 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import type { Chunk as BuiltChunk } from "./helpers.ts";
 
 type ChangedFile = { path: string; lines: number };
-type Chunk = { lines: number; files: string[] };
-type Limits = { splitOver?: number; budget?: number };
+type Chunk = Pick<BuiltChunk, "lines" | "files">;
+type Limits = { splitOver?: number; budget?: number; maxChunks?: number };
 type PlanModule = {
   SPLIT_OVER: number;
   CHUNK_BUDGET: number;
+  MAX_CHUNKS: number;
   planChunks: (files: readonly ChangedFile[], limits?: Limits) => Chunk[];
 };
 
-const { SPLIT_OVER, CHUNK_BUDGET, planChunks }: PlanModule = (await import(
-  pathToFileURL(
-    join(
-      import.meta.dirname,
-      "..",
-      "..",
-      "review",
-      "skills",
-      "pr-review",
-      "scripts",
-      "lib",
-      "chunks",
-      "plan.mjs",
-    ),
-  ).href
-)) as PlanModule;
+const { SPLIT_OVER, CHUNK_BUDGET, MAX_CHUNKS, planChunks }: PlanModule =
+  (await import(
+    pathToFileURL(
+      join(
+        import.meta.dirname,
+        "..",
+        "..",
+        "review",
+        "skills",
+        "pr-review",
+        "scripts",
+        "lib",
+        "chunks",
+        "plan.mjs",
+      ),
+    ).href
+  )) as PlanModule;
 
 function makeFiles(...entries: [string, number][]): ChangedFile[] {
   return entries.map(([path, lines]) => ({ path, lines }));
@@ -138,7 +141,70 @@ describe("planChunks", () => {
     ]);
   });
 
-  it("gives a file larger than the budget a chunk of its own", () => {
+  it("never makes more than four chunks, however large the change", () => {
+    const files = makeFiles(
+      ...Array.from({ length: 10 }, (_, index): [string, number] => [
+        `dir${index}/a.ts`,
+        4000,
+      ]),
+    );
+
+    expect(MAX_CHUNKS).toBe(4);
+    expect(planChunks(files).map((chunk) => chunk.lines)).toEqual([
+      8000, 12000, 8000, 12000,
+    ]);
+  });
+
+  it("folds a chunk under a quarter of the target into its neighbour", () => {
+    const files = makeFiles(
+      ["a.ts", 10],
+      ["big.ts", 500],
+      ["c.ts", 100],
+      ["d.ts", 100],
+    );
+
+    // Three chunks with a target of about 237: the even cuts leave a.ts alone
+    // with 10 lines.
+    expect(
+      planChunks(files, { splitOver: 100, budget: 240 }).map(
+        (chunk) => chunk.files,
+      ),
+    ).toEqual([
+      ["a.ts", "big.ts"],
+      ["c.ts", "d.ts"],
+    ]);
+  });
+
+  it("folds a scrap into the smaller of its two neighbours", () => {
+    const files = makeFiles(["a.ts", 400], ["b.ts", 20], ["c.ts", 780]);
+
+    // Three chunks with a target of 400: the cuts fall after a.ts and after
+    // b.ts, which leaves b.ts alone between 400 lines and 780.
+    expect(
+      planChunks(files, { splitOver: 100, budget: 400 }).map(
+        (chunk) => chunk.lines,
+      ),
+    ).toEqual([420, 780]);
+  });
+
+  it("makes one chunk when a single large file leaves only scraps beside it", () => {
+    const files = makeFiles(
+      ["a/a.ts", 10],
+      ["a/b.ts", 10],
+      ["big.ts", 9000],
+      ["c/c.ts", 10],
+      ["c/d.ts", 10],
+    );
+
+    expect(planChunks(files)).toEqual([
+      {
+        lines: 9040,
+        files: ["a/a.ts", "a/b.ts", "big.ts", "c/c.ts", "c/d.ts"],
+      },
+    ]);
+  });
+
+  it("does not split a file, so a large one makes its chunk larger than the budget", () => {
     const files = makeFiles(["a.ts", 50], ["big.ts", 350], ["c.ts", 200]);
 
     expect(planChunks(files, { splitOver: 100, budget: 200 })).toEqual([
@@ -189,6 +255,7 @@ describe("planChunks", () => {
   const limitsArb: fc.Arbitrary<Required<Limits>> = fc.record({
     splitOver: fc.integer({ min: 0, max: 600 }),
     budget: fc.integer({ min: 1, max: 600 }),
+    maxChunks: fc.integer({ min: 1, max: 8 }),
   });
 
   it("puts every file in exactly one chunk, in path order", () => {
@@ -200,6 +267,25 @@ describe("planChunks", () => {
         const sorted = files.map((file) => file.path).sort();
 
         expect(chunks.flatMap((chunk) => chunk.files)).toEqual(sorted);
+      }),
+    );
+  });
+
+  it("leaves no chunk under a quarter of the target beside another one", () => {
+    fc.assert(
+      fc.property(filesArb, limitsArb, (files, limits) => {
+        const chunks = planChunks(files, limits);
+        const total = getTotal(files);
+        const count = Math.min(
+          Math.ceil(total / limits.budget),
+          limits.maxChunks,
+        );
+
+        fc.pre(chunks.length > 1);
+
+        for (const chunk of chunks) {
+          expect(chunk.lines).toBeGreaterThanOrEqual(total / count / 4);
+        }
       }),
     );
   });
@@ -241,15 +327,20 @@ describe("planChunks", () => {
       fc.property(filesArb, limitsArb, (files, limits) => {
         const chunks = planChunks(files, limits);
         const total = getTotal(files);
-        const count = Math.ceil(total / limits.budget);
+        const count = Math.min(
+          Math.ceil(total / limits.budget),
+          limits.maxChunks,
+        );
         const target = total / count;
         const largest = Math.max(...files.map((file) => file.lines));
 
         expect(chunks.length).toBeLessThanOrEqual(Math.max(count, 1));
 
+        // A chunk can take in a scrap from each side, each under a quarter of
+        // the target.
         for (const chunk of chunks) {
           expect(chunk.lines).toBeLessThanOrEqual(
-            target + Math.max(largest, target / 2),
+            target + Math.max(largest, target / 2) + target / 2,
           );
         }
       }),

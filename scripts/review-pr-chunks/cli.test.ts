@@ -1,13 +1,17 @@
-import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   type Chunk,
   commit,
   type Files,
+  findExecutable,
   getChunks,
   getSize,
   git,
+  gitWithInput,
   makeExecutable,
   makeLines,
   makeRepo,
@@ -19,6 +23,13 @@ import {
 registerSandbox();
 
 const REF_PREFIX = "refs/pr-review-chunks";
+const SIGNER: readonly string[] = [
+  "-c",
+  "user.name=t",
+  "-c",
+  "user.email=t@example.com",
+];
+const sshKeygen: string | null = findExecutable("ssh-keygen");
 
 // 4400 changed lines: 2200 under app/ and 2200 under tests/.
 const LARGE_CHANGE: Files = {
@@ -123,6 +134,74 @@ describe("pr-chunks.mjs plan", () => {
     expect(json.lines).toBe(getSize(cwd, moved, head));
   });
 
+  it("counts a file renamed to a lockfile name as pr-size.sh does", () => {
+    const cwd = makeRepo({ "data.txt": makeLines(1500, "data") });
+    const base = git(cwd, "rev-parse", "HEAD");
+
+    git(cwd, "switch", "-q", "-c", "feature");
+    git(cwd, "mv", "data.txt", "data.lock");
+
+    const head = commit(cwd, { "app.txt": makeLines(2300, "app") });
+
+    git(cwd, "switch", "-q", "main");
+
+    const { json } = run(cwd, "plan", base, head);
+
+    expect(json.lines).toBe(3800);
+    expect(json.lines).toBe(getSize(cwd, base, head));
+  });
+
+  it("refuses to split a change with a path that is not valid UTF-8", () => {
+    const cwd = makeRepo();
+    const base = git(cwd, "rev-parse", "HEAD");
+    const first = gitWithInput(
+      cwd,
+      makeLines(2200, "a"),
+      "hash-object",
+      "-w",
+      "--stdin",
+    );
+    const second = gitWithInput(
+      cwd,
+      makeLines(2300, "b"),
+      "hash-object",
+      "-w",
+      "--stdin",
+    );
+
+    gitWithInput(
+      cwd,
+      Buffer.concat([
+        Buffer.from(`100644 ${first}\tapp/bad`),
+        Buffer.from([0xff]),
+        Buffer.from(`name.txt\x00100644 ${second}\ttests/b.txt\0`),
+      ]),
+      "update-index",
+      "-z",
+      "--index-info",
+    );
+
+    const tree = git(cwd, "write-tree");
+    const head = git(
+      cwd,
+      ...SIGNER,
+      "commit-tree",
+      tree,
+      "-p",
+      base,
+      "-m",
+      "odd name",
+    );
+
+    git(cwd, "read-tree", "HEAD");
+
+    const { status, json } = run(cwd, "build", base, head);
+
+    expect(status).toBe(1);
+    expect(json.reason).toBe("unreadable-path");
+    expect(listRefs(cwd)).toEqual([]);
+  });
+
   it("does not split a change whose lines are all in one file", () => {
     const { cwd, base, head } = makeFixture(
       {},
@@ -139,10 +218,16 @@ describe("pr-chunks.mjs plan", () => {
 describe("pr-chunks.mjs build", () => {
   it("gives every chunk the head's tree and a base that lacks only its own files", () => {
     const { cwd, base, head } = makeFixture({}, LARGE_CHANGE);
-    const chunks = getChunks(run(cwd, "build", base, head));
+    const outcome = run(cwd, "build", base, head);
+    const chunks = getChunks(outcome);
     const headTree = git(cwd, "rev-parse", `${head}^{tree}`);
+    const keys = Object.keys(outcome.json);
 
     expect(chunks.map((chunk) => chunk.lines)).toEqual([2200, 2200]);
+    expect(outcome.json.ranges).toEqual(
+      chunks.map((chunk) => `${chunk.base}...${chunk.head}`),
+    );
+    expect(keys.indexOf("ranges")).toBeLessThan(keys.indexOf("chunks"));
 
     for (const chunk of chunks) {
       expect(git(cwd, "rev-parse", `${chunk.head}^{tree}`)).toBe(headTree);
@@ -206,19 +291,89 @@ describe("pr-chunks.mjs build", () => {
     }).toEqual(before);
   });
 
-  it("runs no git hook when it writes and removes its refs", () => {
+  it("runs no git hook when it builds its trees or writes and removes its refs", () => {
     const { cwd, base, head } = makeFixture({}, LARGE_CHANGE);
 
-    write(
-      cwd,
-      ".git/hooks/reference-transaction",
-      '#!/bin/sh\necho ran >> "$(git rev-parse --git-dir)/hook-ran"\n',
-    );
-    makeExecutable(cwd, ".git/hooks/reference-transaction");
+    for (const hook of ["reference-transaction", "post-index-change"]) {
+      write(
+        cwd,
+        `.git/hooks/${hook}`,
+        `#!/bin/sh\necho ${hook} >> "${cwd}/.git/hook-ran"\n`,
+      );
+      makeExecutable(cwd, `.git/hooks/${hook}`);
+    }
 
     expect(getChunks(run(cwd, "build", base, head))).toHaveLength(2);
     expect(run(cwd, "drop", head).json.dropped).toHaveLength(2);
     expect(existsSync(join(cwd, ".git", "hook-ran"))).toBe(false);
+  });
+
+  it("fetches no blob the change does not touch in a partial clone", () => {
+    const { cwd, base, head } = makeFixture({}, LARGE_CHANGE);
+    const clone = `${cwd}-partial`;
+    const untouched = git(cwd, "rev-parse", `${base}:notes.txt`);
+
+    git(cwd, "config", "uploadpack.allowFilter", "true");
+    git(
+      cwd,
+      "clone",
+      "-q",
+      "--filter=blob:none",
+      "--no-checkout",
+      pathToFileURL(cwd).href,
+      clone,
+    );
+
+    expect(getChunks(run(clone, "build", base, head))).toHaveLength(2);
+    expect(
+      git(clone, "rev-list", "--objects", "--missing=print", head),
+    ).toContain(`?${untouched}`);
+  });
+
+  it("reads the head's date when git shows signatures in its log", ({
+    skip,
+  }) => {
+    skip(sshKeygen === null, "ssh-keygen is not installed");
+
+    const cwd = makeRepo();
+    const base = git(cwd, "rev-parse", "HEAD");
+    const keys = `${cwd}-keys`;
+
+    mkdirSync(keys);
+    spawnSync(sshKeygen ?? "", [
+      "-q",
+      "-t",
+      "ed25519",
+      "-N",
+      "",
+      "-C",
+      "t@example.com",
+      "-f",
+      join(keys, "key"),
+    ]);
+    writeFileSync(
+      join(keys, "allowed"),
+      `t@example.com ${readFileSync(join(keys, "key.pub"), "utf8")}`,
+    );
+    git(cwd, "config", "gpg.format", "ssh");
+    git(cwd, "config", "user.signingkey", join(keys, "key.pub"));
+    git(cwd, "config", "gpg.ssh.allowedSignersFile", join(keys, "allowed"));
+    git(cwd, "config", "log.showSignature", "true");
+    git(cwd, "switch", "-q", "-c", "feature");
+
+    for (const [path, content] of Object.entries(LARGE_CHANGE)) {
+      write(cwd, path, content);
+    }
+
+    git(cwd, "add", "-A");
+    git(cwd, ...SIGNER, "commit", "-q", "-S", "-m", "signed");
+
+    const head = git(cwd, "rev-parse", "HEAD");
+
+    git(cwd, "switch", "-q", "main");
+
+    expect(git(cwd, "show", "-s", "--format=%ct", head)).toContain("Good");
+    expect(getChunks(run(cwd, "build", base, head))).toHaveLength(2);
   });
 
   it("builds the same commits when it runs again", () => {
@@ -308,25 +463,29 @@ describe("pr-chunks.mjs build", () => {
     expect(message).not.toContain("app/Billing.php");
   });
 
-  it("builds a change of many small files with long names", () => {
-    // On Linux one argument holds at most 128 KiB, and the list of the other
-    // chunk's files in a commit message is longer than that here.
+  it("names at most twenty files of each other chunk in a commit message", () => {
     const change: Files = {};
 
-    for (let index = 0; index < 1400; index++) {
-      const name = `${String(index).padStart(4, "0")}-${"n".repeat(190)}.txt`;
+    for (let index = 0; index < 120; index++) {
+      const name = `${String(index).padStart(3, "0")}.txt`;
 
-      change[`${index < 700 ? "app" : "tests"}/${name}`] = makeLines(3);
+      change[`${index < 60 ? "app" : "tests"}/${name}`] = makeLines(40);
     }
 
     const { cwd, base, head } = makeFixture({}, change);
     const chunks = getChunks(run(cwd, "build", base, head));
+    const message = git(
+      cwd,
+      "show",
+      "-s",
+      "--format=%B",
+      chunks[0]?.head ?? "",
+    );
 
-    expect(chunks.map((chunk) => chunk.files.length)).toEqual([700, 700]);
-    expect(
-      git(cwd, "show", "-s", "--format=%B", chunks[0]?.head ?? "").length,
-    ).toBeGreaterThan(128 * 1024);
-  }, 60_000);
+    expect(chunks.map((chunk) => chunk.files.length)).toEqual([60, 60]);
+    expect(message.match(/^ {2}"tests\//gm)).toHaveLength(20);
+    expect(message).toContain("and 40 more");
+  });
 
   it("builds nothing for a change that is not split", () => {
     const { cwd, base, head } = makeFixture(

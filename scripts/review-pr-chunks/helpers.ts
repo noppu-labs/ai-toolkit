@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterAll } from "vitest";
 import { resolveExecutable } from "../resolve-executable.ts";
-import { makeSandbox, type Sandbox } from "../review-test-git.ts";
+import { makeSandbox, realGit, type Sandbox } from "../review-test-git.ts";
 
 const scriptsDir = join(
   import.meta.dirname,
@@ -34,6 +34,7 @@ export type Plan = {
   base?: string;
   head?: string;
   split?: boolean;
+  ranges?: string[];
   chunks?: Chunk[];
   dropped?: string[];
 };
@@ -61,6 +62,36 @@ export function registerSandbox(): void {
 
 export function git(cwd: string, ...args: string[]): string {
   return sandboxRoot.git(cwd, ...args);
+}
+
+// For a call that feeds git bytes on stdin, such as a path no string can hold.
+export function gitWithInput(
+  cwd: string,
+  input: string | Buffer,
+  ...args: string[]
+): string {
+  sandboxRoot.assertInside(cwd);
+
+  const result = spawnSync(realGit, args, {
+    cwd,
+    input,
+    env: sandboxRoot.env(),
+  });
+
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${String(result.stderr)}`);
+  }
+
+  return String(result.stdout).trim();
+}
+
+// The path of a tool on PATH, or null when it is not installed.
+export function findExecutable(name: string): string | null {
+  try {
+    return resolveExecutable(name);
+  } catch {
+    return null;
+  }
 }
 
 export function makeLines(count: number, prefix = "line"): string {

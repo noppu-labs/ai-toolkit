@@ -58,8 +58,8 @@ howItWorks:
       below it, so its diff holds only its own changes.
     - >-
       It counts changed lines, minus lockfiles and binaries. With `code-review` listed, the
-      count sets its level: `high` up to 300 lines, `xhigh` above. A PR over 4,000 lines is
-      reviewed in chunks. Otherwise it sets how many `correctness-review` subagents run.
+      count sets the level (`high` up to 300 lines, `xhigh` above), and a PR over 4,000 lines
+      is reviewed in chunks. Without it, it sets how many `correctness-review` agents run.
     - >-
       It builds a structural brief for each PR, with `investigate:brief` when the `investigate`
       plugin is installed and plain `git` commands when it is not, and pastes the brief into
