@@ -36,14 +36,16 @@ function makeEnv() {
 
 // Every call is an argument array to the resolved absolute git path, so
 // nothing passes through a shell. `run` reports the exit status; `text`
-// throws on failure and returns stdout.
+// throws on failure and returns stdout. A call may name its own environment
+// variables and the text git reads from stdin.
 export function makeGit(gitPath, cwd) {
-  const run = (args) => {
+  const run = (args, { env = {}, input } = {}) => {
     const result = spawnSync(gitPath, args, {
       cwd,
       encoding: "utf8",
       maxBuffer: 1 << 28,
-      env: makeEnv(),
+      env: { ...makeEnv(), ...env },
+      input,
     });
 
     return {
@@ -52,8 +54,8 @@ export function makeGit(gitPath, cwd) {
       stderr: result.stderr ?? result.error?.message ?? "",
     };
   };
-  const text = (args) => {
-    const result = run(args);
+  const text = (args, options) => {
+    const result = run(args, options);
 
     if (result.status !== 0) {
       throw new Error(result.stderr.trim() || `git ${args[0]} failed`);

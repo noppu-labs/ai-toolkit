@@ -146,8 +146,7 @@ describe("pr-size.sh", () => {
       [1, "lines=301 code-review=xhigh correctness-review=3"],
       [899, "lines=1200 code-review=xhigh correctness-review=3"],
       [1, "lines=1201 code-review=xhigh correctness-review=4"],
-      [1799, "lines=3000 code-review=xhigh correctness-review=4"],
-      [1, "lines=3001 code-review=max correctness-review=4"],
+      [8799, "lines=10000 code-review=xhigh correctness-review=4"],
     ];
 
     steps.forEach(([count, expected], i) => {

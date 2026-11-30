@@ -57,9 +57,9 @@ howItWorks:
       one's base and head with `gh`. Each PR in a stack is reviewed against the head of the PR
       below it, so its diff holds only its own changes.
     - >-
-      It counts added plus deleted lines, minus lockfiles and binaries. With `code-review`
-      listed, the count sets its level: `high` up to 300 lines, `xhigh` up to 3000, `max` above.
-      Otherwise it sets how many `correctness-review` subagents run: one, three or four.
+      It counts changed lines, minus lockfiles and binaries. With `code-review` listed, the
+      count sets its level: `high` up to 300 lines, `xhigh` above. A PR over 4,000 lines is
+      reviewed in chunks. Otherwise it sets how many `correctness-review` subagents run.
     - >-
       It builds a structural brief for each PR, with `investigate:brief` when the `investigate`
       plugin is installed and plain `git` commands when it is not, and pastes the brief into
