@@ -695,7 +695,7 @@ describe("head setup, Claude copy only", () => {
     const setup: string = sectionOf(claude, "### Set up the head");
 
     expect(setup).toContain(
-      "On Claude Code, the `code-review` first pass gets a PR number and reads the current checkout, so only a check-out fixes it. The check-out descriptions say it fixes the `code-review` pass, except for the lower PRs of a stack, whose `code-review` pass also reads the top of the stack. The worktree descriptions say `code-review` still reads the current checkout.",
+      "On Claude Code, the `code-review` first pass gets a PR number, or commit ranges for a PR in chunks, and reads the current checkout, so only a check-out fixes it. The check-out descriptions say it fixes the `code-review` pass, except for the lower PRs of a stack, whose `code-review` pass also reads the top of the stack. The worktree descriptions say `code-review` still reads the current checkout.",
     );
     expect(sectionOf(override, "### Set up the head")).not.toContain(
       "code-review",
