@@ -8,6 +8,7 @@ import {
   breadcrumbJsonLd,
   type OpenCodePluginSource,
   softwareApplicationJsonLd,
+  websiteJsonLd,
 } from "./structured-data.ts";
 
 /** What a page's `<head>` names; `Base.astro` writes it into the title, description and social tags. */
@@ -31,12 +32,15 @@ export type SitePage =
       siblings: CatalogSkill[];
     };
 
+const HOME_DESCRIPTION =
+  "Deep code review and grounded investigation in PHP, TypeScript, Python and beyond, plus Laravel and React packs. For Claude Code, OpenCode and other agents.";
+
 /** The home page's head; `tests/dist/head.test.ts` checks the built page against it. */
 export const HOME_HEAD: PageHead = {
   title: "Agent skills for Claude Code, OpenCode and more · AI Toolkit",
-  description:
-    "Deep code review and grounded investigation in PHP, TypeScript, Python and beyond, plus Laravel and React packs. For Claude Code, OpenCode and other agents.",
+  description: HOME_DESCRIPTION,
   path: "/",
+  jsonLd: [websiteJsonLd(HOME_DESCRIPTION)],
 };
 
 export const OPENCODE_HUB_HEAD: PageHead = {

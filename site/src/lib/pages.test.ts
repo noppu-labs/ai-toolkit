@@ -5,6 +5,7 @@ import { FIXTURE_PLUGIN_COPY } from "@/test/plugin-copy";
 import { type CatalogSkill, catalogSkills } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
 import {
+  HOME_HEAD,
   opencodePluginHead,
   pageHead,
   pluginHead,
@@ -44,7 +45,32 @@ describe("skillPages", () => {
   });
 });
 
+describe("HOME_HEAD", () => {
+  it("carries the site's WebSite node as its only JSON-LD", () => {
+    expect(HOME_HEAD.jsonLd?.map((text) => JSON.parse(text))).toEqual([
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "Noppu Labs AI Toolkit",
+        url: "https://toolkit.noppu.com/",
+        description:
+          "Deep code review and grounded investigation in PHP, TypeScript, Python and beyond, plus Laravel and React packs. For Claude Code, OpenCode and other agents.",
+        publisher: {
+          "@type": "Organization",
+          name: "Noppu Labs",
+          url: "https://toolkit.noppu.com/",
+          sameAs: ["https://github.com/noppu-labs"],
+        },
+      },
+    ]);
+  });
+});
+
 describe("pageHead", () => {
+  it("gives the home page the home head", () => {
+    expect(pageHead({ kind: "home" })).toBe(HOME_HEAD);
+  });
+
   it("names the skill and its plugin on a skill page", () => {
     expect(pageHead({ kind: "skill", skill: dtos, siblings: [enums] })).toEqual(
       {
