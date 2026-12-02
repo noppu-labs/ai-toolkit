@@ -80,6 +80,7 @@ describe("softwareApplicationJsonLd", () => {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: REVIEWER_PLUGIN.page.title,
+      alternateName: "@noppu-labs/opencode-permission-reviewer",
       description: REVIEWER_PLUGIN.page.seo.description,
       url: "https://toolkit.noppu.com/opencode/opencode-permission-reviewer",
       applicationCategory: "DeveloperApplication",

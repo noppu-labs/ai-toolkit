@@ -44,9 +44,9 @@ export function breadcrumbJsonLd(
 }
 
 /**
- * The JSON-LD text of an OpenCode plugin's `SoftwareApplication`. `sameAs` names
- * the plugin's own repository and npm package, which tells it apart from
- * same-named projects elsewhere.
+ * The JSON-LD text of an OpenCode plugin's `SoftwareApplication`. The scoped npm
+ * package as `alternateName`, and the plugin's own repository and package in
+ * `sameAs`, tell it apart from same-named projects elsewhere.
  */
 export function softwareApplicationJsonLd(plugin: {
   name: string;
@@ -61,6 +61,7 @@ export function softwareApplicationJsonLd(plugin: {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: plugin.page.title,
+    alternateName: plugin.package,
     description: plugin.page.seo.description,
     url: canonicalUrl(opencodePluginPath(plugin.name)),
     applicationCategory: "DeveloperApplication",

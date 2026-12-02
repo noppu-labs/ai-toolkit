@@ -137,6 +137,7 @@ describe.each(PLUGINS)(
       expect(application).toMatchObject({
         "@type": "SoftwareApplication",
         name: manifest.title,
+        alternateName: entry.package,
         description: manifest.seo.description,
         url: canonicalUrl(path),
         softwareVersion: entry.version,
