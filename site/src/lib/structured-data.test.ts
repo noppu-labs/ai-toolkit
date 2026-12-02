@@ -93,6 +93,7 @@ describe("softwareApplicationJsonLd", () => {
         "An OpenCode plugin that sends permission prompts to an AI reviewer. Routine actions run, risky ones are blocked, and unclear ones come to you.",
       url: "https://toolkit.noppu.com/opencode/opencode-permission-reviewer",
       applicationCategory: "DeveloperApplication",
+      operatingSystem: "Linux, macOS, Windows",
       softwareVersion: "3.4.1",
       sameAs: [
         "https://github.com/noppu-labs/opencode-permission-reviewer",

@@ -19,6 +19,9 @@ const NOPPU_LABS = {
   sameAs: ["https://github.com/noppu-labs"],
 } as const;
 
+/** Each OpenCode plugin was checked by hand on all three systems. */
+export const OPENCODE_OPERATING_SYSTEMS = "Linux, macOS, Windows";
+
 /** JSON text safe to write into a `<script type="application/ld+json">`: every `<` becomes `\u003c`, which JSON reads back as `<`, so no value can close the element. */
 function scriptSafeJson(data: object): string {
   return JSON.stringify(data).replaceAll("<", "\\u003c");
@@ -55,6 +58,7 @@ export function softwareApplicationJsonLd(
     description: plugin.page.seo.description,
     url: canonicalUrl(opencodePluginPath(plugin.name)),
     applicationCategory: "DeveloperApplication",
+    operatingSystem: OPENCODE_OPERATING_SYSTEMS,
     softwareVersion: plugin.version,
     sameAs: [githubRepoUrl(plugin.repo), npmPackageUrl(plugin.package)],
     author: NOPPU_LABS,
