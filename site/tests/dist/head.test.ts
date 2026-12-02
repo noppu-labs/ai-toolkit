@@ -100,8 +100,9 @@ describe("the home page's JSON-LD", () => {
         description: HOME_HEAD.description,
         publisher: {
           "@type": "Organization",
+          "@id": "https://noppu.com/#organization",
           name: "Noppu Labs",
-          url: "https://toolkit.noppu.com/",
+          url: "https://noppu.com/",
           sameAs: ["https://github.com/noppu-labs"],
         },
       },

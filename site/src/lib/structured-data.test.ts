@@ -80,8 +80,9 @@ describe("softwareApplicationJsonLd", () => {
     const text = softwareApplicationJsonLd(REVIEWER_PLUGIN);
     const noppuLabs = {
       "@type": "Organization",
+      "@id": "https://noppu.com/#organization",
       name: "Noppu Labs",
-      url: "https://toolkit.noppu.com/",
+      url: "https://noppu.com/",
       sameAs: ["https://github.com/noppu-labs"],
     };
 
@@ -148,8 +149,9 @@ describe("websiteJsonLd", () => {
       description: "Agent skills for code review.",
       publisher: {
         "@type": "Organization",
+        "@id": "https://noppu.com/#organization",
         name: "Noppu Labs",
-        url: "https://toolkit.noppu.com/",
+        url: "https://noppu.com/",
         sameAs: ["https://github.com/noppu-labs"],
       },
     });

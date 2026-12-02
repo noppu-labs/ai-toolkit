@@ -57,8 +57,9 @@ describe("HOME_HEAD", () => {
           "Deep code review and grounded investigation in PHP, TypeScript, Python and beyond, plus Laravel and React packs. For Claude Code, OpenCode and other agents.",
         publisher: {
           "@type": "Organization",
+          "@id": "https://noppu.com/#organization",
           name: "Noppu Labs",
-          url: "https://toolkit.noppu.com/",
+          url: "https://noppu.com/",
           sameAs: ["https://github.com/noppu-labs"],
         },
       },

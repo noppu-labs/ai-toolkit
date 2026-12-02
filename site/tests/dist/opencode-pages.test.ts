@@ -29,6 +29,13 @@ import {
 const SITE_DIR = fileURLToPath(new URL("../..", import.meta.url));
 const PLUGINS = readSyncedPlugins(SITE_DIR);
 const REVIEWER = "opencode-permission-reviewer";
+const NOPPU_LABS = {
+  "@type": "Organization",
+  "@id": "https://noppu.com/#organization",
+  name: "Noppu Labs",
+  url: "https://noppu.com/",
+  sameAs: ["https://github.com/noppu-labs"],
+};
 
 /** The file name an island loads its component from, without the build's hash. */
 function componentName(url: string | null): string | undefined {
@@ -143,7 +150,8 @@ describe.each(PLUGINS)(
         operatingSystem: "Linux, macOS, Windows",
         softwareVersion: entry.version,
         sameAs: [githubRepoUrl(entry.repo), npmPackageUrl(entry.package)],
-        author: { "@type": "Organization", name: "Noppu Labs" },
+        author: NOPPU_LABS,
+        publisher: NOPPU_LABS,
       });
       expect(application).not.toHaveProperty("downloadUrl");
     });
