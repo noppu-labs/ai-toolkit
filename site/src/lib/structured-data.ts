@@ -12,10 +12,12 @@ export type OpenCodePluginSource = OpenCodePlugin<{
   seo: { title: string; description: string };
 }>;
 
+/** The organization node noppu.com publishes, referenced by its `@id` so both sites describe one entity. */
 const NOPPU_LABS = {
   "@type": "Organization",
+  "@id": "https://noppu.com/#organization",
   name: "Noppu Labs",
-  url: canonicalUrl("/"),
+  url: "https://noppu.com/",
   sameAs: ["https://github.com/noppu-labs"],
 } as const;
 
