@@ -2,27 +2,24 @@ import { canonicalUrl } from "./head.ts";
 import {
   githubRepoUrl,
   npmPackageUrl,
+  type OpenCodePlugin,
   opencodePluginPath,
 } from "./opencode.ts";
 
-/**
- * The systems OpenCode plugins are checked on. The plugin manifests name no
- * operating system, so this one value covers every plugin; the permission
- * reviewer's compatibility notes list Linux and macOS and call others untested.
- */
-export const OPENCODE_OPERATING_SYSTEMS = "Linux, macOS";
+/** An OpenCode plugin with the manifest fields its page's head reads. */
+export type OpenCodePluginSource = OpenCodePlugin<{
+  title: string;
+  seo: { title: string; description: string };
+}>;
 
 const NOPPU_LABS = {
   "@type": "Organization",
   name: "Noppu Labs",
   url: canonicalUrl("/"),
+  sameAs: ["https://github.com/noppu-labs"],
 } as const;
 
-/**
- * JSON text for a `<script type="application/ld+json">`. Every `<` is written as
- * the escape `<`, which JSON reads back as `<`, so no value can close the
- * `<script>` element the text goes into.
- */
+/** JSON text safe to write into a `<script type="application/ld+json">`: every `<` becomes `\u003c`, which JSON reads back as `<`, so no value can close the element. */
 function scriptSafeJson(data: object): string {
   return JSON.stringify(data).replaceAll("<", "\\u003c");
 }
@@ -43,20 +40,13 @@ export function breadcrumbJsonLd(
   });
 }
 
-/**
- * The JSON-LD text of an OpenCode plugin's `SoftwareApplication`. The scoped npm
- * package as `alternateName`, and the plugin's own repository and package in
- * `sameAs`, tell it apart from same-named projects elsewhere.
- */
-export function softwareApplicationJsonLd(plugin: {
-  name: string;
-  repo: string;
-  package: string;
-  version: string;
-  page: { title: string; seo: { description: string } };
-}): string {
-  const packageUrl = npmPackageUrl(plugin.package);
-
+/** `alternateName` (the scoped npm package) and `sameAs` (repository and package) tell the plugin apart from same-named projects elsewhere. */
+export function softwareApplicationJsonLd(
+  plugin: Pick<
+    OpenCodePluginSource,
+    "name" | "repo" | "package" | "version" | "page"
+  >,
+): string {
   return scriptSafeJson({
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -65,10 +55,8 @@ export function softwareApplicationJsonLd(plugin: {
     description: plugin.page.seo.description,
     url: canonicalUrl(opencodePluginPath(plugin.name)),
     applicationCategory: "DeveloperApplication",
-    operatingSystem: OPENCODE_OPERATING_SYSTEMS,
     softwareVersion: plugin.version,
-    downloadUrl: packageUrl,
-    sameAs: [githubRepoUrl(plugin.repo), packageUrl],
+    sameAs: [githubRepoUrl(plugin.repo), npmPackageUrl(plugin.package)],
     author: NOPPU_LABS,
     publisher: NOPPU_LABS,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

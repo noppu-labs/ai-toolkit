@@ -141,9 +141,11 @@ describe.each(PLUGINS)(
         description: manifest.seo.description,
         url: canonicalUrl(path),
         softwareVersion: entry.version,
-        downloadUrl: npmPackageUrl(entry.package),
         sameAs: [githubRepoUrl(entry.repo), npmPackageUrl(entry.package)],
+        author: { "@type": "Organization", name: "Noppu Labs" },
       });
+      expect(application).not.toHaveProperty("operatingSystem");
+      expect(application).not.toHaveProperty("downloadUrl");
     });
 
     it("asks visitors to star the plugin's own repository", async () => {

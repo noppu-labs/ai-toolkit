@@ -6,6 +6,7 @@ import type { PluginPageCopy } from "./plugin-page-schema.ts";
 import { PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
 import {
   breadcrumbJsonLd,
+  type OpenCodePluginSource,
   softwareApplicationJsonLd,
 } from "./structured-data.ts";
 
@@ -53,15 +54,8 @@ export const PRIVACY_HEAD: PageHead = {
   path: PRIVACY_PATH,
 };
 
-/** A plugin page's head: the manifest's SEO copy, the plugin's own image, and its breadcrumb and `SoftwareApplication` as JSON-LD. */
 export function opencodePluginHead(
-  plugin: {
-    name: string;
-    repo: string;
-    package: string;
-    version: string;
-    page: { title: string; seo: { title: string; description: string } };
-  },
+  plugin: OpenCodePluginSource,
   image: SocialImage,
 ): PageHead {
   const path = opencodePluginPath(plugin.name);
