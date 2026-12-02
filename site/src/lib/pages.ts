@@ -4,7 +4,10 @@ import type { SocialImage } from "./head.ts";
 import { OPENCODE_PATH, opencodePluginPath } from "./opencode.ts";
 import type { PluginPageCopy } from "./plugin-page-schema.ts";
 import { PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
-import { breadcrumbJsonLd } from "./structured-data.ts";
+import {
+  breadcrumbJsonLd,
+  softwareApplicationJsonLd,
+} from "./structured-data.ts";
 
 /** What a page's `<head>` names; `Base.astro` writes it into the title, description and social tags. */
 export interface PageHead {
@@ -14,8 +17,8 @@ export interface PageHead {
   path: string;
   /** The link preview's image; the site's social card when left out. */
   image?: SocialImage;
-  /** JSON-LD text for a `<script type="application/ld+json">`, already safe to write into it. */
-  jsonLd?: string;
+  /** JSON-LD texts, one `<script type="application/ld+json">` each, already safe to write into it. */
+  jsonLd?: readonly string[];
 }
 
 export type SitePage =
@@ -50,10 +53,13 @@ export const PRIVACY_HEAD: PageHead = {
   path: PRIVACY_PATH,
 };
 
-/** A plugin page's head: the manifest's SEO copy, the plugin's own image and its breadcrumb as JSON-LD. */
+/** A plugin page's head: the manifest's SEO copy, the plugin's own image, and its breadcrumb and `SoftwareApplication` as JSON-LD. */
 export function opencodePluginHead(
   plugin: {
     name: string;
+    repo: string;
+    package: string;
+    version: string;
     page: { title: string; seo: { title: string; description: string } };
   },
   image: SocialImage,
@@ -64,11 +70,14 @@ export function opencodePluginHead(
     description: plugin.page.seo.description,
     path,
     image,
-    jsonLd: breadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      { name: "OpenCode", path: OPENCODE_PATH },
-      { name: plugin.page.title, path },
-    ]),
+    jsonLd: [
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "OpenCode", path: OPENCODE_PATH },
+        { name: plugin.page.title, path },
+      ]),
+      softwareApplicationJsonLd(plugin),
+    ],
   };
 }
 
@@ -84,10 +93,12 @@ export function pluginHead(page: PluginHeadSource): PageHead {
     title: `${page.copy.seo.title} · AI Toolkit`,
     description: page.copy.seo.description,
     path,
-    jsonLd: breadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      { name: page.plugin.name, path },
-    ]),
+    jsonLd: [
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.plugin.name, path },
+      ]),
+    ],
   };
 }
 
@@ -113,13 +124,15 @@ export function pageHead(page: SitePage): PageHead {
     title: `${skill.name} agent skill · AI Toolkit`,
     description: `${skill.summary} Part of AI Toolkit's ${skill.plugin} plugin for Claude Code, OpenCode and other agents.`,
     path,
-    jsonLd: breadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      {
-        name: skill.plugin,
-        path: pluginPath(skill.plugin),
-      },
-      { name: skill.name, path },
-    ]),
+    jsonLd: [
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        {
+          name: skill.plugin,
+          path: pluginPath(skill.plugin),
+        },
+        { name: skill.name, path },
+      ]),
+    ],
   };
 }

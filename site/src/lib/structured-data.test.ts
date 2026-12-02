@@ -1,5 +1,11 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { breadcrumbJsonLd } from "./structured-data.ts";
+import { REVIEWER_PLUGIN } from "@/test/opencode-plugins";
+import {
+  breadcrumbJsonLd,
+  OPENCODE_OPERATING_SYSTEMS,
+  softwareApplicationJsonLd,
+} from "./structured-data.ts";
 
 const CRUMBS = [
   { name: "Home", path: "/" },
@@ -58,5 +64,52 @@ describe("breadcrumbJsonLd", () => {
     // Six characters for each `<`: a backslash, then u003c.
     expect(text).toContain(String.raw`a\u003c/script>\u003cb>`);
     expect(listItems(text)[0]?.name).toBe(name);
+  });
+});
+
+describe("softwareApplicationJsonLd", () => {
+  it("describes the plugin from its manifest and lock entry", () => {
+    const text = softwareApplicationJsonLd(REVIEWER_PLUGIN);
+    const noppuLabs = {
+      "@type": "Organization",
+      name: "Noppu Labs",
+      url: "https://toolkit.noppu.com/",
+    };
+
+    expect(JSON.parse(text)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: REVIEWER_PLUGIN.page.title,
+      description: REVIEWER_PLUGIN.page.seo.description,
+      url: "https://toolkit.noppu.com/opencode/opencode-permission-reviewer",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: OPENCODE_OPERATING_SYSTEMS,
+      softwareVersion: REVIEWER_PLUGIN.version,
+      downloadUrl:
+        "https://www.npmjs.com/package/@noppu-labs/opencode-permission-reviewer",
+      sameAs: [
+        "https://github.com/noppu-labs/opencode-permission-reviewer",
+        "https://www.npmjs.com/package/@noppu-labs/opencode-permission-reviewer",
+      ],
+      author: noppuLabs,
+      publisher: noppuLabs,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    });
+  });
+
+  it("keeps any title and description intact and free of <", () => {
+    fc.assert(
+      fc.property(fc.string(), fc.string(), (title, description) => {
+        const text = softwareApplicationJsonLd({
+          ...REVIEWER_PLUGIN,
+          page: { title, seo: { description } },
+        });
+        const data: { name: string; description: string } = JSON.parse(text);
+
+        expect(text).not.toContain("<");
+        expect(data.name).toBe(title);
+        expect(data.description).toBe(description);
+      }),
+    );
   });
 });

@@ -64,10 +64,10 @@ const commit: string | null = buildCommit(process.env);
     <meta property="og:image:alt" content={image.alt}>
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image:alt" content={image.alt}>
-    {head.jsonLd !== undefined && (
+    {head.jsonLd?.map((text) => (
       // biome-ignore lint/suspicious/noUnknownAttribute: an Astro directive, which Biome reads as a React prop inside an expression.
-      <script type="application/ld+json" set:html={head.jsonLd} />
-    )}
+      <script type="application/ld+json" set:html={text} />
+    ))}
     {commit !== null && <meta name="build-commit" content={commit}>}
     {ABOVE_THE_FOLD_FONT_URLS.map((url) => (
       // biome-ignore lint/suspicious/noUnknownAttribute: an Astro element, not a React one, so it takes HTML's attribute name.

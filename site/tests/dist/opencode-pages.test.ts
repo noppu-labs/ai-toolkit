@@ -11,7 +11,12 @@ import {
 } from "vitest";
 import { readSyncedPlugins } from "../../scripts/opencode/content.ts";
 import { canonicalUrl } from "../../src/lib/head.ts";
-import { OPENCODE_PATH, opencodePluginPath } from "../../src/lib/opencode.ts";
+import {
+  githubRepoUrl,
+  npmPackageUrl,
+  OPENCODE_PATH,
+  opencodePluginPath,
+} from "../../src/lib/opencode.ts";
 import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
 import { pluginPath, pluginSkillsPath, SITE_URL } from "../../src/lib/site.ts";
 import {
@@ -38,7 +43,7 @@ function pngSize(bytes: Uint8Array): { width: number; height: number } {
 
 describe.each(PLUGINS)(
   "the page for $name, before any script runs",
-  ({ name, manifest }) => {
+  ({ name, entry, manifest }) => {
     const path = opencodePluginPath(name);
     const others = PLUGINS.filter((other) => other.name !== name);
     let opened: OpenedPage;
@@ -115,19 +120,28 @@ describe.each(PLUGINS)(
       expect(await headings.textContent()).toBe(manifest.title);
     });
 
-    it("describes its breadcrumb as JSON-LD", async () => {
+    it("describes its breadcrumb and the plugin as JSON-LD", async () => {
       const scripts = await opened.page
         .locator('script[type="application/ld+json"]')
         .allTextContents();
 
-      expect(scripts).toHaveLength(1);
-      const data = JSON.parse(scripts[0] ?? "");
-      expect(data["@type"]).toBe("BreadcrumbList");
-      expect(data.itemListElement).toHaveLength(3);
-      expect(data.itemListElement[2]).toMatchObject({
+      expect(scripts).toHaveLength(2);
+      const [breadcrumb, application] = scripts.map((text) => JSON.parse(text));
+      expect(breadcrumb["@type"]).toBe("BreadcrumbList");
+      expect(breadcrumb.itemListElement).toHaveLength(3);
+      expect(breadcrumb.itemListElement[2]).toMatchObject({
         position: 3,
         name: manifest.title,
         item: canonicalUrl(path),
+      });
+      expect(application).toMatchObject({
+        "@type": "SoftwareApplication",
+        name: manifest.title,
+        description: manifest.seo.description,
+        url: canonicalUrl(path),
+        softwareVersion: entry.version,
+        downloadUrl: npmPackageUrl(entry.package),
+        sameAs: [githubRepoUrl(entry.repo), npmPackageUrl(entry.package)],
       });
     });
 

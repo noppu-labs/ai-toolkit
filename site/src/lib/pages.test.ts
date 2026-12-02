@@ -10,7 +10,10 @@ import {
   pluginHead,
   skillPages,
 } from "./pages.ts";
-import { breadcrumbJsonLd } from "./structured-data.ts";
+import {
+  breadcrumbJsonLd,
+  softwareApplicationJsonLd,
+} from "./structured-data.ts";
 
 const skills = catalogSkills(FIXTURE_CATALOG.plugins);
 
@@ -48,11 +51,13 @@ describe("pageHead", () => {
         title: "laravel-dtos agent skill · AI Toolkit",
         description: `${dtos.summary} Part of AI Toolkit's laravel plugin for Claude Code, OpenCode and other agents.`,
         path: "/skills/laravel-dtos",
-        jsonLd: breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "laravel", path: "/plugins/laravel" },
-          { name: "laravel-dtos", path: "/skills/laravel-dtos" },
-        ]),
+        jsonLd: [
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "laravel", path: "/plugins/laravel" },
+            { name: "laravel-dtos", path: "/skills/laravel-dtos" },
+          ]),
+        ],
       },
     );
   });
@@ -78,10 +83,19 @@ describe("opencodePluginHead", () => {
     });
   });
 
+  it("carries the breadcrumb, then the SoftwareApplication, as JSON-LD", () => {
+    const { jsonLd } = opencodePluginHead(CACHE_MANAGER_PLUGIN, image);
+
+    expect(jsonLd).toEqual([
+      expect.any(String),
+      softwareApplicationJsonLd(CACHE_MANAGER_PLUGIN),
+    ]);
+  });
+
   it("carries the Home › OpenCode › title breadcrumb as JSON-LD", () => {
     const { jsonLd } = opencodePluginHead(CACHE_MANAGER_PLUGIN, image);
     const items: { name: string; item: string }[] = JSON.parse(
-      jsonLd ?? "{}",
+      jsonLd?.[0] ?? "{}",
     ).itemListElement;
 
     expect(items.map(({ name, item }) => [name, item])).toEqual([
@@ -103,10 +117,12 @@ describe("pluginHead", () => {
       title: `${FIXTURE_PLUGIN_COPY.seo.title} · AI Toolkit`,
       description: FIXTURE_PLUGIN_COPY.seo.description,
       path: "/plugins/laravel",
-      jsonLd: breadcrumbJsonLd([
-        { name: "Home", path: "/" },
-        { name: "laravel", path: "/plugins/laravel" },
-      ]),
+      jsonLd: [
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "laravel", path: "/plugins/laravel" },
+        ]),
+      ],
     });
   });
 });

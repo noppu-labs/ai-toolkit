@@ -176,8 +176,8 @@ describe.each(PAGES)(
       expect(
         await opened.page
           .locator('script[type="application/ld+json"]')
-          .textContent(),
-      ).toBe(head.jsonLd);
+          .allTextContents(),
+      ).toEqual(head.jsonLd);
     });
 
     it("canonicalises to a URL with no trailing slash and no .html", async () => {
