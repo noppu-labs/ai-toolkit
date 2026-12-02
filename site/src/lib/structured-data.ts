@@ -1,4 +1,4 @@
-import { canonicalUrl } from "./head.ts";
+import { canonicalUrl, SITE_NAME } from "./head.ts";
 import {
   githubRepoUrl,
   npmPackageUrl,
@@ -64,5 +64,17 @@ export function softwareApplicationJsonLd(
     author: NOPPU_LABS,
     publisher: NOPPU_LABS,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  });
+}
+
+/** The site itself, named as `og:site_name` names it, for the home page. */
+export function websiteJsonLd(description: string): string {
+  return scriptSafeJson({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: canonicalUrl("/"),
+    description,
+    publisher: NOPPU_LABS,
   });
 }

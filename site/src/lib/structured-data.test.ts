@@ -4,6 +4,7 @@ import { REVIEWER_PLUGIN } from "@/test/opencode-plugins";
 import {
   breadcrumbJsonLd,
   softwareApplicationJsonLd,
+  websiteJsonLd,
 } from "./structured-data.ts";
 
 const CRUMBS = [
@@ -132,5 +133,34 @@ describe("softwareApplicationJsonLd", () => {
         expect(data.description).toBe(description);
       }),
     );
+  });
+});
+
+describe("websiteJsonLd", () => {
+  it("names the site as og:site_name does, published by Noppu Labs", () => {
+    const text = websiteJsonLd("Agent skills for code review.");
+
+    expect(JSON.parse(text)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Noppu Labs AI Toolkit",
+      url: "https://toolkit.noppu.com/",
+      description: "Agent skills for code review.",
+      publisher: {
+        "@type": "Organization",
+        name: "Noppu Labs",
+        url: "https://toolkit.noppu.com/",
+        sameAs: ["https://github.com/noppu-labs"],
+      },
+    });
+  });
+
+  it("escapes < so the description can never close the script element", () => {
+    const value = "a</script><b>";
+    const text = websiteJsonLd(value);
+    const data: { description: string } = JSON.parse(text);
+
+    expect(text).not.toContain("<");
+    expect(data.description).toBe(value);
   });
 });
