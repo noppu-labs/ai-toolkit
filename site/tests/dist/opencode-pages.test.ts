@@ -140,11 +140,11 @@ describe.each(PLUGINS)(
         alternateName: entry.package,
         description: manifest.seo.description,
         url: canonicalUrl(path),
+        operatingSystem: "Linux, macOS, Windows",
         softwareVersion: entry.version,
         sameAs: [githubRepoUrl(entry.repo), npmPackageUrl(entry.package)],
         author: { "@type": "Organization", name: "Noppu Labs" },
       });
-      expect(application).not.toHaveProperty("operatingSystem");
       expect(application).not.toHaveProperty("downloadUrl");
     });
 
