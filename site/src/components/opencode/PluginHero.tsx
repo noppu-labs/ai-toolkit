@@ -1,4 +1,5 @@
 import { type ReactElement, type ReactNode, useId } from "react";
+import { GitHubMark } from "@/components/GitHubMark";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { OPENCODE_PATH } from "@/lib/opencode";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ interface PluginHeroProps {
   tagline: string;
   version: string;
   license: string;
+  /** The plugin's own repository, where the primary link asks visitors to star it. */
   repoUrl: string;
   packageUrl: string;
   image: { src: string; width: number; height: number; alt: string };
@@ -90,12 +92,14 @@ export function PluginHero({
               className={cn(
                 buttonVariants({ variant: "default" }),
                 CTA_CLASSES,
+                "[&_svg]:size-4.5",
               )}
               href={repoUrl}
               rel="noreferrer"
               target="_blank"
             >
-              GitHub <span aria-hidden="true">↗</span>
+              <GitHubMark />
+              Star on GitHub <span aria-hidden="true">↗</span>
             </a>
             <a
               className={cn(

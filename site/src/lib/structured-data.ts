@@ -1,14 +1,34 @@
 import { canonicalUrl } from "./head.ts";
+import {
+  githubRepoUrl,
+  npmPackageUrl,
+  type OpenCodePlugin,
+  opencodePluginPath,
+} from "./opencode.ts";
 
-/**
- * The JSON-LD text of a `BreadcrumbList`, each crumb's `item` an absolute URL on
- * production. Every `<` is written as the escape `\u003c`, which JSON reads
- * back as `<`, so no name can close the `<script>` element the text goes into.
- */
+/** An OpenCode plugin with the manifest fields its page's head reads. */
+export type OpenCodePluginSource = OpenCodePlugin<{
+  title: string;
+  seo: { title: string; description: string };
+}>;
+
+const NOPPU_LABS = {
+  "@type": "Organization",
+  name: "Noppu Labs",
+  url: canonicalUrl("/"),
+  sameAs: ["https://github.com/noppu-labs"],
+} as const;
+
+/** JSON text safe to write into a `<script type="application/ld+json">`: every `<` becomes `\u003c`, which JSON reads back as `<`, so no value can close the element. */
+function scriptSafeJson(data: object): string {
+  return JSON.stringify(data).replaceAll("<", "\\u003c");
+}
+
+/** The JSON-LD text of a `BreadcrumbList`, each crumb's `item` an absolute URL on production. */
 export function breadcrumbJsonLd(
   crumbs: readonly { name: string; path: string }[],
 ): string {
-  const data = {
+  return scriptSafeJson({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((crumb, index) => ({
@@ -17,6 +37,28 @@ export function breadcrumbJsonLd(
       name: crumb.name,
       item: canonicalUrl(crumb.path),
     })),
-  };
-  return JSON.stringify(data).replaceAll("<", "\\u003c");
+  });
+}
+
+/** `alternateName` (the scoped npm package) and `sameAs` (repository and package) tell the plugin apart from same-named projects elsewhere. */
+export function softwareApplicationJsonLd(
+  plugin: Pick<
+    OpenCodePluginSource,
+    "name" | "repo" | "package" | "version" | "page"
+  >,
+): string {
+  return scriptSafeJson({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: plugin.page.title,
+    alternateName: plugin.package,
+    description: plugin.page.seo.description,
+    url: canonicalUrl(opencodePluginPath(plugin.name)),
+    applicationCategory: "DeveloperApplication",
+    softwareVersion: plugin.version,
+    sameAs: [githubRepoUrl(plugin.repo), npmPackageUrl(plugin.package)],
+    author: NOPPU_LABS,
+    publisher: NOPPU_LABS,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  });
 }
