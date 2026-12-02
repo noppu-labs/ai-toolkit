@@ -145,6 +145,15 @@ describe.each(PLUGINS)(
       });
     });
 
+    it("asks visitors to star the plugin's own repository", async () => {
+      const star = opened.page
+        .locator("main")
+        .getByRole("link", { name: "Star on GitHub" });
+
+      expect(await star.getAttribute("href")).toBe(githubRepoUrl(entry.repo));
+      expect(await star.isVisible()).toBe(true);
+    });
+
     it("has every host's install commands in the HTML, only the first host's shown", async () => {
       const codes = await opened.page.locator("main code").allTextContents();
       const [first, ...rest] = manifest.install.hosts;
