@@ -4,9 +4,9 @@
     "opencode-permission-reviewer": {
       "repo": "noppu-labs/opencode-permission-reviewer",
       "package": "@noppu-labs/opencode-permission-reviewer",
-      "version": "3.8.0",
-      "tag": "v3.8.0",
-      "commit": "accaecc6110c3c47884de70664d609d0ba89dd98",
+      "version": "3.8.1",
+      "tag": "v3.8.1",
+      "commit": "49dc27969039eb4eb7cb4128bd3bb98681a2f14e",
       "license": "MIT AND Apache-2.0",
       "files": {
         "docs/toolkit-page.yaml": "53e372bcf5658c9a009fbbc55775fcb93abf7c61780e78f05546335b2f725f7c",
