@@ -61,7 +61,8 @@ highlights:
       title: GPT-5.6+ too
       body: >-
         On GPT-5.6+, `1h` asks for OpenAI's 12-hour cache, and one-off requests such as titles
-        stop paying for cache writes.
+        stop paying for cache writes. The native `openai` provider's WebSocket turns are managed
+        too.
     - label: proxies
       title: Works through proxies
       body: >-
@@ -91,7 +92,7 @@ howItWorks:
     caption: The sidebar's Cache section during an idle stretch.
 requirements:
   items:
-    - OpenCode V2 2.0.22 or later (tested with 2.4.2)
+    - OpenCode V2 2.0.22 or later (tested with 2.4.4)
     - >-
       A Claude or GPT-5.6+ model, through its official API or a proxy such as OpenRouter. Other
       models get only the cache readout unless `cacheProfiles` maps them to the `anthropic` or
@@ -123,6 +124,11 @@ faq:
       Another model that takes Claude- or OpenAI-style cache breakpoints can be managed the same
       way through the `cacheProfiles` option. For the rest it only shows how much of each prompt
       was cached, and never pings.
+  - q: Does it work with the built-in `openai` provider's WebSocket?
+    a: >-
+      Yes. Socket turns get the same 12-hour breakpoints, sidebar readout and keepalive as HTTP
+      turns. If they misbehave, `/cache-manager websocket off` or the picker switches those
+      providers to HTTP from the next turn.
   - q: Can I use it with OpenCode's `warming` option?
     a: >-
       Use one or the other. With `warming: true` on as well, both would ping the same session and

@@ -17,12 +17,12 @@
     "opencode-cache-manager": {
       "repo": "noppu-labs/opencode-cache-manager",
       "package": "@noppu-labs/opencode-cache-manager",
-      "version": "0.8.4",
-      "tag": "v0.8.4",
-      "commit": "c359b5315afed5595b7e1e32cb541433d8440627",
+      "version": "0.10.0",
+      "tag": "v0.10.0",
+      "commit": "f5f5d90acb19e12d24dbeff63a9ceef092ccd2a6",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "a95fec8b102275765e08f6cf2a1723a55837d6ac7d6108007057bb74953417e9",
+        "docs/toolkit-page.yaml": "238cec934bcf1e83e4de1dc19ef4dd55261bfd0cad77595f617582b9f92eac19",
         "docs/images/social-preview.png": "04a4f1bcb338b2854c8e949aef0d343ae20e8ab4f7ff12a0045464ef1792e4e8",
         "docs/images/sidebar.svg": "1575a022996c630a9897e4033fd0ea65262db929fc0495d624a948d8c315adf5"
       }
