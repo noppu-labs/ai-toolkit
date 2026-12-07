@@ -18,9 +18,9 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@opencode/plugin": "2.4.1",
-    "@types/node": "^26.6.6",
+    "@biomejs/biome": "2.6.10",
+    "@opencode/plugin": "2.4.4",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^4.11.0",
     "markdownlint-cli2": "^0.24.2",
