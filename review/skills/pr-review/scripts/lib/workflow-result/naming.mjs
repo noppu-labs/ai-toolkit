@@ -266,7 +266,7 @@ function replaceLine(body, prefix, replacement) {
     : body.map((line, index) => (index === at ? replacement : line));
 }
 
-// Rewrites the naming roll-up lines in the report's section; nothing else moves.
+// Rewrites the naming lines in the report's section; text outside that section is untouched.
 export function amendReport(report, record, requests) {
   const checked = requests
     .map(({ number }) => record.prs.find((item) => item?.number === number))
