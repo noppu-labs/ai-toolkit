@@ -28,7 +28,7 @@ const SCRIPT_VALUE = new RegExp(
   "u",
 );
 const SCRIPT_METHOD = new RegExp(
-  String.raw`^(\s*)((?:(?:public|private|protected|static|async|readonly|abstract|override|declare|get|set)\s+)*)(?:\*\s*)?(${NAME})\s*(?:<[^(]*)?\(`,
+  String.raw`^(\s*)((?:(?:public|private|protected|static|async|readonly|abstract|override|declare|get|set)\s+)*)(?:\*(?=[\p{L}_$]))?(${NAME})\s*(?:<[^(]*)?\(`,
   "u",
 );
 const PYTHON_DECLARATION = new RegExp(
@@ -64,6 +64,7 @@ const NOT_A_METHOD = new Set([
   "of",
   "super",
   "import",
+  "async",
 ]);
 const TYPE_OPENERS = "|&:?<,([";
 const LANGUAGES = new Map([
@@ -282,7 +283,12 @@ function readPythonTail(text, close) {
   const from = skipSpaces(text, close + 1);
 
   if (!text.startsWith("->", from)) {
-    return { returnType: null, end: close + 1, accepted: true };
+    return {
+      returnType: null,
+      end: close + 1,
+      accepted: true,
+      unclosed: false,
+    };
   }
 
   const read = readType(text, from + 2, {
@@ -291,7 +297,12 @@ function readPythonTail(text, close) {
     objects: false,
   });
 
-  return { returnType: read.type || null, end: read.end, accepted: true };
+  return {
+    returnType: read.type || null,
+    end: read.end,
+    accepted: true,
+    unclosed: read.type === null,
+  };
 }
 
 // An arrow needs its `=>`; a method needs a body brace, or a written return
@@ -340,6 +351,7 @@ function readTail(language, shape, text, close) {
     returnType,
     end: read.end,
     accepted: acceptsTail(shape, text, after, returnType),
+    unclosed: hasType && read.type === null,
   };
 }
 
@@ -497,28 +509,28 @@ export function describeDeclaration(language, line, readContinuation) {
 
   let text = stripComments(language, line);
   let close = findClosingParen(text, match.open);
+  let tail = close < 0 ? null : readTail(language, match.shape, text, close);
 
-  if (close < 0) {
+  if (tail === null || tail.unclosed) {
     text = stripComments(
       language,
       [line, ...readContinuation()].join("\n").slice(0, MAX_SIGNATURE_LENGTH),
     );
     close = findClosingParen(text, match.open);
+    tail = close < 0 ? null : readTail(language, match.shape, text, close);
   }
 
-  if (close < 0) {
+  if (tail === null) {
     return match.shape === "declaration"
       ? describePartial(match, stripComments(language, line))
       : null;
   }
 
-  const tail = readTail(language, match.shape, text, close);
-
   return tail.accepted
     ? {
         name: match.name,
         kind: match.kind,
-        returnType: tail.returnType,
+        returnType: tail.returnType === null ? null : collapse(tail.returnType),
         signature: collapse(text.slice(0, Math.max(tail.end, close + 1))),
       }
     : null;

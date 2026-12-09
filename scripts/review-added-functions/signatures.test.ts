@@ -351,3 +351,71 @@ describe("describeDeclaration continuation", () => {
     expect(far?.returnType).toBeNull();
   });
 });
+
+describe("describeDeclaration async, generators and open return types", () => {
+  it("lists no method named async for an async arrow function", () => {
+    expect(
+      describeIt(
+        "typescript",
+        '  async (): Promise<Response> => new Response(""),',
+        () => [],
+      ),
+    ).toBeNull();
+    expect(
+      describeIt(
+        "typescript",
+        "  async (req: Request): Promise<Response> => {",
+        () => [],
+      ),
+    ).toBeNull();
+  });
+
+  it("reads continuation lines while the return type bracket is open", () => {
+    const described = describeIt(
+      "typescript",
+      "export function multi(a: string): {",
+      () => ["  one: string;", "  two: number;", "}"],
+    );
+
+    expect(described?.name).toBe("multi");
+    expect(described?.returnType).toBe("{ one: string; two: number; }");
+    expect(described?.signature).toBe(
+      "export function multi(a: string): { one: string; two: number; }",
+    );
+  });
+
+  it("collapses the return type of a signature whose parenthesis is open", () => {
+    const described = describeIt("typescript", "export function f(", () => [
+      "  a: string,",
+      "): {",
+      "  one: string;",
+      "} {",
+    ]);
+
+    expect(described?.returnType).toBe("{ one: string; }");
+  });
+
+  it("does not list a JSDoc line as a generator method", () => {
+    expect(
+      describeIt(
+        "typescript",
+        " * handler(id) {} // will only be called for foo",
+        () => [],
+      ),
+    ).toBeNull();
+    expect(describeIt("typescript", "  * handler(id) {", () => [])).toBeNull();
+  });
+
+  it("still lists generator methods", () => {
+    expect(describeIt("typescript", "*gen() {", () => [])?.name).toBe("gen");
+
+    const described = describeIt(
+      "typescript",
+      "  *gen(): Generator<number> {",
+      () => [],
+    );
+
+    expect(described?.name).toBe("gen");
+    expect(described?.returnType).toBe("Generator<number>");
+  });
+});
