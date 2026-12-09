@@ -13,6 +13,7 @@ export type Pr = {
   url: string;
   instructions?: Instructions;
   checkout?: string;
+  candidates?: string;
   setup?: { kind: string; note: string };
 };
 
@@ -27,10 +28,24 @@ export type BriefOutput = {
   checkoutHead?: string;
 };
 
+export type CheckStatus = "ran" | "skipped" | "not_applicable";
+
+export type Check = { id: string; status: CheckStatus; detail: string };
+
+export type Ruling = {
+  path: string;
+  line: number;
+  name: string;
+  verdict: "ok" | "exempt" | "flagged" | "unsure";
+  reason: string;
+};
+
 export type StageOutput = {
   findings: Finding[];
   validated: string[];
   skipped: Skipped[];
+  checks?: Check[];
+  naming?: Ruling[];
 };
 
 export type AgentOutput = BriefOutput | StageOutput | null | "throw";
@@ -41,7 +56,11 @@ export type Prompt = AgentOptions & { prompt: string };
 
 export type Counts = Record<string, number | null>;
 
-export type RunResult = { report: string; counts: Counts[] };
+export type RunResult = {
+  report: string;
+  counts: Counts[];
+  record: Record<string, unknown>;
+};
 
 export type Run = {
   result: RunResult;
@@ -107,6 +126,12 @@ export const STAGE_KEYS = ["correctness", "typeSafety", "comments"] as const;
 
 export type StageKey = (typeof STAGE_KEYS)[number];
 
+export const EXPECTED_CHECKS: Record<StageKey, string[]> = {
+  correctness: ["tests", "library-docs", "naming"],
+  typeSafety: ["skill"],
+  comments: ["skill"],
+};
+
 export type InstructionKey = StageKey | "brief" | "all";
 
 export const STAGE_MARKERS: Record<StageKey, string> = {
@@ -117,6 +142,21 @@ export const STAGE_MARKERS: Record<StageKey, string> = {
 
 export const INSTRUCTIONS_HEADING: string =
   "## Additional instructions from the caller";
+
+export const NAMING_HEADING: string = "## Naming check";
+
+export const CANDIDATES_PATH: string = "/tmp/pr-review-117/candidates.json";
+
+export function makeRuling(overrides: Partial<Ruling> = {}): Ruling {
+  return {
+    path: "src/a.php",
+    line: 12,
+    name: "skipNotification",
+    verdict: "ok",
+    reason: "reads as an action and acts",
+    ...overrides,
+  };
+}
 
 export const BRIEF_TRAILER_START: string =
   "Return the brief through the structured output";
@@ -330,8 +370,21 @@ export function makePr(overrides: Partial<Pr> = {}): Pr {
   };
 }
 
-export function makeStage(overrides: Partial<StageOutput> = {}): StageOutput {
-  return { findings: [], validated: [], skipped: [], ...overrides };
+export function makeStageOutput(
+  key: StageKey,
+  overrides: Partial<StageOutput> = {},
+): StageOutput {
+  return {
+    findings: [],
+    validated: [],
+    skipped: [],
+    checks: EXPECTED_CHECKS[key].map((id) => ({
+      id,
+      status: "ran",
+      detail: "",
+    })),
+    ...overrides,
+  };
 }
 
 export function makeBrief(overrides: Partial<BriefOutput> = {}): BriefOutput {
@@ -341,9 +394,9 @@ export function makeBrief(overrides: Partial<BriefOutput> = {}): BriefOutput {
 export function cleanFixtures(pr: Pr): Record<string, AgentOutput> {
   return {
     [`brief:${pr.number}`]: makeBrief(),
-    [`correctness:${pr.number}`]: makeStage(),
-    [`typeSafety:${pr.number}`]: makeStage(),
-    [`comments:${pr.number}`]: makeStage(),
+    [`correctness:${pr.number}`]: makeStageOutput("correctness"),
+    [`typeSafety:${pr.number}`]: makeStageOutput("typeSafety"),
+    [`comments:${pr.number}`]: makeStageOutput("comments"),
   };
 }
 
@@ -388,7 +441,7 @@ export const EXAMPLE_FIXTURES: Record<string, AgentOutput> = {
     source: "fallback",
     skipped: [{ tool: "investigate", reason: "not listed" }],
   }),
-  "correctness:117": makeStage({
+  "correctness:117": makeStageOutput("correctness", {
     findings: [
       { path: "a.php", line: 10, text: "Null deref. Outcome: crash." },
       { path: "b.php", line: 5, text: "Docblock claims X. Outcome: harmless." },
@@ -397,11 +450,11 @@ export const EXAMPLE_FIXTURES: Record<string, AgentOutput> = {
     validated: ["npm test: pass"],
     skipped: [{ tool: "phpstan", reason: "not installed" }],
   }),
-  "typeSafety:117": makeStage({
+  "typeSafety:117": makeStageOutput("typeSafety", {
     findings: [{ path: "a.php", line: 10, text: "PHP-1 mixed. Proposed: int" }],
     skipped: [{ tool: "PHPStan", reason: "no binary on PATH" }],
   }),
-  "comments:117": makeStage({
+  "comments:117": makeStageOutput("comments", {
     findings: [
       { path: "b.php", line: 5, text: "WRONG: it returns false" },
       { path: "c.md", line: 1, text: "TRIM" },
@@ -440,4 +493,30 @@ export function readSkill(...segments: string[]): string {
 // skills write one line and `<head>`. Neither difference is drift.
 export function flatten(text: string): string {
   return text.replace(/\s+/g, " ").replaceAll("<HEAD>", "<head>");
+}
+
+// The skill's bullet runs from its first line to the sentence that ends the
+// exemption paragraph; the script stores it without the bullet marker and
+// without the two-space indent of the continuation lines.
+export function readNamingRule(): string {
+  const lines = readSkill("skills", "correctness-review").split("\n");
+  const start = lines.findIndex((line) =>
+    line.startsWith(
+      "- For a function or method the diff adds or renames, check that its name agrees with the contract you just stated.",
+    ),
+  );
+  const end = lines.findIndex(
+    (line, index) =>
+      index >= start &&
+      line.endsWith(
+        "The finding proposes the new name and ends with harmless; pr-comments labels it Convention.",
+      ),
+  );
+
+  return lines
+    .slice(start, end + 1)
+    .map((line, index) =>
+      index === 0 ? line.slice(2) : line.replace(/^ {2}/, ""),
+    )
+    .join("\n");
 }

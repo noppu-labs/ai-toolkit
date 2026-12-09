@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  CANDIDATES_PATH,
+  cleanFixtures,
   countOccurrences,
   EXAMPLE_FIXTURES,
   EXAMPLE_PR,
@@ -9,6 +11,8 @@ import {
   findPrompt,
   flatten,
   HEAD_SHA,
+  makePr,
+  readNamingRule,
   readSkill,
   runScript,
   STAGE_KEYS,
@@ -219,5 +223,231 @@ describe("type-safety-review PHP-6 wiring", () => {
   it("uses a built-in example that really receives an extra argument", () => {
     expect(php).toContain("->filter(is_numeric(...))");
     expect(php).not.toContain("->map(strtoupper(...))");
+  });
+});
+
+describe("workflow result file", () => {
+  const start = skill.indexOf("### Workflow path");
+  const workflowPath = skill.slice(start, skill.indexOf("\n### ", start + 1));
+  const firstPass = skill.slice(
+    skill.indexOf("### Correctness, first pass: `code-review`"),
+  );
+
+  it("reads the workflow's report through workflow-result.mjs", () => {
+    expect(workflowPath).toContain("workflow-result.mjs read");
+  });
+
+  it("takes the report for step 4 from the report file", () => {
+    expect(workflowPath).toMatch(/read the `report` file it prints/);
+  });
+
+  it("names the fallback line for a notification read", () => {
+    expect(workflowPath).toContain(
+      "The workflow's report was read from its notification (<reason>)",
+    );
+  });
+
+  it("limits the .output warning to a background subagent", () => {
+    expect(firstPass).not.toContain(
+      "Never read or copy the task's `.output` file",
+    );
+    expect(firstPass).toContain("a background subagent's `.output` file");
+  });
+});
+
+describe("run record", () => {
+  const start = skill.indexOf("### Workflow path");
+  const workflowPath = skill.slice(start, skill.indexOf("\n### ", start + 1));
+  const stepFour = skill.slice(
+    skill.indexOf("## Step 4: consolidate"),
+    skill.indexOf("## Step 5"),
+  );
+
+  it.each([
+    "record=",
+    "--record",
+    "amend",
+    "first-pass",
+    "by-hand",
+    "--transport notification",
+  ])("names %s in the workflow path", (term) => {
+    expect(workflowPath).toContain(term);
+  });
+
+  it("falls back to the notification when the script prints nothing", () => {
+    expect(workflowPath).toMatch(/prints nothing or cannot run/);
+  });
+
+  it("ends the report with the record line", () => {
+    expect(stepFour).toContain("Run record: <path>");
+  });
+
+  it("keeps a failing amend from stopping the review", () => {
+    expect(workflowPath).toMatch(/never stops the review/);
+  });
+
+  it("leaves ## Input without the record argument", () => {
+    const from = skill.indexOf("## Input");
+    const to = skill.indexOf("## Step 1");
+    const input = skill.slice(from, to);
+
+    expect(from).toBeGreaterThanOrEqual(0);
+    expect(to).toBeGreaterThan(from);
+    expect(input).not.toContain("record");
+  });
+
+  it("points the prose-path fallback at the by-hand record", () => {
+    const at = skill.indexOf("The Workflow tool exists only in Claude Code");
+    const fallback = skill.slice(at, skill.indexOf("\n\n", at));
+
+    expect(fallback).toContain("by-hand");
+    expect(fallback).toContain("record=");
+  });
+
+  it("has a rule for a null record", () => {
+    expect(workflowPath).toContain("`null`");
+    expect(workflowPath).toContain("the workflow returned no run record");
+  });
+
+  it("describes the by-hand record as a marker without stage detail", () => {
+    expect(workflowPath).toContain("has no stage detail");
+    expect(workflowPath).not.toContain("says only that the stages ran by hand");
+  });
+
+  it("returns the record next to the report and the counts", () => {
+    expect(workflowPath).toContain("returns `{ report, counts, record }`");
+    expect(skill).not.toContain("returns `{ report, counts }`");
+  });
+
+  it("feeds an amend note on standard input from a quoted here-document", () => {
+    expect(workflowPath).toContain(
+      "workflow-result.mjs amend '<record>' note <pr> - <<'REVIEW_NOTE'\n<text>\nREVIEW_NOTE",
+    );
+    expect(workflowPath).toContain(
+      "A quoted here-document passes the text unchanged",
+    );
+    expect(workflowPath).not.toMatch(/note <pr> '<text>'/);
+  });
+
+  it("covers every line this run adds to the roll-up in the note rule", () => {
+    expect(workflowPath).toContain("the not-listed line of step 1");
+    expect(workflowPath).toContain("each string in `warnings`");
+    expect(workflowPath).toContain("the notification-fallback line");
+  });
+
+  it("times the first-pass amend for a pass that finished before the record existed", () => {
+    expect(workflowPath).toContain(
+      "or right after `read` (or `by-hand`) printed the record path when the pass finished before the record existed",
+    );
+  });
+
+  it("tells the orchestrator how a record that was not written shows up", () => {
+    expect(workflowPath).toContain("`run record not written: <detail>`");
+    expect(workflowPath).toContain(
+      "it prints `ok: true` and writes the report",
+    );
+  });
+
+  it("states the by-hand record rule once, before the paths split", () => {
+    const stepStart = skill.indexOf("## Step 3: run the passes");
+    const rule = skill.indexOf(
+      "When `record=<path>` was given and the stages run by hand",
+    );
+
+    expect(rule).toBeGreaterThan(stepStart);
+    expect(rule).toBeLessThan(skill.indexOf("### Workflow path"));
+    expect(skill.slice(rule, skill.indexOf("\n\n", rule))).toContain(
+      "end the report with the `Run record:` line",
+    );
+  });
+
+  it("lets the merge add the lines other sections ask for", () => {
+    expect(stepFour).toContain(
+      "add the stack-top lines, the cleanup lines, and the lines step 1 and the Workflow path section ask for there too.",
+    );
+    expect(stepFour).not.toContain("add only the stack-top lines");
+  });
+
+  it("states the final-line rule for both paths", () => {
+    expect(workflowPath).toMatch(/`by-hand` printed `ok: true`/);
+    expect(stepFour).toContain("on the by-hand path too");
+  });
+});
+
+describe("the naming rule", () => {
+  it("is the correctness-review bullet, word for word", async () => {
+    const pr = makePr({ candidates: CANDIDATES_PATH });
+    const run = await runScript([pr], cleanFixtures(pr));
+    const bullet = readNamingRule();
+
+    expect(bullet.split("\n").length).toBeGreaterThan(4);
+    expect(findPrompt(run, "correctness:117").prompt).toContain(
+      `\n\n${bullet}\n\n`,
+    );
+  });
+});
+
+describe("naming candidates", () => {
+  const start = skill.indexOf("### List the added functions");
+  const listing = skill.slice(start, skill.indexOf("\n### ", start + 1));
+  const workflowStart = skill.indexOf("### Workflow path");
+  const workflowPath = skill.slice(
+    workflowStart,
+    skill.indexOf("\n### ", workflowStart + 1),
+  );
+
+  it("says read compares the rulings, and states the known misses as the script behaves", () => {
+    expect(listing).toContain(
+      "`read` later compares the stage's naming rulings",
+    );
+    expect(listing).not.toContain("the stage later compares");
+    expect(listing).toContain(
+      "a TypeScript interface member or a method whose `{` is on the next line when it has no written return type",
+    );
+  });
+
+  it("describes the list script and its output file in its own subsection", () => {
+    expect(start).toBeGreaterThan(-1);
+    expect(listing).toContain("added-functions.mjs");
+    expect(listing).toContain("--out");
+  });
+
+  it("sits after sizing and before the head is set up", () => {
+    expect(start).toBeGreaterThan(skill.indexOf("### Size each PR"));
+    expect(start).toBeLessThan(skill.indexOf("### Set up the head"));
+  });
+
+  it("falls back to no list and says so in the report", () => {
+    expect(listing).toContain("## Not available in this run");
+  });
+
+  it("names the candidates arg and the read flag on the workflow path", () => {
+    expect(workflowPath).toContain("`candidates`");
+    expect(workflowPath).toContain("--candidates '<number>=");
+    expect(workflowPath).toContain("`warnings`");
+  });
+
+  it("asks for an absolute candidates path and shows an example", () => {
+    expect(workflowPath).toContain("the absolute path of that PR's file");
+    expect(workflowPath).toContain('"candidates": "<dir>/candidates-117.json"');
+    expect(workflowPath).toContain("written out as an absolute path");
+  });
+
+  it("repeats the candidates arguments when read runs again after a relaunch", () => {
+    expect(workflowPath).toMatch(
+      /After a relaunch, run `read` again with .*the same `--candidates` arguments, and add `--keep`/,
+    );
+  });
+
+  it("quotes the candidates path in the read example", () => {
+    expect(workflowPath).toContain(
+      "--candidates '117=<dir>/candidates-117.json'",
+    );
+  });
+
+  it("keeps added-functions.mjs out of the OpenCode skill", () => {
+    expect(readSkill("opencode", "skills", "pr-review")).not.toContain(
+      "added-functions.mjs",
+    );
   });
 });

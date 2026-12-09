@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   BRIEF_TRAILER_START,
   briefTemplate,
+  CANDIDATES_PATH,
   cleanFixtures,
   countOccurrences,
   EXAMPLE_FIXTURES,
   EXAMPLE_PR,
+  EXPECTED_CHECKS,
   expectedCounts,
   findPrompt,
   flatten,
@@ -14,6 +16,8 @@ import {
   labelsOf,
   makeInstructionsArb,
   makePr,
+  NAMING_HEADING,
+  readNamingRule,
   readSkill,
   runScript,
   STAGE_KEYS,
@@ -101,14 +105,22 @@ describe("prompts", () => {
     },
   );
 
-  it("passes a schema that requires findings, validated, and skipped", async () => {
+  it("passes a schema that requires findings, validated, skipped, and checks", async () => {
     const run = await runScript([EXAMPLE_PR], EXAMPLE_FIXTURES);
     const { schema } = findPrompt(run, "correctness:117");
 
     expect(schema).toMatchObject({
-      required: ["findings", "validated", "skipped"],
+      required: ["findings", "validated", "skipped", "checks"],
       properties: {
         findings: { items: { required: ["path", "line", "text"] } },
+        checks: {
+          items: {
+            required: ["id", "status", "detail"],
+            properties: {
+              status: { enum: ["ran", "skipped", "not_applicable"] },
+            },
+          },
+        },
       },
     });
   });
@@ -126,6 +138,27 @@ describe("prompts", () => {
       "- structural brief for PR 117: the brief subagent returned nothing",
     );
   });
+});
+
+describe("stageTrailer", () => {
+  it.each(STAGE_KEYS)(
+    "ends the %s prompt with the trailer that names exactly that stage's checks",
+    async (key) => {
+      const run = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
+      const prompt = findPrompt(run, `${key}:117`).prompt;
+      const trailer = prompt.slice(prompt.indexOf(STAGE_TRAILER_START));
+      const named = new Set(
+        Object.values(EXPECTED_CHECKS)
+          .flat()
+          .filter((id) => trailer.includes(`\`${id}\``)),
+      );
+
+      expect(trailer.startsWith(STAGE_TRAILER_START)).toBe(true);
+      expect(prompt.endsWith(trailer)).toBe(true);
+      expect(trailer).toContain("`checks`");
+      expect([...named].sort()).toEqual([...EXPECTED_CHECKS[key]].sort());
+    },
+  );
 });
 
 describe("instructions", () => {
@@ -291,6 +324,191 @@ describe("instructions", () => {
           ).toEqual(expected.texts);
         }
       }),
+    );
+  });
+});
+
+describe("namingBlock", () => {
+  const pr = makePr({
+    candidates: CANDIDATES_PATH,
+    instructions: { all: "X" },
+    checkout: "/tmp/pr-review-117",
+  });
+  const CHECKOUT_HEADING = "## Checkout of the head";
+
+  async function correctnessPrompt(): Promise<string> {
+    const run = await runScript([pr], cleanFixtures(pr));
+
+    return findPrompt(run, "correctness:117").prompt;
+  }
+
+  function blockOf(prompt: string): string {
+    const start = prompt.indexOf(NAMING_HEADING);
+
+    return prompt.slice(start, prompt.indexOf(CHECKOUT_HEADING, start));
+  }
+
+  it("orders template, naming block, checkout block, caller instructions, trailer", async () => {
+    const prompt = await correctnessPrompt();
+    const template = stageTemplate("correctness", pr, "BRIEF TEXT");
+    const at = [
+      NAMING_HEADING,
+      CHECKOUT_HEADING,
+      INSTRUCTIONS_HEADING,
+      STAGE_TRAILER_START,
+    ].map((marker) => prompt.indexOf(marker));
+
+    expect(prompt.startsWith(`${template}\n\n${NAMING_HEADING}\n\n`)).toBe(
+      true,
+    );
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at.every((index) => index > template.length)).toBe(true);
+  });
+
+  it("holds the heading, the rule, and the candidates path once each", async () => {
+    const prompt = await correctnessPrompt();
+
+    expect(countOccurrences(prompt, NAMING_HEADING)).toBe(1);
+    expect(countOccurrences(prompt, readNamingRule())).toBe(1);
+    expect(countOccurrences(prompt, CANDIDATES_PATH)).toBe(1);
+  });
+
+  it("opens with the sentence that supersedes the template's paragraph and states the contract step", async () => {
+    const block = blockOf(await correctnessPrompt());
+
+    expect(block).toContain(
+      `${NAMING_HEADING}\n\nThis section replaces the summary of the naming check in the paragraph above for this run.`,
+    );
+    expect(block).toContain("state in a sentence what it accepts, returns");
+  });
+
+  it("asks for exactly one unchanged-anchor ruling per entry and an empty array for an empty list", async () => {
+    const block = blockOf(await correctnessPrompt());
+
+    expect(block).toContain(
+      `listed in \`${CANDIDATES_PATH}\` under \`candidates\``,
+    );
+    expect(block).toContain(
+      "Return exactly one `naming` item for each entry of the list, no item for a function the list does not hold, and an empty `naming` array when the list is empty",
+    );
+    expect(block).toContain(
+      "repeats its entry's `path`, `line`, and `name` unchanged",
+    );
+    expect(block).toContain("`not_applicable` when the list is empty");
+  });
+
+  it("tells the stage the list is one function per line and to read to the last line", async () => {
+    const block = blockOf(await correctnessPrompt());
+
+    expect(block).toContain(
+      "Read that file. The file holds one function per line and can be longer than one read returns, so read it to its last line. Return exactly one",
+    );
+  });
+
+  it("allows a proposed name in findings only for a flagged item", async () => {
+    const block = blockOf(await correctnessPrompt());
+
+    expect(block).toContain(
+      "The `naming` item is not the finding. Propose a new name in findings only for a flagged item; if you would propose one, the verdict is flagged.",
+    );
+  });
+
+  it("defines each verdict", async () => {
+    const block = blockOf(await correctnessPrompt());
+
+    expect(block).toContain(
+      "`ok`: the name agrees with what the function does",
+    );
+    expect(block).toContain(
+      '`exempt`: one of the rule\'s "leave a name alone" cases applies; the `reason` names which',
+    );
+    expect(block).toContain(
+      "`flagged`: the name contradicts what the function does; the `reason` gives the proposed name",
+    );
+    expect(block).toContain(
+      "`unsure`: the diff and the file do not settle it; the `reason` says what would",
+    );
+  });
+
+  it("puts the finding of a flagged item in findings, on the declaration line, apart from the item", async () => {
+    const block = blockOf(await correctnessPrompt());
+
+    expect(block).toContain(
+      "For each `flagged` item, also add an entry to `findings` at the same `path` and `line`, the declaration line, that proposes the new name and ends with harmless. The `naming` item is not the finding.",
+    );
+  });
+
+  it("changes the meaning of the naming check id with a candidates file", async () => {
+    const withList = await runScript([pr], cleanFixtures(pr));
+    const without = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
+
+    expect(findPrompt(withList, "correctness:117").prompt).toContain(
+      "`naming` (you ruled on every function the naming check lists)",
+    );
+    expect(findPrompt(without, "correctness:117").prompt).toContain(
+      "`naming` (you checked the names of the functions the diff adds)",
+    );
+  });
+
+  it("leaves the other stage prompts and a PR without candidates without the block or the path", async () => {
+    const run = await runScript([pr], cleanFixtures(pr));
+    const plain = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
+
+    for (const label of ["brief:117", "typeSafety:117", "comments:117"]) {
+      expect(findPrompt(run, label).prompt).not.toContain(NAMING_HEADING);
+      expect(findPrompt(run, label).prompt).not.toContain(CANDIDATES_PATH);
+    }
+
+    for (const entry of plain.prompts) {
+      expect(entry.prompt).not.toContain(NAMING_HEADING);
+      expect(entry.prompt).not.toContain(CANDIDATES_PATH);
+    }
+  });
+
+  it("keeps one PR's candidates out of the other PR's prompts", async () => {
+    const other = makePr({ number: 118 });
+    const run = await runScript([pr, other], {
+      ...cleanFixtures(pr),
+      ...cleanFixtures(other),
+    });
+
+    expect(findPrompt(run, "correctness:117").prompt).toContain(NAMING_HEADING);
+    expect(findPrompt(run, "correctness:118").prompt).not.toContain(
+      NAMING_HEADING,
+    );
+  });
+
+  it("requires naming in the correctness schema only with candidates", async () => {
+    const run = await runScript([pr], cleanFixtures(pr));
+    const plain = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
+
+    expect(findPrompt(run, "correctness:117").schema).toMatchObject({
+      required: ["findings", "validated", "skipped", "checks", "naming"],
+      properties: {
+        naming: {
+          type: "array",
+          items: {
+            required: ["path", "line", "name", "verdict", "reason"],
+            properties: {
+              line: { type: "integer", minimum: 1 },
+              verdict: { enum: ["ok", "exempt", "flagged", "unsure"] },
+            },
+          },
+        },
+      },
+    });
+
+    for (const label of ["typeSafety:117", "comments:117"]) {
+      expect(findPrompt(run, label).schema).toEqual(
+        findPrompt(plain, label).schema,
+      );
+    }
+
+    expect(findPrompt(plain, "correctness:117").schema).toMatchObject({
+      required: ["findings", "validated", "skipped", "checks"],
+    });
+    expect(findPrompt(plain, "correctness:117").schema).not.toHaveProperty(
+      "properties.naming",
     );
   });
 });

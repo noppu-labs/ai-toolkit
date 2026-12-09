@@ -201,6 +201,48 @@ const BRIEF_TRAILER = `Return the brief through the structured output, not as te
 
 const STAGE_TRAILER = `Return the three sections through the structured output, not as text: each \`## Findings\` entry as one \`findings\` item, with its \`path\` and \`line\` on the HEAD side and the rest of the entry as \`text\`; each \`## Validated\` line as one \`validated\` item; and each \`## Skipped\` entry as one \`skipped\` item, with the \`tool\` it names and the \`reason\`. \`text\` is the entry without its leading \`path:line\`.`;
 
+// Copied from the bullet in review/skills/correctness-review/SKILL.md that starts
+// "For a function or method the diff adds or renames"; skill-wiring.test.ts
+// compares the two.
+const NAMING_RULE = `For a function or method the diff adds or renames, check that its name agrees with the contract you just stated. A name that contradicts it is a candidate, because a caller reads the name and not the body:
+- it returns a boolean, changes no state, and its name reads as a command: \`skipNotification(): bool\` reads as an action, so propose \`shouldSkipNotification()\` or another name that reads as a question (an \`is\`, \`has\`, \`can\`, \`should\`, \`was\`, or \`needs\` prefix). A method that acts and reports whether it succeeded keeps its verb (\`save(): bool\`, \`tryAcquire(): bool\`);
+- its name reads as a question or a getter (\`isActive()\`, \`hasAccess()\`, \`getTotal()\`) but it changes state other than caching its own result.
+
+Leave a name alone when a framework or interface fixes it (policy methods such as \`view()\` and \`update()\`, a form request's \`authorize()\`, a rule's \`passes()\`), when it overrides a parent or implements an interface, when it is a test method, when it already reads as a question: a third-person verb (\`exists()\`, \`contains()\`, \`matches()\`, \`supports()\`, \`allows()\`) or an adjective or participle (\`valid()\`, \`empty()\`, \`expired()\`, \`enabled()\`), when it is a get-or-create name (\`firstOrCreate()\`), and when the instruction files read above set a different naming convention. The finding proposes the new name and ends with harmless; pr-comments labels it Convention.`;
+
+const NAMING_VERDICTS = ["ok", "exempt", "flagged", "unsure"];
+
+const VERDICT_DEFINITIONS = [
+  "- `ok`: the name agrees with what the function does.",
+  "- `exempt`: one of the rule's \"leave a name alone\" cases applies; the `reason` names which.",
+  "- `flagged`: the name contradicts what the function does; the `reason` gives the proposed name.",
+  "- `unsure`: the diff and the file do not settle it; the `reason` says what would.",
+].join("\n");
+
+// The harness gives the script no way to read review/package.json, so
+// scripts/review-workflow/record.test.ts pins this to it.
+const PLUGIN_VERSION = "0.16.0";
+
+const EXPECTED_CHECKS = {
+  correctness: ["tests", "library-docs", "naming"],
+  typeSafety: ["skill"],
+  comments: ["skill"],
+};
+
+const CHECK_STATUSES = ["ran", "skipped", "not_applicable"];
+
+const CHECK_MEANINGS = {
+  tests: "you ran the project's tests or linters",
+  "library-docs": "you checked a library call against its docs",
+  skill: "you invoked the stage's skill instead of reviewing by hand",
+};
+
+// `naming` means something different once the PR has a candidates file.
+const NAMING_MEANINGS = {
+  listed: "you ruled on every function the naming check lists",
+  unlisted: "you checked the names of the functions the diff adds",
+};
+
 const SKIPPED_ITEMS = {
   type: "array",
   items: {
@@ -243,8 +285,35 @@ const STAGE_SCHEMA = {
     },
     validated: { type: "array", items: { type: "string" } },
     skipped: SKIPPED_ITEMS,
+    checks: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          status: { type: "string", enum: CHECK_STATUSES },
+          detail: { type: "string" },
+        },
+        required: ["id", "status", "detail"],
+      },
+    },
   },
-  required: ["findings", "validated", "skipped"],
+  required: ["findings", "validated", "skipped", "checks"],
+};
+
+const NAMING_SCHEMA = {
+  type: "array",
+  items: {
+    type: "object",
+    properties: {
+      path: { type: "string" },
+      line: { type: "integer", minimum: 1 },
+      name: { type: "string" },
+      verdict: { type: "string", enum: NAMING_VERDICTS },
+      reason: { type: "string" },
+    },
+    required: ["path", "line", "name", "verdict", "reason"],
+  },
 };
 
 const STAGES = [
@@ -357,6 +426,9 @@ function validatePr(item, index) {
   if (item.checkout !== undefined && !(typeof item.checkout === "string" && ABSOLUTE_PATH.test(item.checkout))) {
     throw new Error(`${at}.checkout must be an absolute path`);
   }
+  if (item.candidates !== undefined && !(typeof item.candidates === "string" && ABSOLUTE_PATH.test(item.candidates))) {
+    throw new Error(`${at}.candidates must be an absolute path`);
+  }
   const setup = validateSetup(item.setup, item.checkout, `${at}.setup`);
   if (setup?.kind === "clone" && !FULL_SHA.test(item.base)) {
     throw new Error(`${at}.base must be a full 40-character SHA when setup.kind is clone, since origin/<branch> inside a clone is the user's local branch`);
@@ -370,6 +442,7 @@ function validatePr(item, index) {
     url: item.url,
     instructions,
     checkout: item.checkout,
+    candidates: item.candidates,
     setup,
   };
 }
@@ -379,7 +452,7 @@ function validateArgs(input) {
     throw new Error("args arrived as a string; pass the PR list as a JSON array value, not a JSON-encoded string");
   }
   if (!Array.isArray(input) || input.length === 0) {
-    throw new Error("args must be a non-empty array of PRs in merge order: [{ number, title, base, head, headSha, url, instructions?, checkout?, setup? }, ...]");
+    throw new Error("args must be a non-empty array of PRs in merge order: [{ number, title, base, head, headSha, url, instructions?, checkout?, candidates?, setup? }, ...]");
   }
   const prs = input.map((pr, index) => validatePr(pr, index));
   const numbers = new Set();
@@ -414,6 +487,19 @@ function checkoutBlock(pr) {
   return `${fill(CHECKOUT_TEMPLATE, { CHECKOUT: pr.checkout, HEAD: pr.headSha })}\n\n`;
 }
 
+// Ends in its own blank line, like checkoutBlock. The correctness template
+// already has a short naming paragraph; this block says it is superseded.
+function namingBlock(pr) {
+  if (pr.candidates === undefined) {
+    return "";
+  }
+  const heading = "## Naming check";
+  const replaces = "This section replaces the summary of the naming check in the paragraph above for this run.";
+  const lead = "Before ruling on a function's name, state in a sentence what it accepts, returns, and changes.";
+  const listing = `The functions the diff adds are listed in \`${pr.candidates}\` under \`candidates\`. Read that file. The file holds one function per line and can be longer than one read returns, so read it to its last line. Return exactly one \`naming\` item for each entry of the list, no item for a function the list does not hold, and an empty \`naming\` array when the list is empty. Each item repeats its entry's \`path\`, \`line\`, and \`name\` unchanged, with a one-line \`reason\` and a \`verdict\` of:\n\n${VERDICT_DEFINITIONS}\n\nFor each \`flagged\` item, also add an entry to \`findings\` at the same \`path\` and \`line\`, the declaration line, that proposes the new name and ends with harmless. The \`naming\` item is not the finding. Propose a new name in findings only for a flagged item; if you would propose one, the verdict is flagged. Report the check \`naming\` as \`ran\`, or \`not_applicable\` when the list is empty.`;
+  return `${heading}\n\n${replaces}\n\n${lead}\n\n${NAMING_RULE}\n\n${listing}\n\n`;
+}
+
 function quoteShell(text) {
   return `'${text.replaceAll("'", "'\\''")}'`;
 }
@@ -434,6 +520,22 @@ function briefPrompt(pr) {
   return `${header}\n\n${body}\n\n${checkoutBlock(pr)}${instructionsBlock(pr, "brief")}${BRIEF_TRAILER}${checkoutHeadRequest(pr)}`;
 }
 
+// `checks` item per check id this stage is expected to report.
+function meaningOf(id, pr) {
+  if (id === "naming") {
+    return pr.candidates === undefined ? NAMING_MEANINGS.unlisted : NAMING_MEANINGS.listed;
+  }
+  return CHECK_MEANINGS[id];
+}
+
+// STAGE_TRAILER stays the start of the line; the sentence after it asks for one
+// `checks` item per check id this stage is expected to report.
+function stageTrailer(stage, pr) {
+  const ids = EXPECTED_CHECKS[stage.key].map((id) => `\`${id}\` (${meaningOf(id, pr)})`).join(", ");
+  const statuses = CHECK_STATUSES.map((status) => `\`${status}\``).join(", ");
+  return `${STAGE_TRAILER} Also return one \`checks\` item per check id of this stage, ${ids}, with its \`id\`, a \`status\` of ${statuses}, and a \`detail\` saying what you ran or why not; use \`not_applicable\` when the diff gave the check nothing to do.`;
+}
+
 function stagePrompt(stage, pr, brief) {
   const body = fill(stage.template, {
     BRIEF: brief,
@@ -442,7 +544,21 @@ function stagePrompt(stage, pr, brief) {
     PR_TITLE: pr.title,
     PR_URL: pr.url,
   });
-  return `${body}\n\n${checkoutBlock(pr)}${instructionsBlock(pr, stage.key)}${STAGE_TRAILER}`;
+  const naming = stage.key === "correctness" ? namingBlock(pr) : "";
+
+  return `${body}\n\n${naming}${checkoutBlock(pr)}${instructionsBlock(pr, stage.key)}${stageTrailer(stage, pr)}`;
+}
+
+// Only the correctness stage of a PR with a candidates file returns `naming`.
+function stageSchema(stage, pr) {
+  if (stage.key !== "correctness" || pr.candidates === undefined) {
+    return STAGE_SCHEMA;
+  }
+  return {
+    ...STAGE_SCHEMA,
+    properties: { ...STAGE_SCHEMA.properties, naming: NAMING_SCHEMA },
+    required: [...STAGE_SCHEMA.required, "naming"],
+  };
 }
 
 async function runBrief(pr) {
@@ -469,7 +585,7 @@ async function runStages({ brief }, pr) {
       agent(stagePrompt(stage, pr, text), {
         label: `${stage.key}:${pr.number}`,
         phase: "Stages",
-        schema: STAGE_SCHEMA,
+        schema: stageSchema(stage, pr),
       }),
     ),
   );
@@ -580,6 +696,30 @@ function renderPr(pr, item) {
   return lines;
 }
 
+function checksOf(output) {
+  return Array.isArray(output.checks) ? output.checks : [];
+}
+
+function missingChecks(stage, output) {
+  const returned = checksOf(output).map((check) => check.id);
+  return EXPECTED_CHECKS[stage.key].filter((id) => !returned.includes(id));
+}
+
+function correctnessOutputOf(item) {
+  const index = STAGES.findIndex((stage) => stage.key === "correctness");
+  return item ? item.outputs[index] : null;
+}
+
+function rulingsOf(output) {
+  return output && Array.isArray(output.naming) ? output.naming : [];
+}
+
+function pushNamingLine(pr, item, misses) {
+  if (pr.candidates !== undefined) {
+    misses.lines.push(`PR ${pr.number}: naming check returned ${rulingsOf(correctnessOutputOf(item)).length} rulings, not compared with the candidate list`);
+  }
+}
+
 function collectMisses(pr, item) {
   const misses = { tools: [], lines: [] };
   if (pr.setup !== undefined) {
@@ -587,6 +727,7 @@ function collectMisses(pr, item) {
   }
   if (!item) {
     misses.lines.push(`PR ${pr.number}: the pipeline stopped before consolidation, so no stage reported`);
+    pushNamingLine(pr, item, misses);
     return misses;
   }
   if (item.brief) {
@@ -612,7 +753,12 @@ function collectMisses(pr, item) {
     for (const skip of output.skipped) {
       misses.tools.push({ ...skip, wantedBy: `${stage.name} (PR ${pr.number})` });
     }
+    const missing = missingChecks(stage, output);
+    if (missing.length > 0) {
+      misses.lines.push(`${stage.name} stage for PR ${pr.number}: no report on ${missing.join(", ")}`);
+    }
   });
+  pushNamingLine(pr, item, misses);
   return misses;
 }
 
@@ -665,6 +811,84 @@ function countFindings(prs, items) {
   });
 }
 
+// `attested` says who vouches for a field: "stage" for a value the stage agent
+// returned, "script" for one this script derived or filled in itself, such as
+// a check the stage never reported.
+function makeUnreportedCheck(id) {
+  return { id, status: "not_reported", detail: "", attested: "script" };
+}
+
+function makeCheckRecords(stage, output) {
+  const returned = checksOf(output);
+  const expected = EXPECTED_CHECKS[stage.key].map((id) => {
+    const found = returned.find((check) => check.id === id);
+    return found
+      ? { id, status: found.status, detail: found.detail, attested: "stage" }
+      : makeUnreportedCheck(id);
+  });
+  const extra = returned
+    .filter((check) => !EXPECTED_CHECKS[stage.key].includes(check.id))
+    .map((check) => ({ id: check.id, status: check.status, detail: check.detail, attested: "stage" }));
+  return [...expected, ...extra];
+}
+
+function makeStageRecord(stage, output) {
+  if (!output) {
+    return {
+      key: stage.key,
+      status: "not_reported",
+      attested: "script",
+      findings: null,
+      anchors: [],
+      checks: EXPECTED_CHECKS[stage.key].map(makeUnreportedCheck),
+      validated: [],
+      skipped: [],
+    };
+  }
+  const findings = dedupe(output.findings);
+  return {
+    key: stage.key,
+    status: "reported",
+    attested: "script",
+    findings: findings.length,
+    anchors: [...new Set(findings.map(anchorOf))],
+    checks: makeCheckRecords(stage, output),
+    validated: output.validated,
+    skipped: output.skipped.map(({ tool, reason }) => ({ tool, reason })),
+  };
+}
+
+function makeBriefRecord(brief) {
+  return brief
+    ? { status: "reported", source: brief.source, attested: "script" }
+    : { status: "missing", attested: "script" };
+}
+
+function makeNamingRecord(item) {
+  const rulings = rulingsOf(correctnessOutputOf(item)).map(({ path, line, name, verdict, reason }) => ({ path, line, name, verdict, reason }));
+  return { rulings, crossChecked: false };
+}
+
+function makeRecord(prs, items) {
+  return {
+    version: 1,
+    plugin: PLUGIN_VERSION,
+    path: "workflow",
+    prs: prs.map((pr, index) => {
+      const item = items[index];
+      const record = {
+        number: pr.number,
+        headSha: pr.headSha,
+        base: pr.base,
+        brief: makeBriefRecord(item ? item.brief : null),
+        stages: STAGES.map((stage, stageIndex) => makeStageRecord(stage, item ? item.outputs[stageIndex] : null)),
+        notes: collectMisses(pr, item).lines,
+      };
+      return pr.candidates === undefined ? record : { ...record, naming: makeNamingRecord(item) };
+    }),
+  };
+}
+
 const prs = validateArgs(args);
 log(`Reviewing ${prs.length} PR${prs.length === 1 ? "" : "s"}: ${prs.map((pr) => pr.number).join(", ")}`);
 for (const pr of prs) {
@@ -677,4 +901,4 @@ const items = await pipeline(prs, runBrief, runStages);
 phase("Consolidate");
 const report = renderReport(prs, items);
 log(`Report ready: ${report.length} characters`);
-return { report, counts: countFindings(prs, items) };
+return { report, counts: countFindings(prs, items), record: makeRecord(prs, items) };

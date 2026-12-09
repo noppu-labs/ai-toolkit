@@ -14,7 +14,7 @@ import {
   INSTRUCTIONS_HEADING,
   makeBrief,
   makePr,
-  makeStage,
+  makeStageOutput,
   type Pr,
   type Prompt,
   runScript,
@@ -80,6 +80,27 @@ function readBaseline(): Baseline {
   return parsed;
 }
 
+// The baseline predates the stage checks: drop the sentence the trailer now
+// adds and the `checks` field of the stage schema, and compare the rest.
+function withoutChecks(entry: Prompt): Prompt {
+  const { schema } = entry;
+
+  if (!isRecord(schema) || !isRecord(schema.properties)) {
+    return entry;
+  }
+
+  const { checks: _checks, ...properties } = schema.properties;
+  const required = Array.isArray(schema.required)
+    ? schema.required.filter((name) => name !== "checks")
+    : schema.required;
+
+  return {
+    ...entry,
+    prompt: entry.prompt.replace(/ Also return one `checks` item.*$/, ""),
+    schema: { ...schema, properties, required },
+  };
+}
+
 function filledCheckoutBlock(pr: Pr): string {
   return fill(fencedAfter("Checkout block:"), {
     CHECKOUT: pr.checkout ?? "",
@@ -125,7 +146,7 @@ describe("checkout", () => {
     const run = await runScript([EXAMPLE_PR], EXAMPLE_FIXTURES);
     const expected = baseline.prompts;
 
-    expect(run.prompts).toEqual(expected);
+    expect(run.prompts.map(withoutChecks)).toEqual(expected);
     expect(run.result.report).toBe(baseline.report);
     expect(run.result.counts).toEqual(baseline.counts);
 
@@ -181,9 +202,9 @@ describe("setup and checkoutHead", () => {
     const run = await runScript([first, second], {
       "brief:117": makeBrief({ checkoutHead: HEAD_SHA }),
       ...cleanFixtures(second),
-      "correctness:117": makeStage(),
-      "typeSafety:117": makeStage(),
-      "comments:117": makeStage(),
+      "correctness:117": makeStageOutput("correctness"),
+      "typeSafety:117": makeStageOutput("typeSafety"),
+      "comments:117": makeStageOutput("comments"),
     });
 
     expect(run.result.report).toContain(

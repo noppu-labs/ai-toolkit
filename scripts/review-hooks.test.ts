@@ -25,11 +25,13 @@ const root: string = mkdtempSync(join(tmpdir(), "guard-task-output-"));
 const transcript: string = join(root, "agent.jsonl");
 const agentOutput: string = join(root, "tasks", "agent.output");
 const bashOutput: string = join(root, "tasks", "bash.output");
+const workflowOutput: string = join(root, "tasks", "workflow.output");
 
 mkdirSync(join(root, "tasks"));
 writeFileSync(transcript, "{}\n");
 symlinkSync(transcript, agentOutput);
 writeFileSync(bashOutput, "done\n");
+writeFileSync(workflowOutput, '{"result":{}}\n');
 
 afterAll(() => {
   rmSync(root, { recursive: true, force: true });
@@ -102,6 +104,18 @@ describe("getDecision", () => {
     expect(getDecision(makeBash(`tail -n 50 ${bashOutput}`))).toBeNull();
     expect(
       getDecision({ tool_name: "Read", tool_input: { file_path: bashOutput } }),
+    ).toBeNull();
+  });
+
+  it("allows a workflow task's regular .output file, read or passed to the result script", () => {
+    expect(
+      getDecision({
+        tool_name: "Read",
+        tool_input: { file_path: workflowOutput },
+      }),
+    ).toBeNull();
+    expect(
+      getDecision(makeBash("node x.mjs read tasks/workflow.output --dir d")),
     ).toBeNull();
   });
 
