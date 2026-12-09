@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   readdirSync,
   readFileSync,
@@ -539,6 +540,50 @@ describe("read carry-over and stale records", () => {
     ]);
     expect(readFileSync(record, "utf8")).toBe(before);
   });
+
+  describe.skipIf(process.getuid?.() === 0)(
+    "when the earlier record cannot be removed",
+    () => {
+      function runLocked(label: string, workflowRecord?: unknown): Outcome {
+        const { dir, record } = readInto(label);
+        const output = makeNoRecordFile(dir, workflowRecord);
+        const out = makeDir(`${label}-out`);
+
+        chmodSync(dir, 0o555);
+
+        try {
+          return run(out, "read", output, "--dir", out, "--record", record);
+        } finally {
+          chmodSync(dir, 0o755);
+        }
+      }
+
+      it("still prints ok with a warning when the workflow returned no record", () => {
+        const outcome = runLocked("stale-locked");
+
+        expect(outcome.status).toBe(0);
+        expect(outcome.json).toMatchObject({ ok: true, record: null });
+        expect(outcome.json.warnings).toEqual([
+          expect.stringMatching(
+            /^could not remove the run record from an earlier run: /,
+          ),
+        ]);
+      });
+
+      it("ends the same way when the new record cannot be written either", () => {
+        const outcome = runLocked("stale-locked-write", makeWorkflowRecord());
+
+        expect(outcome.status).toBe(0);
+        expect(outcome.json).toMatchObject({ ok: true, record: null });
+        expect(outcome.json.warnings).toEqual([
+          expect.stringMatching(/^run record not written: /),
+          expect.stringMatching(
+            /^could not remove the run record from an earlier run: /,
+          ),
+        ]);
+      });
+    },
+  );
 
   it("never removes a file that is not a run record", () => {
     const dir = makeDir("stale-not-record");

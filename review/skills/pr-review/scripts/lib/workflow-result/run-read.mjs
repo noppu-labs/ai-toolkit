@@ -122,7 +122,15 @@ function settleStaleRecord(recordPath, keep, warnings) {
     return;
   }
 
-  rmSync(recordPath, { force: true });
+  try {
+    rmSync(recordPath, { force: true });
+  } catch (error) {
+    warnings.push(
+      `could not remove the run record from an earlier run: ${describeError(error)}`,
+    );
+
+    return;
+  }
 
   warnings.push(`removed the run record from an earlier run: ${recordPath}`);
 }
