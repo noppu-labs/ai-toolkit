@@ -541,7 +541,8 @@ describe("amend note", () => {
 
     fc.assert(
       fc.property(
-        fc.string().filter((text) => text.trim() !== ""),
+        // A lone "-" asks for the note on standard input.
+        fc.string().filter((text) => text.trim() !== "" && text !== "-"),
         (text) => {
           run(dir, "amend", record, "note", "2", text);
 
