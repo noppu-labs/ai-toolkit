@@ -493,6 +493,31 @@ function describePartial(match, line) {
   };
 }
 
+// The comment-free text of the declaration and the tail after its parameters,
+// or a null tail when they never close. Continuation lines are read once, when
+// the parameters or the return type are still open on the first line.
+function readSignature(language, match, line, readContinuation) {
+  const first = stripComments(language, line);
+  const close = findClosingParen(first, match.open);
+  const firstTail =
+    close < 0 ? null : readTail(language, match.shape, first, close);
+
+  if (firstTail !== null && !firstTail.unclosed) {
+    return { text: first, tail: firstTail };
+  }
+
+  const text = stripComments(
+    language,
+    [line, ...readContinuation()].join("\n").slice(0, MAX_SIGNATURE_LENGTH),
+  );
+  const end = findClosingParen(text, match.open);
+
+  return {
+    text,
+    tail: end < 0 ? null : readTail(language, match.shape, text, end),
+  };
+}
+
 // The declaration on `line`, or null when the line is not one. `readContinuation`
 // returns the lines after it, and is called only when the parameters do not
 // close on the line itself.
@@ -507,18 +532,7 @@ export function describeDeclaration(language, line, readContinuation) {
     return describeBareArrow(match, line);
   }
 
-  let text = stripComments(language, line);
-  let close = findClosingParen(text, match.open);
-  let tail = close < 0 ? null : readTail(language, match.shape, text, close);
-
-  if (tail === null || tail.unclosed) {
-    text = stripComments(
-      language,
-      [line, ...readContinuation()].join("\n").slice(0, MAX_SIGNATURE_LENGTH),
-    );
-    close = findClosingParen(text, match.open);
-    tail = close < 0 ? null : readTail(language, match.shape, text, close);
-  }
+  const { text, tail } = readSignature(language, match, line, readContinuation);
 
   if (tail === null) {
     return match.shape === "declaration"
@@ -531,7 +545,7 @@ export function describeDeclaration(language, line, readContinuation) {
         name: match.name,
         kind: match.kind,
         returnType: tail.returnType === null ? null : collapse(tail.returnType),
-        signature: collapse(text.slice(0, Math.max(tail.end, close + 1))),
+        signature: collapse(text.slice(0, tail.end)),
       }
     : null;
 }
