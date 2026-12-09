@@ -40,28 +40,49 @@ export type Outcome = {
   json: Result;
   stderr: string;
 };
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isCandidate(value: unknown): value is Candidate {
+  return (
+    isRecord(value) &&
+    typeof value.path === "string" &&
+    typeof value.line === "number" &&
+    typeof value.name === "string" &&
+    typeof value.language === "string" &&
+    typeof value.kind === "string" &&
+    (value.returnType === null || typeof value.returnType === "string") &&
+    typeof value.signature === "string"
+  );
+}
+
 export function isResult(value: unknown): value is Result {
-  if (typeof value !== "object" || value === null || !("ok" in value)) {
+  if (!isRecord(value)) {
     return false;
   }
 
   if (value.ok === false) {
-    return "reason" in value && typeof value.reason === "string";
+    return (
+      typeof value.reason === "string" &&
+      (value.detail === undefined || typeof value.detail === "string")
+    );
   }
 
-  if (value.ok !== true || !("count" in value)) {
-    return false;
-  }
-
-  if (typeof value.count !== "number") {
+  if (value.ok !== true || typeof value.count !== "number") {
     return false;
   }
 
   if ("candidates" in value) {
-    return Array.isArray(value.candidates);
+    return (
+      typeof value.base === "string" &&
+      typeof value.head === "string" &&
+      Array.isArray(value.candidates) &&
+      value.candidates.every(isCandidate)
+    );
   }
 
-  return "out" in value && typeof value.out === "string";
+  return typeof value.out === "string";
 }
 
 export type Files = Record<string, string>;

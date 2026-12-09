@@ -539,7 +539,10 @@ describe("added-functions.mjs output and refusals", () => {
     const parsed: unknown = JSON.parse(written);
 
     expect(outcome.json).toEqual({ ok: true, count: 40, out });
-    expect(isResult(parsed) && "candidates" in parsed).toBe(true);
+    if (!isResult(parsed) || !("candidates" in parsed)) {
+      throw new Error(`not a full document: ${written}`);
+    }
+
     expect(parsed).toHaveProperty("candidates.length", 40);
     expect(written.trimEnd().split("\n")).toHaveLength(42);
     expect(outcome.stdout).not.toContain("method0");
@@ -686,8 +689,25 @@ describe("isResult", () => {
     expect(isResult({ ok: false, reason: "usage" })).toBe(true);
     expect(isResult({ ok: true, count: 1, out: "a.json" })).toBe(true);
     expect(
-      isResult({ ok: true, base: "a", head: "b", count: 0, candidates: [] }),
+      isResult({
+        ok: true,
+        base: "a",
+        head: "b",
+        count: 1,
+        candidates: [
+          {
+            path: "a.php",
+            line: 1,
+            name: "f",
+            language: "php",
+            kind: "function",
+            returnType: null,
+            signature: "function f()",
+          },
+        ],
+      }),
     ).toBe(true);
+    expect(isResult({ ok: false, reason: "usage", detail: "x" })).toBe(true);
   });
 
   it("rejects documents of the wrong shape", () => {
@@ -701,6 +721,10 @@ describe("isResult", () => {
       { ok: true, count: "1", out: "a" },
       { ok: true, count: 1 },
       { ok: true, count: 1, candidates: "none" },
+      { ok: true, count: 0, candidates: [] },
+      { ok: true, count: 0, base: "a", head: "b", candidates: [{ name: 1 }] },
+      { ok: true, count: 0, base: "a", head: 1, candidates: [] },
+      { ok: false, reason: "usage", detail: 5 },
     ]) {
       expect(isResult(value)).toBe(false);
     }

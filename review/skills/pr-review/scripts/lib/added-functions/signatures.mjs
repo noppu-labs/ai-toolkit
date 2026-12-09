@@ -518,10 +518,10 @@ function readSignature(language, match, line, readContinuation) {
   };
 }
 
+/** @typedef {{ name: string, kind: string, returnType: string | null, signature: string }} Described */
 // The declaration on `line`, or null when the line is not one. `readContinuation`
 // returns the lines after it, and is called only when the parameters do not
 // close on the line itself.
-/** @typedef {{ name: string, kind: string, returnType: string | null, signature: string }} Described */
 /**
  * @param {string} language
  * @param {string} line
@@ -557,10 +557,10 @@ export function describeDeclaration(language, line, readContinuation) {
     : null;
 }
 
+/** @typedef {Described & { line: number, path: string, language: string }} Found */
 // One candidate per added line that declares a function or a method.
 // `readHeadLines` returns the lines of the head file, or null; it is called at
 // most once.
-/** @typedef {Described & { line: number, path: string, language: string }} Found */
 /**
  * @param {string} path
  * @param {string} language
