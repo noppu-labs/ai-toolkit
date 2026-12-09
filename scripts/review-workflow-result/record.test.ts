@@ -12,6 +12,7 @@ import { writeRecord } from "../../review/skills/pr-review/scripts/lib/workflow-
 import {
   makeDir,
   makeWorkflowRecord,
+  type Outcome,
   readRecord,
   registerSandbox,
   run,
@@ -50,6 +51,40 @@ function readInto(label: string): { dir: string; record: string } {
   const outcome = run(dir, "read", file, "--dir", dir);
 
   return { dir, record: outcome.json.record as string };
+}
+
+// Record a first pass and a hand-run stage on PR 1, as the skill does.
+function amendByHand(dir: string, record: string): void {
+  run(
+    dir,
+    "amend",
+    record,
+    "first-pass",
+    "1",
+    "code-review",
+    "high",
+    "reported",
+  );
+  run(dir, "amend", record, "stage", "1", "comments");
+}
+
+// A task output file carrying a fresh workflow record.
+function writeRecordOutput(dir: string): string {
+  return writeOutputFile(
+    dir,
+    wrap({ report: "r", record: makeWorkflowRecord() }),
+  );
+}
+
+const NOT_WRITTEN = expect.stringMatching(/^run record not written: /);
+
+// A read that cannot write its record: the report still lands, with a warning.
+function readWithoutRecord(
+  dir: string,
+  out: string,
+  ...extra: string[]
+): Outcome {
+  return run(dir, "read", writeRecordOutput(dir), "--dir", out, ...extra);
 }
 
 describe("read", () => {
@@ -111,17 +146,7 @@ describe("read", () => {
       wrap({ report: "r2", record: makeWorkflowRecord() }),
     );
 
-    run(
-      dir,
-      "amend",
-      record,
-      "first-pass",
-      "1",
-      "code-review",
-      "high",
-      "reported",
-    );
-    run(dir, "amend", record, "stage", "1", "comments");
+    amendByHand(dir, record);
     run(dir, "amend", record, "note", "1", "ran it by hand");
     run(dir, "amend", record, "note", "2", "other pr");
 
@@ -180,17 +205,7 @@ describe("read", () => {
       wrap({ report: "r2", record: makeWorkflowRecord() }),
     );
 
-    run(
-      dir,
-      "amend",
-      record,
-      "first-pass",
-      "1",
-      "code-review",
-      "high",
-      "reported",
-    );
-    run(dir, "amend", record, "stage", "1", "comments");
+    amendByHand(dir, record);
     run(dir, "amend", record, "note", "1", "an earlier run's note");
 
     const outcome = run(dir, "read", file, "--dir", dir);
@@ -236,17 +251,11 @@ describe("read", () => {
   it("writes the report and warns when --record is a directory", () => {
     const dir = makeDir("read-record-dir");
     const out = join(dir, "out");
-    const file = writeOutputFile(
-      dir,
-      wrap({ report: "r", record: makeWorkflowRecord() }),
-    );
-    const outcome = run(dir, "read", file, "--dir", out, "--record", dir);
+    const outcome = readWithoutRecord(dir, out, "--record", dir);
 
     expect(outcome.status).toBe(0);
     expect(outcome.json).toMatchObject({ ok: true, record: null });
-    expect(outcome.json.warnings).toEqual([
-      expect.stringMatching(/^run record not written: /),
-    ]);
+    expect(outcome.json.warnings).toEqual([NOT_WRITTEN]);
     expect(readFileSync(join(out, "report.md"), "utf8")).toBe("r");
   });
 
@@ -254,18 +263,11 @@ describe("read", () => {
     const dir = makeDir("read-record-blocked");
     const out = join(dir, "out");
     const blocker = join(dir, "blocker");
-    const file = writeOutputFile(
-      dir,
-      wrap({ report: "r", record: makeWorkflowRecord() }),
-    );
 
     writeFileSync(blocker, "a file, not a directory");
 
-    const outcome = run(
+    const outcome = readWithoutRecord(
       dir,
-      "read",
-      file,
-      "--dir",
       out,
       "--record",
       join(blocker, "x", "run.json"),
@@ -273,9 +275,7 @@ describe("read", () => {
 
     expect(outcome.status).toBe(0);
     expect(outcome.json).toMatchObject({ ok: true, record: null });
-    expect(outcome.json.warnings).toEqual([
-      expect.stringMatching(/^run record not written: /),
-    ]);
+    expect(outcome.json.warnings).toEqual([NOT_WRITTEN]);
     expect(existsSync(join(out, "report.md"))).toBe(true);
   });
 
@@ -304,9 +304,7 @@ describe("read", () => {
 
     expect(outcome.status).toBe(0);
     expect(outcome.json).toMatchObject({ ok: true, record: null });
-    expect(outcome.json.warnings).toEqual([
-      expect.stringMatching(/^run record not written: /),
-    ]);
+    expect(outcome.json.warnings).toEqual([NOT_WRITTEN]);
     expect(readFileSync(join(out, "report.md"), "utf8")).toBe("r");
     expect(existsSync(join(out, "run.json"))).toBe(false);
   });

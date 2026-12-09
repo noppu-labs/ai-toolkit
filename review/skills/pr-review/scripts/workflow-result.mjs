@@ -37,20 +37,22 @@ function run(argv) {
   return command(args);
 }
 
+// Every failure becomes the refusal object; only a Refusal has a reason of its own.
+function describeFailure(error) {
+  if (error instanceof Refusal) {
+    return { reason: error.reason, detail: error.message };
+  }
+
+  return { reason: "error", detail: String(error?.message ?? error) };
+}
+
 function main() {
   let result = null;
 
   try {
     result = run(process.argv.slice(2));
   } catch (error) {
-    result =
-      error instanceof Refusal
-        ? { ok: false, reason: error.reason, detail: error.message }
-        : {
-            ok: false,
-            reason: "error",
-            detail: String(error?.message ?? error),
-          };
+    result = { ok: false, ...describeFailure(error) };
   }
 
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
