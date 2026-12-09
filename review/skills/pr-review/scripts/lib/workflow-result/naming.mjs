@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { refuse } from "./refusal.mjs";
 
 const SECTION = "## Not available in this run";
 const SENTINEL = "Every stage had everything it needed.";
