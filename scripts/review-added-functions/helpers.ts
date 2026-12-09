@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterAll } from "vitest";
 import { makeSandbox, type Sandbox } from "../review-test-git.ts";
@@ -65,10 +65,6 @@ export function git(cwd: string, ...args: string[]): string {
 export function write(cwd: string, path: string, content: string): void {
   mkdirSync(dirname(join(cwd, path)), { recursive: true });
   writeFileSync(join(cwd, path), content);
-}
-
-export function read(cwd: string, path: string): string {
-  return readFileSync(join(cwd, path), "utf8");
 }
 
 export function move(cwd: string, from: string, to: string): void {

@@ -7,7 +7,10 @@
 // with { "ok": true, "base", "head", "count", "candidates": [...] }, 1 when it
 // refuses or fails with { "ok": false, "reason": "...", "detail": "..." }. The
 // object opens on one line and each candidate takes one line after it, so a
-// reader can page through a long list; it is still one JSON document.
+// reader can page through a long list; it is still one JSON document. With
+// --out the full document goes to the file (its parent directory is created)
+// and stdout is only { "ok": true, "count", "out" }, `out` being the path as
+// given; a refusal or failure still prints the refusal object.
 //
 // Usage (run anywhere inside the working tree):
 //   node added-functions.mjs <BASE> <HEAD> [--out <file>]
@@ -18,7 +21,14 @@
 // constructor, a magic method and a test helper are. Nothing is written to the
 // repository.
 
-import { lstatSync, rmSync, writeFileSync } from "node:fs";
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname } from "node:path";
 import { readAddedLines } from "./lib/added-functions/diff.mjs";
 import {
   findCandidates,
@@ -143,6 +153,7 @@ function run(argv) {
   const result = { ok: true, base, head, count: candidates.length, candidates };
 
   if (out !== null) {
+    mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, formatResult(result));
   }
 
@@ -157,16 +168,45 @@ function findOutPath(argv) {
   return index !== -1 && index + 1 < argv.length ? argv[index + 1] : null;
 }
 
-// A refused or failed run leaves no file from an earlier run behind. A missing
-// file is fine and a directory is never removed.
+// The shape formatResult writes. A refusal is never written to --out, so only
+// a successful document counts.
+function isResultDocument(value) {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    value.ok === true &&
+    typeof value.base === "string" &&
+    typeof value.head === "string" &&
+    typeof value.count === "number" &&
+    Array.isArray(value.candidates)
+  );
+}
+
+// A refused or failed run leaves no result document from an earlier run
+// behind. Anything else at that path is not this script's to delete: a
+// directory, a symlink, an unparseable file or JSON of another shape. A
+// missing file is fine.
 function removeStaleOut(out) {
   try {
-    if (out !== null && !lstatSync(out).isDirectory()) {
-      rmSync(out, { force: true });
+    if (out !== null && lstatSync(out).isFile()) {
+      if (isResultDocument(JSON.parse(readFileSync(out, "utf8")))) {
+        rmSync(out, { force: true });
+      }
     }
   } catch {
-    // Nothing at that path, or it cannot be removed: the refusal still prints.
+    // Nothing at that path, not JSON, or it cannot be removed: the refusal
+    // still prints.
   }
+}
+
+function formatOutput(result, out) {
+  if (!result.ok) {
+    return `${JSON.stringify(result, null, 2)}\n`;
+  }
+
+  return out === null
+    ? formatResult(result)
+    : `${JSON.stringify({ ok: true, count: result.count, out })}\n`;
 }
 
 function main() {
@@ -188,9 +228,7 @@ function main() {
           };
   }
 
-  process.stdout.write(
-    result.ok ? formatResult(result) : `${JSON.stringify(result, null, 2)}\n`,
-  );
+  process.stdout.write(formatOutput(result, findOutPath(argv)));
 
   return result.ok ? 0 : 1;
 }

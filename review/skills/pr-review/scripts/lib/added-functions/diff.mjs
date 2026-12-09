@@ -20,11 +20,11 @@ function unquotePath(quoted) {
   let index = 1;
 
   while (index < quoted.length && quoted[index] !== '"') {
-    const char = quoted[index];
+    const char = String.fromCodePoint(quoted.codePointAt(index));
 
     if (char !== "\\") {
       bytes.push(...Buffer.from(char));
-      index += 1;
+      index += char.length;
       continue;
     }
 

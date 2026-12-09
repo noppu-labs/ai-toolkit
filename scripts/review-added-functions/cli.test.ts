@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,12 +17,15 @@ import {
   makeDir,
   makeRepo,
   move,
+  type Result,
   registerSandbox,
   run,
   write,
 } from "./helpers.ts";
 
 registerSandbox();
+
+const STALE_RESULT = `${JSON.stringify({ ok: true, base: "a", head: "b", count: 0, candidates: [] })}\n`;
 
 // Adds `files` on top of a repository that holds only `notes.txt`.
 function listAdded(files: Files): Candidate[] {
@@ -359,6 +368,7 @@ describe("added-functions.mjs files and diffs", () => {
       "src/tab\there.ts": "export function tabbed(): void {}\n",
       'src/quo"te.ts': "export function quoted(): void {}\n",
       "src/naïve.ts": "export function accented(): void {}\n",
+      'src/x"😀.ts': "export function emoji(): void {}\n",
     });
 
     expect(candidates.map((c) => [c.path, c.name])).toEqual([
@@ -366,6 +376,7 @@ describe("added-functions.mjs files and diffs", () => {
       ['src/quo"te.ts', "quoted"],
       ["src/tab\there.ts", "tabbed"],
       ["src/with space.ts", "spaced"],
+      ['src/x"😀.ts', "emoji"],
     ]);
   });
 
@@ -482,27 +493,39 @@ describe("added-functions.mjs against the user's git config", () => {
 });
 
 describe("added-functions.mjs output and refusals", () => {
-  it("writes to --out the same JSON it prints", () => {
+  it("writes the full result to --out and prints only ok, count and out", () => {
     const { cwd, base, head } = makeChange({}, () => ({
       "src/a.ts": "export function a(): void {}\n",
     }));
     const out = join(makeDir("out"), "candidates.json");
     const outcome = run(cwd, base, head, "--out", out);
+    const written = JSON.parse(readFileSync(out, "utf8"));
 
     expect(outcome.status).toBe(0);
-    expect(existsSync(out)).toBe(true);
-    expect(JSON.parse(readFileSync(out, "utf8"))).toEqual(outcome.json);
-    expect(outcome.json).toMatchObject({ ok: true, base, head });
-    expect(Object.keys(outcome.json)).toEqual([
+    expect(outcome.json).toEqual({ ok: true, count: 1, out });
+    expect(Object.keys(outcome.json)).toEqual(["ok", "count", "out"]);
+    expect(Object.keys(written)).toEqual([
       "ok",
       "base",
       "head",
       "count",
       "candidates",
     ]);
+    expect(written).toMatchObject({ ok: true, base, head, count: 1 });
   });
 
-  it("writes one candidate per line and a count, on stdout and in --out alike", () => {
+  it("prints out as given and creates a missing parent directory", () => {
+    const { cwd, base, head } = makeChange({}, () => ({
+      "src/a.ts": "export function a(): void {}\n",
+    }));
+    const out = join(makeDir("nested"), "one", "two", "candidates.json");
+    const outcome = run(cwd, base, head, "--out", out);
+
+    expect(outcome.json).toEqual({ ok: true, count: 1, out });
+    expect(existsSync(out)).toBe(true);
+  });
+
+  it("writes one candidate per line and a count in --out, and prints no list", () => {
     const methods = Array.from(
       { length: 40 },
       (_, index) =>
@@ -514,15 +537,28 @@ describe("added-functions.mjs output and refusals", () => {
     const out = join(makeDir("lines"), "candidates.json");
     const outcome = run(cwd, base, head, "--out", out);
     const written = readFileSync(out, "utf8");
-    const candidates = getCandidates(outcome);
+    const parsed: Result = JSON.parse(written);
 
-    expect(outcome.json.count).toBe(candidates.length);
-    expect(candidates).toHaveLength(40);
-    expect(outcome.stdout).toBe(written);
-    expect(outcome.stdout.trimEnd().split("\n")).toHaveLength(
-      candidates.length + 2,
-    );
-    expect(JSON.parse(written)).toEqual(outcome.json);
+    expect(outcome.json).toEqual({ ok: true, count: 40, out });
+    expect(parsed.candidates).toHaveLength(40);
+    expect(written.trimEnd().split("\n")).toHaveLength(42);
+    expect(outcome.stdout).not.toContain("method0");
+  });
+
+  it("prints the whole document without --out", () => {
+    const { cwd, base, head } = makeChange({}, () => ({
+      "src/a.ts": "export function a(): void {}\n",
+    }));
+    const outcome = run(cwd, base, head);
+
+    expect(Object.keys(outcome.json)).toEqual([
+      "ok",
+      "base",
+      "head",
+      "count",
+      "candidates",
+    ]);
+    expect(outcome.stdout.trimEnd().split("\n")).toHaveLength(3);
   });
 
   it("writes an empty list as a valid document with a count of 0", () => {
@@ -544,11 +580,11 @@ describe("added-functions.mjs output and refusals", () => {
     expect(Date.now() - started).toBeLessThan(15_000);
   });
 
-  it("removes a stale --out file when the run is refused", () => {
+  it("removes a stale result document when the run is refused", () => {
     const cwd = makeRepo();
     const out = join(makeDir("stale"), "candidates.json");
 
-    writeFileSync(out, '{"ok":true,"candidates":[]}\n');
+    writeFileSync(out, STALE_RESULT);
 
     const outcome = run(cwd, "nope", "HEAD", "--out", out);
 
@@ -557,22 +593,43 @@ describe("added-functions.mjs output and refusals", () => {
     expect(existsSync(out)).toBe(false);
   });
 
-  it("removes a stale --out file on a usage refusal, and leaves a directory alone", () => {
+  it("removes a stale result document on a usage refusal", () => {
     const cwd = makeRepo();
-    const dir = makeDir("stale-dir");
-    const out = join(dir, "candidates.json");
-    const folder = join(dir, "folder");
+    const out = join(makeDir("stale-usage"), "candidates.json");
 
-    writeFileSync(out, "old\n");
+    writeFileSync(out, STALE_RESULT);
+
+    expect(run(cwd, "HEAD", "--out", out).json.reason).toBe("usage");
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it("leaves a file that is not a result document alone on a refusal", () => {
+    const cwd = makeRepo();
+    const dir = makeDir("unrelated");
+    const notes = join(dir, "notes.md");
+    const other = join(dir, "other.json");
+    const target = join(dir, "target.json");
+    const link = join(dir, "link.json");
+    const folder = join(dir, "folder");
+    const partial = join(dir, "partial.json");
+
+    writeFileSync(notes, "# my notes\n");
+    writeFileSync(other, '{"ok":true,"name":"package"}\n');
+    writeFileSync(partial, '{"ok":false,"reason":"bad-ref"}\n');
+    writeFileSync(target, STALE_RESULT);
+    symlinkSync(target, link);
     mkdirSync(folder);
 
-    const usage = run(cwd, "HEAD", "--out", out);
-    const onDirectory = run(cwd, "nope", "HEAD", "--out", folder);
+    for (const out of [notes, other, partial, link, folder]) {
+      expect(run(cwd, "nope", "HEAD", "--out", out).json.reason).toBe(
+        "bad-ref",
+      );
+      expect(run(cwd, "HEAD", "--out", out).json.reason).toBe("usage");
+      expect(existsSync(out)).toBe(true);
+    }
 
-    expect(usage.json.reason).toBe("usage");
-    expect(existsSync(out)).toBe(false);
-    expect(onDirectory.json.reason).toBe("bad-ref");
-    expect(existsSync(folder)).toBe(true);
+    expect(readFileSync(notes, "utf8")).toBe("# my notes\n");
+    expect(readFileSync(target, "utf8")).toBe(STALE_RESULT);
   });
 
   it("does not fail when --out names a missing file and the run is refused", () => {
