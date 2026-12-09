@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { firstOf, parseArgs } from "./args.mjs";
 import {
@@ -10,8 +10,10 @@ import { readResult } from "./read.mjs";
 import {
   carryAmendments,
   describeRecordProblem,
+  isRunRecord,
   loadExistingRecord,
   refuseDirectory,
+  writeFileWhole,
   writeRecord,
 } from "./record.mjs";
 import { refuse } from "./refusal.mjs";
@@ -49,19 +51,23 @@ function describeError(error) {
 
 // The record to write: with --keep, the new one carries what the orchestrator
 // amended in the one already there for the same PRs at the same heads. An
-// earlier record that cannot be carried is named in `warnings` and left out.
+// earlier record, or a PR of it, that cannot be carried is named in `warnings` and left out.
 function carryEarlier(record, recordPath, keep, warnings) {
   if (!keep) {
     return record;
   }
 
-  try {
-    return carryAmendments(record, loadExistingRecord(recordPath));
-  } catch (error) {
-    warnings.push(`earlier record not carried over: ${describeError(error)}`);
+  const earlier = loadExistingRecord(recordPath);
 
-    return record;
+  if (earlier.unreadable) {
+    warnings.push("earlier record unreadable, nothing carried");
   }
+
+  const carried = carryAmendments(record, earlier.record);
+
+  warnings.push(...carried.warnings);
+
+  return carried.record;
 }
 
 // Write the run record the workflow returned; null when the workflow returned
@@ -91,6 +97,34 @@ function storeRecord({ record, recordPath, keep }, warnings) {
   }
 
   return recordPath;
+}
+
+// A run record left at the record path by an earlier run describes another
+// head than the report just written, and amend would edit it. Without --keep
+// it is removed; with --keep it is left and named. A file that is not a run
+// record, or a directory, is never touched.
+function settleStaleRecord(recordPath, keep, warnings) {
+  try {
+    refuseDirectory(recordPath);
+  } catch {
+    return;
+  }
+
+  if (!isRunRecord(recordPath)) {
+    return;
+  }
+
+  if (keep) {
+    warnings.push(
+      `${recordPath} is a run record from an earlier run, left in place by --keep`,
+    );
+
+    return;
+  }
+
+  rmSync(recordPath, { force: true });
+
+  warnings.push(`removed the run record from an earlier run: ${recordPath}`);
 }
 
 // The report and record with the naming rulings compared with the candidate
@@ -136,8 +170,10 @@ export function runRead(args) {
   const { counts } = result;
   const problem =
     result.record === null ? null : describeRecordProblem(result.record);
-  const warnings =
-    problem === null ? [] : [`run record not written: ${problem}`];
+  const warnings = [
+    ...result.warnings,
+    ...(problem === null ? [] : [`run record not written: ${problem}`]),
+  ];
   const usable = problem === null ? result : { ...result, record: null };
   const compared =
     problem === null
@@ -145,18 +181,24 @@ export function runRead(args) {
       : { report: result.report, record: null, warnings: [] };
   const path = resolve(dir, "report.md");
 
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(path, compared.report);
+  refuseDirectory(path);
+  writeFileWhole(path, compared.report);
 
   warnings.push(...compared.warnings);
+
+  const written = storeRecord(
+    { record: compared.record, recordPath, keep },
+    warnings,
+  );
+
+  if (written === null) {
+    settleStaleRecord(recordPath, keep, warnings);
+  }
 
   return {
     ok: true,
     report: path,
-    record: storeRecord(
-      { record: compared.record, recordPath, keep },
-      warnings,
-    ),
+    record: written,
     counts,
     warnings,
     bytes: Buffer.byteLength(compared.report),

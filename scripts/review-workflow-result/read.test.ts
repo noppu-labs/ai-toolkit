@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, symlinkSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -64,6 +71,37 @@ describe("read", () => {
     run(dir, "read", file, "--dir", out);
 
     expect(existsSync(join(out, "report.md"))).toBe(true);
+  });
+
+  it("replaces a symbolic link at report.md and leaves its target alone", () => {
+    const dir = makeDir("report-link");
+    const out = join(dir, "out");
+    const victim = join(dir, "victim.txt");
+    const file = writeOutputFile(dir, wrap({ report: "fresh" }));
+
+    mkdirSync(out);
+    writeFileSync(victim, "untouched");
+    symlinkSync(victim, join(out, "report.md"));
+
+    const outcome = run(dir, "read", file, "--dir", out);
+
+    expect(outcome.status).toBe(0);
+    expect(readFileSync(victim, "utf8")).toBe("untouched");
+    expect(lstatSync(join(out, "report.md")).isSymbolicLink()).toBe(false);
+    expect(readFileSync(join(out, "report.md"), "utf8")).toBe("fresh");
+  });
+
+  it("refuses a directory at report.md", () => {
+    const dir = makeDir("report-dir");
+    const out = join(dir, "out");
+    const file = writeOutputFile(dir, wrap({ report: "r" }));
+
+    mkdirSync(join(out, "report.md"), { recursive: true });
+
+    const outcome = run(dir, "read", file, "--dir", out);
+
+    expect(outcome.status).toBe(1);
+    expect(outcome.json).toMatchObject({ ok: false, reason: "bad-value" });
   });
 
   describe("refusals", () => {

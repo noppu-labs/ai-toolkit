@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   readFileSync,
   renameSync,
@@ -36,12 +37,12 @@ export function parseHeadSha(text) {
   return text;
 }
 
-// A record path that is a directory can never be written; refuse it before
+// A path that is a directory can never be written as a file; refuse it before
 // anything else is.
 export function refuseDirectory(path) {
   try {
     if (statSync(path).isDirectory()) {
-      refuse("bad-value", `${path} is a directory, not a record file`);
+      refuse("bad-value", `${path} is a directory, not a file`);
     }
   } catch (error) {
     if (error instanceof Refusal) {
@@ -66,11 +67,11 @@ function writeExclusive(path, text) {
   }
 }
 
-// Write the record whole: a temporary file beside the target, renamed over it,
-// so a reader sees the old file or the new one and never half of either.
-export function writeRecord(path, record) {
+// Write a file whole: a temporary file beside the target, renamed over it, so
+// a reader sees the old file or the new one and never half of either, and a
+// symbolic link at the target is replaced, never written through.
+export function writeFileWhole(path, text) {
   const temporary = `${path}.${process.pid}.tmp`;
-  const text = `${JSON.stringify(record, null, 2)}\n`;
 
   mkdirSync(dirname(path), { recursive: true });
 
@@ -84,6 +85,10 @@ export function writeRecord(path, record) {
   }
 }
 
+export function writeRecord(path, record) {
+  writeFileWhole(path, `${JSON.stringify(record, null, 2)}\n`);
+}
+
 function parseRecord(path) {
   try {
     const value = JSON.parse(readFileSync(path, "utf8"));
@@ -94,9 +99,18 @@ function parseRecord(path) {
   }
 }
 
-// The record an earlier read wrote, or null when there is none to carry over.
+// Whether the file at the path parses as a run record.
+export function isRunRecord(path) {
+  return parseRecord(path) !== null;
+}
+
+// The record an earlier read wrote. `record` is null when there is none to
+// carry over, and `unreadable` tells a file that is there but is no run record
+// from no file at all.
 export function loadExistingRecord(path) {
-  return parseRecord(path);
+  const record = parseRecord(path);
+
+  return { record, unreadable: record === null && existsSync(path) };
 }
 
 export function loadRecord(path) {
@@ -130,15 +144,20 @@ export function describeRecordProblem(record) {
 function carryPr(pr, earlier) {
   const carried = { ...pr };
 
-  if (earlier.firstPass !== undefined) {
+  if (
+    isObject(earlier.firstPass) &&
+    earlier.firstPass.attested === "orchestrator"
+  ) {
     carried.firstPass = earlier.firstPass;
   }
 
   const byHand = (earlier.stages ?? []).filter((stage) => stage.by === "hand");
 
-  carried.stages = pr.stages.map(
-    (stage) => byHand.find((kept) => kept.key === stage.key) ?? stage,
-  );
+  if (pr.stages !== undefined) {
+    carried.stages = pr.stages.map(
+      (stage) => byHand.find((kept) => kept.key === stage.key) ?? stage,
+    );
+  }
 
   const notes = (earlier.orchestratorNotes ?? []).filter(
     (note) => note.attested === "orchestrator",
@@ -153,22 +172,37 @@ function carryPr(pr, earlier) {
 
 // A new workflow record, with what the orchestrator amended in the record
 // already on disk kept for the PRs the new one also covers at the same head:
-// an amendment describes a review of one commit.
+// an amendment describes a review of one commit. A PR whose earlier
+// amendments cannot be carried keeps its new form and is named in `warnings`,
+// so it never costs the other PRs theirs.
 export function carryAmendments(record, earlier) {
+  const warnings = [];
+
   if (earlier === null) {
-    return record;
+    return { record, warnings };
   }
 
-  return {
-    ...record,
-    prs: record.prs.map((pr) => {
-      const before = earlier.prs.find(
-        (item) => item?.number === pr.number && item.headSha === pr.headSha,
+  const prs = record.prs.map((pr) => {
+    const before = earlier.prs.find(
+      (item) => item?.number === pr.number && item.headSha === pr.headSha,
+    );
+
+    if (!isObject(before)) {
+      return pr;
+    }
+
+    try {
+      return carryPr(pr, before);
+    } catch (error) {
+      warnings.push(
+        `PR ${pr.number}: earlier amendments not carried over: ${error.message}`,
       );
 
-      return isObject(before) ? carryPr(pr, before) : pr;
-    }),
-  };
+      return pr;
+    }
+  });
+
+  return { record: { ...record, prs }, warnings };
 }
 
 function findPr(record, number) {

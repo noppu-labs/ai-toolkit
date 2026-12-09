@@ -331,7 +331,7 @@ describe("read", () => {
     expect(outcome.status).toBe(0);
     expect(outcome.json).toMatchObject({ ok: true, record: path });
     expect(outcome.json.warnings).toEqual([
-      expect.stringMatching(/^earlier record not carried over: /),
+      expect.stringMatching(/^PR 1: earlier amendments not carried over: /),
     ]);
     expect(validateRecord(readRecord(path))).toEqual([]);
   });
@@ -350,6 +350,227 @@ describe("read", () => {
 
     expect(outcome.status).toBe(0);
     expect(validateRecord(readRecord(path))).toEqual([]);
+  });
+});
+
+describe("read carry-over and stale records", () => {
+  function makeRecordWithoutStages(): Record<string, unknown> {
+    const record = makeWorkflowRecord();
+    const second = (record.prs as Array<Record<string, unknown>>)[1];
+
+    return {
+      ...record,
+      prs: [{ number: 1, headSha: SHA_A }, second],
+    };
+  }
+
+  it("carries amendments of a PR that has no stages and of the others", () => {
+    const dir = makeDir("carry-nostages");
+    const file = writeOutputFile(
+      dir,
+      wrap({ report: "r", record: makeRecordWithoutStages() }),
+    );
+    const record = run(dir, "read", file, "--dir", dir).json.record as string;
+
+    run(dir, "amend", record, "note", "1", "kept one");
+    run(dir, "amend", record, "note", "2", "kept two");
+
+    const outcome = run(dir, "read", file, "--dir", dir, "--keep");
+    const after = readRecord(record);
+
+    expect(outcome.json.warnings).toEqual([]);
+    expect(prOf(after, 1).orchestratorNotes).toEqual([
+      { text: "kept one", attested: "orchestrator" },
+    ]);
+    expect(prOf(after, 1).stages).toBeUndefined();
+    expect(prOf(after, 2).orchestratorNotes).toEqual([
+      { text: "kept two", attested: "orchestrator" },
+    ]);
+  });
+
+  it("carries a bad PR's neighbours and warns for the PR that cannot be carried", () => {
+    const dir = makeDir("carry-badpr");
+    const file = writeRecordOutput(dir);
+    const record = run(dir, "read", file, "--dir", dir).json.record as string;
+
+    run(dir, "amend", record, "note", "2", "kept two");
+
+    const earlier = readRecord(record);
+
+    prOf(earlier, 1).stages = { length: 1 } as never;
+    prOf(earlier, 1).orchestratorNotes = [
+      { text: "a", attested: "orchestrator" },
+    ];
+    writeFileSync(record, JSON.stringify(earlier));
+
+    const outcome = run(dir, "read", file, "--dir", dir, "--keep");
+
+    expect(outcome.json.warnings).toEqual([
+      expect.stringMatching(/^PR 1: earlier amendments not carried over: /),
+    ]);
+    expect(prOf(readRecord(record), 2).orchestratorNotes).toEqual([
+      { text: "kept two", attested: "orchestrator" },
+    ]);
+  });
+
+  it.each([
+    ["null", null],
+    ["a string", "x"],
+    ["a list", []],
+    ["an unattested object", { pass: "code-review", attested: "script" }],
+  ])("does not carry a first pass that is %s", (_name, firstPass) => {
+    const dir = makeDir("carry-firstpass");
+    const file = writeRecordOutput(dir);
+    const record = run(dir, "read", file, "--dir", dir).json.record as string;
+    const earlier = readRecord(record);
+
+    prOf(earlier, 1).firstPass = firstPass;
+    writeFileSync(record, JSON.stringify(earlier));
+    run(dir, "read", file, "--dir", dir, "--keep");
+
+    const after = readRecord(record);
+
+    expect(prOf(after, 1).firstPass).toBeUndefined();
+    expect(validateRecord(after)).toEqual([]);
+  });
+
+  it.each([
+    ["is truncated", '{ "prs": [ {'],
+    ["is not an object", "[1]"],
+    ["has no prs list", '{"version": 1}'],
+  ])("warns under --keep when the earlier record %s", (_name, body) => {
+    const dir = makeDir("carry-unreadable");
+    const path = join(dir, "run.json");
+
+    writeFileSync(path, body);
+
+    const outcome = run(
+      dir,
+      "read",
+      writeRecordOutput(dir),
+      "--dir",
+      dir,
+      "--keep",
+    );
+
+    expect(outcome.json.warnings).toEqual([
+      expect.stringMatching(/^earlier record unreadable, nothing carried/),
+    ]);
+    expect(validateRecord(readRecord(path))).toEqual([]);
+  });
+
+  it("does not warn under --keep when there is no earlier record", () => {
+    const dir = makeDir("carry-absent");
+    const outcome = run(
+      dir,
+      "read",
+      writeRecordOutput(dir),
+      "--dir",
+      dir,
+      "--keep",
+    );
+
+    expect(outcome.json.warnings).toEqual([]);
+  });
+
+  it.each([
+    ["a string", "oops"],
+    ["a list", []],
+    ["a number", 3],
+  ])("warns when the workflow's record is %s", (_name, record) => {
+    const dir = makeDir("record-not-object");
+    const file = writeOutputFile(dir, wrap({ report: "r", record }));
+    const outcome = run(dir, "read", file, "--dir", join(dir, "o"));
+
+    expect(outcome.json).toMatchObject({ ok: true, record: null });
+    expect(outcome.json.warnings).toEqual([
+      "the workflow returned a record that is not an object",
+    ]);
+  });
+
+  function makeNoRecordFile(dir: string, record?: unknown): string {
+    return writeOutputFile(dir, wrap({ report: "second", record }));
+  }
+
+  it("removes the record of an earlier run when this read writes none, so amend cannot act on it", () => {
+    const { dir, record } = readInto("stale-removed");
+    const outcome = run(dir, "read", makeNoRecordFile(dir), "--dir", dir);
+
+    expect(outcome.json).toMatchObject({ ok: true, record: null });
+    expect(outcome.json.warnings).toEqual([
+      expect.stringContaining(`removed the run record from an earlier run`),
+    ]);
+    expect(outcome.json.warnings).toEqual([expect.stringContaining(record)]);
+    expect(existsSync(record)).toBe(false);
+    expect(run(dir, "amend", record, "note", "1", "t").json).toMatchObject({
+      ok: false,
+      reason: "no-record",
+    });
+  });
+
+  it("removes it as well when the workflow's record is unusable", () => {
+    const { dir, record } = readInto("stale-unusable");
+    const outcome = run(
+      dir,
+      "read",
+      makeNoRecordFile(dir, { prs: "x" }),
+      "--dir",
+      dir,
+    );
+
+    expect(outcome.json.warnings).toEqual([
+      expect.stringMatching(/^run record not written: /),
+      expect.stringContaining("removed the run record"),
+    ]);
+    expect(existsSync(record)).toBe(false);
+  });
+
+  it("keeps it under --keep and warns that it is from an earlier run", () => {
+    const { dir, record } = readInto("stale-kept");
+    const before = readFileSync(record, "utf8");
+    const outcome = run(
+      dir,
+      "read",
+      makeNoRecordFile(dir),
+      "--dir",
+      dir,
+      "--keep",
+    );
+
+    expect(outcome.json.warnings).toEqual([
+      expect.stringContaining("from an earlier run"),
+    ]);
+    expect(readFileSync(record, "utf8")).toBe(before);
+  });
+
+  it("never removes a file that is not a run record", () => {
+    const dir = makeDir("stale-not-record");
+    const path = join(dir, "run.json");
+
+    writeFileSync(path, "not a record");
+
+    const outcome = run(dir, "read", makeNoRecordFile(dir), "--dir", dir);
+
+    expect(outcome.json.warnings).toEqual([]);
+    expect(readFileSync(path, "utf8")).toBe("not a record");
+  });
+
+  it("leaves a directory at the record path alone", () => {
+    const dir = makeDir("stale-dir");
+    const out = join(dir, "out");
+    const outcome = run(
+      dir,
+      "read",
+      makeNoRecordFile(dir),
+      "--dir",
+      out,
+      "--record",
+      dir,
+    );
+
+    expect(outcome.status).toBe(0);
+    expect(outcome.json.warnings).toEqual([]);
+    expect(existsSync(dir)).toBe(true);
   });
 });
 

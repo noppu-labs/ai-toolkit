@@ -48,14 +48,17 @@ export function readResult(outputFile) {
     refuse("no-report", `${outputFile} holds no result.report string`);
   }
 
+  const hasRecord = result.record !== null && result.record !== undefined;
+  const usable =
+    typeof result.record === "object" && !Array.isArray(result.record);
+
   return {
     report: result.report,
     counts: result.counts ?? null,
-    record:
-      result.record !== null &&
-      typeof result.record === "object" &&
-      !Array.isArray(result.record)
-        ? result.record
-        : null,
+    record: hasRecord && usable ? result.record : null,
+    warnings:
+      hasRecord && !usable
+        ? ["the workflow returned a record that is not an object"]
+        : [],
   };
 }
