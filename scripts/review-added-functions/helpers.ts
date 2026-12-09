@@ -24,21 +24,46 @@ export type Candidate = {
   returnType: string | null;
   signature: string;
 };
-export type Result = {
-  ok: boolean;
-  reason?: string;
-  detail?: string;
-  base?: string;
-  head?: string;
-  count?: number;
-  candidates?: Candidate[];
-};
+export type Result =
+  | {
+      ok: true;
+      base: string;
+      head: string;
+      count: number;
+      candidates: Candidate[];
+    }
+  | { ok: true; count: number; out: string }
+  | { ok: false; reason: string; detail?: string };
 export type Outcome = {
   status: number | null;
   stdout: string;
   json: Result;
   stderr: string;
 };
+export function isResult(value: unknown): value is Result {
+  if (typeof value !== "object" || value === null || !("ok" in value)) {
+    return false;
+  }
+
+  if (value.ok === false) {
+    return "reason" in value && typeof value.reason === "string";
+  }
+
+  if (value.ok !== true || !("count" in value)) {
+    return false;
+  }
+
+  if (typeof value.count !== "number") {
+    return false;
+  }
+
+  if ("candidates" in value) {
+    return Array.isArray(value.candidates);
+  }
+
+  return "out" in value && typeof value.out === "string";
+}
+
 export type Files = Record<string, string>;
 
 const IDENTITY: readonly string[] = [
@@ -127,7 +152,9 @@ export function run(cwd: string, ...args: string[]): Outcome {
   let json: Result = { ok: false, reason: "no-json" };
 
   try {
-    json = JSON.parse(result.stdout) as Result;
+    const parsed: unknown = JSON.parse(result.stdout);
+
+    json = isResult(parsed) ? parsed : { ok: false, reason: "bad-shape" };
   } catch {
     // The caller sees `no-json` and the raw stderr.
   }
@@ -140,8 +167,12 @@ export function run(cwd: string, ...args: string[]): Outcome {
   };
 }
 
+export function getReason(outcome: Outcome): string | undefined {
+  return outcome.json.ok ? undefined : outcome.json.reason;
+}
+
 export function getCandidates(outcome: Outcome): Candidate[] {
-  if (!outcome.json.ok || outcome.json.candidates === undefined) {
+  if (!outcome.json.ok || !("candidates" in outcome.json)) {
     throw new Error(
       `no candidates: ${JSON.stringify(outcome.json)} ${outcome.stderr}`,
     );

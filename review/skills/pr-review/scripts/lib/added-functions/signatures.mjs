@@ -521,6 +521,13 @@ function readSignature(language, match, line, readContinuation) {
 // The declaration on `line`, or null when the line is not one. `readContinuation`
 // returns the lines after it, and is called only when the parameters do not
 // close on the line itself.
+/** @typedef {{ name: string, kind: string, returnType: string | null, signature: string }} Described */
+/**
+ * @param {string} language
+ * @param {string} line
+ * @param {() => string[]} readContinuation
+ * @returns {Described | null}
+ */
 export function describeDeclaration(language, line, readContinuation) {
   const match = matchDeclaration(language, line);
 
@@ -553,6 +560,14 @@ export function describeDeclaration(language, line, readContinuation) {
 // One candidate per added line that declares a function or a method.
 // `readHeadLines` returns the lines of the head file, or null; it is called at
 // most once.
+/** @typedef {Described & { line: number, path: string, language: string }} Found */
+/**
+ * @param {string} path
+ * @param {string} language
+ * @param {{ line: number, text: string }[]} added
+ * @param {() => string[] | null} readHeadLines
+ * @returns {Found[]}
+ */
 export function findCandidates(path, language, added, readHeadLines) {
   let headLines;
   const readContinuation = (line) => () => {

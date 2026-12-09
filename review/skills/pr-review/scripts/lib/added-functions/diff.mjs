@@ -109,6 +109,12 @@ function readHeaderLine(state, raw) {
 
 // One entry per file that has added lines, in patch order:
 // { path, added: [{ line, text }] }, with `line` the 1-based line in the head.
+/** @typedef {{ line: number, text: string }} AddedLine */
+/** @typedef {{ path: string, added: AddedLine[] }} AddedFile */
+/**
+ * @param {string} patch
+ * @returns {AddedFile[]}
+ */
 export function readAddedLines(patch) {
   const files = new Map();
   const state = { path: null, oldLeft: 0, newLeft: 0, newLine: 0 };

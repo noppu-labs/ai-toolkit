@@ -12,12 +12,13 @@ import {
   commit,
   type Files,
   getCandidates,
+  getReason,
   git,
+  isResult,
   makeChange,
   makeDir,
   makeRepo,
   move,
-  type Result,
   registerSandbox,
   run,
   write,
@@ -34,14 +35,12 @@ function listAdded(files: Files): Candidate[] {
   return getCandidates(run(cwd, base, head));
 }
 
-type Pick = {
-  name: string;
-  line: number;
-  kind: string;
-  returnType: string | null;
-};
+type CandidateSummary = Pick<
+  Candidate,
+  "name" | "line" | "kind" | "returnType"
+>;
 
-function pick(candidates: Candidate[]): Pick[] {
+function pick(candidates: Candidate[]): CandidateSummary[] {
   return candidates.map(({ name, line, kind, returnType }) => ({
     name,
     line,
@@ -537,10 +536,11 @@ describe("added-functions.mjs output and refusals", () => {
     const out = join(makeDir("lines"), "candidates.json");
     const outcome = run(cwd, base, head, "--out", out);
     const written = readFileSync(out, "utf8");
-    const parsed: Result = JSON.parse(written);
+    const parsed: unknown = JSON.parse(written);
 
     expect(outcome.json).toEqual({ ok: true, count: 40, out });
-    expect(parsed.candidates).toHaveLength(40);
+    expect(isResult(parsed) && "candidates" in parsed).toBe(true);
+    expect(parsed).toHaveProperty("candidates.length", 40);
     expect(written.trimEnd().split("\n")).toHaveLength(42);
     expect(outcome.stdout).not.toContain("method0");
   });
@@ -589,7 +589,7 @@ describe("added-functions.mjs output and refusals", () => {
     const outcome = run(cwd, "nope", "HEAD", "--out", out);
 
     expect(outcome.status).toBe(1);
-    expect(outcome.json.reason).toBe("bad-ref");
+    expect(getReason(outcome)).toBe("bad-ref");
     expect(existsSync(out)).toBe(false);
   });
 
@@ -599,7 +599,7 @@ describe("added-functions.mjs output and refusals", () => {
 
     writeFileSync(out, STALE_RESULT);
 
-    expect(run(cwd, "HEAD", "--out", out).json.reason).toBe("usage");
+    expect(getReason(run(cwd, "HEAD", "--out", out))).toBe("usage");
     expect(existsSync(out)).toBe(false);
   });
 
@@ -621,10 +621,8 @@ describe("added-functions.mjs output and refusals", () => {
     mkdirSync(folder);
 
     for (const out of [notes, other, partial, link, folder]) {
-      expect(run(cwd, "nope", "HEAD", "--out", out).json.reason).toBe(
-        "bad-ref",
-      );
-      expect(run(cwd, "HEAD", "--out", out).json.reason).toBe("usage");
+      expect(getReason(run(cwd, "nope", "HEAD", "--out", out))).toBe("bad-ref");
+      expect(getReason(run(cwd, "HEAD", "--out", out))).toBe("usage");
       expect(existsSync(out)).toBe(true);
     }
 
@@ -636,7 +634,7 @@ describe("added-functions.mjs output and refusals", () => {
     const cwd = makeRepo();
     const out = join(makeDir("missing"), "none.json");
 
-    expect(run(cwd, "nope", "HEAD", "--out", out).json.reason).toBe("bad-ref");
+    expect(getReason(run(cwd, "nope", "HEAD", "--out", out))).toBe("bad-ref");
   });
 
   it("echoes the refs as given", () => {
@@ -665,10 +663,10 @@ describe("added-functions.mjs output and refusals", () => {
     const cwd = makeRepo();
     commit(cwd, { "a.txt": "a\n" });
 
-    expect(run(cwd, "-x", "HEAD").json.reason).toBe("bad-ref");
-    expect(run(cwd, "HEAD").json.reason).toBe("usage");
-    expect(run(cwd, "HEAD", "HEAD", "--out").json.reason).toBe("usage");
-    expect(run(cwd, "HEAD", "HEAD", "--bogus").json.reason).toBe("usage");
+    expect(getReason(run(cwd, "-x", "HEAD"))).toBe("bad-ref");
+    expect(getReason(run(cwd, "HEAD"))).toBe("usage");
+    expect(getReason(run(cwd, "HEAD", "HEAD", "--out"))).toBe("usage");
+    expect(getReason(run(cwd, "HEAD", "HEAD", "--bogus"))).toBe("usage");
   });
 
   it("refuses with git-failed when the refs share no history", () => {
@@ -679,6 +677,32 @@ describe("added-functions.mjs output and refusals", () => {
     const outcome = run(cwd, "main", head);
 
     expect(outcome.status).toBe(1);
-    expect(outcome.json.reason).toBe("git-failed");
+    expect(getReason(outcome)).toBe("git-failed");
+  });
+});
+
+describe("isResult", () => {
+  it("accepts the three documents the CLI prints", () => {
+    expect(isResult({ ok: false, reason: "usage" })).toBe(true);
+    expect(isResult({ ok: true, count: 1, out: "a.json" })).toBe(true);
+    expect(
+      isResult({ ok: true, base: "a", head: "b", count: 0, candidates: [] }),
+    ).toBe(true);
+  });
+
+  it("rejects documents of the wrong shape", () => {
+    for (const value of [
+      null,
+      "text",
+      {},
+      { ok: "yes" },
+      { ok: false },
+      { ok: true },
+      { ok: true, count: "1", out: "a" },
+      { ok: true, count: 1 },
+      { ok: true, count: 1, candidates: "none" },
+    ]) {
+      expect(isResult(value)).toBe(false);
+    }
   });
 });

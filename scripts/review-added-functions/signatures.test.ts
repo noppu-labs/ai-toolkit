@@ -9,29 +9,6 @@ import { git, makeChange, registerSandbox } from "./helpers.ts";
 
 registerSandbox();
 
-type Described = {
-  name: string;
-  kind: string;
-  returnType: string | null;
-  signature: string;
-} | null;
-
-const describeIt = describeDeclaration as (
-  language: string,
-  line: string,
-  readContinuation: () => string[],
-) => Described;
-const findIn = findCandidates as (
-  path: string,
-  language: string,
-  added: { line: number; text: string }[],
-  readHeadLines: () => string[] | null,
-) => { line: number; name: string }[];
-
-const readAdded = readAddedLines as (
-  patch: string,
-) => { path: string; added: { line: number; text: string }[] }[];
-
 const identifier = fc.stringMatching(/^[A-Za-z_][A-Za-z0-9_]{0,12}$/);
 
 describe("describeDeclaration", () => {
@@ -44,7 +21,7 @@ describe("describeDeclaration", () => {
         fc.boolean(),
         (name, first, visibility, isStatic) => {
           const line = `    ${first}${visibility}${isStatic ? "static " : ""}function ${name}(int $a): bool`;
-          const described = describeIt("php", line, () => []);
+          const described = describeDeclaration("php", line, () => []);
 
           expect(described?.name).toBe(name);
           expect(described?.kind).toBe("method");
@@ -62,7 +39,7 @@ describe("describeDeclaration", () => {
         (name, prefix) => {
           const line = `  ${prefix}${name}(1, 2);`;
 
-          expect(describeIt("typescript", line, () => [])).toBeNull();
+          expect(describeDeclaration("typescript", line, () => [])).toBeNull();
         },
       ),
     );
@@ -71,9 +48,11 @@ describe("describeDeclaration", () => {
   it("returns null for control keywords followed by a parenthesis", () => {
     for (const keyword of ["if", "for", "while", "switch", "catch", "with"]) {
       expect(
-        describeIt("typescript", `  ${keyword} (a) {`, () => []),
+        describeDeclaration("typescript", `  ${keyword} (a) {`, () => []),
       ).toBeNull();
-      expect(describeIt("javascript", `${keyword}(a) {`, () => [])).toBeNull();
+      expect(
+        describeDeclaration("javascript", `${keyword}(a) {`, () => []),
+      ).toBeNull();
     }
   });
 
@@ -84,8 +63,8 @@ describe("describeDeclaration", () => {
       for (const filler of [" ", "(", "<", "a", ":", "=", "*"]) {
         const line = `  export const x${filler.repeat(1990)}`;
 
-        describeIt(language, line, () => []);
-        describeIt(language, `${filler.repeat(1999)}`, () => []);
+        describeDeclaration(language, line, () => []);
+        describeDeclaration(language, `${filler.repeat(1999)}`, () => []);
       }
     }
 
@@ -117,7 +96,7 @@ describe("findCandidates", () => {
       line,
       text: FIXTURE[line - 1] ?? "",
     }));
-    const found = findIn("a.php", "php", added, () => {
+    const found = findCandidates("a.php", "php", added, () => {
       reads += 1;
 
       return [...FIXTURE];
@@ -128,7 +107,7 @@ describe("findCandidates", () => {
   });
 
   it("falls back to the first line when the head file cannot be read", () => {
-    const found = findIn(
+    const found = findCandidates(
       "a.php",
       "php",
       [{ line: 8, text: FIXTURE[7] ?? "" }],
@@ -143,14 +122,14 @@ describe("describeDeclaration comments and JSX", () => {
   it("does not list JSX assigned to a constant", () => {
     const line = "const el = <button onClick={(e) => go(e)}>x</button>;";
 
-    expect(describeIt("typescript", line, () => [])).toBeNull();
+    expect(describeDeclaration("typescript", line, () => [])).toBeNull();
     expect(
-      describeIt("typescript", "const el = <div>(x)</div>;", () => []),
+      describeDeclaration("typescript", "const el = <div>(x)</div>;", () => []),
     ).toBeNull();
   });
 
   it("still lists an arrow with a type-parameter list", () => {
-    const described = describeIt(
+    const described = describeDeclaration(
       "typescript",
       "const h = <T,>(a: T): T => a;",
       () => [],
@@ -195,14 +174,14 @@ describe("describeDeclaration comments and JSX", () => {
   ])(
     "reads past a comment in a %s signature",
     (language, line, rest, name, returnType, signature) => {
-      const described = describeIt(language, line, () => rest);
+      const described = describeDeclaration(language, line, () => rest);
 
       expect(described).toMatchObject({ name, returnType, signature });
     },
   );
 
   it("keeps a # that starts a PHP attribute out of the comment rule", () => {
-    const described = describeIt(
+    const described = describeDeclaration(
       "php",
       "    public function a(#[Sensitive] string $x): void {}",
       () => [],
@@ -214,7 +193,7 @@ describe("describeDeclaration comments and JSX", () => {
 
 describe("findCandidates accepted limits", () => {
   const listLines = (language: string, lines: string[]): string[] =>
-    findIn(
+    findCandidates(
       "x",
       language,
       lines.map((text, index) => ({ line: index + 1, text })),
@@ -239,7 +218,9 @@ describe("findCandidates accepted limits", () => {
   });
 
   it("lists an object-literal shorthand method as a method", () => {
-    expect(describeIt("javascript", "  render() {", () => [])).toMatchObject({
+    expect(
+      describeDeclaration("javascript", "  render() {", () => []),
+    ).toMatchObject({
       name: "render",
       kind: "method",
     });
@@ -247,22 +228,22 @@ describe("findCandidates accepted limits", () => {
 
   it("does not list what a line-based matcher cannot see", () => {
     expect(
-      describeIt(
+      describeDeclaration(
         "php",
         "#[Route('/x')] public function attr(): void {}",
         () => [],
       ),
     ).toBeNull();
-    expect(describeIt("typescript", "  save()", () => [])).toBeNull();
+    expect(describeDeclaration("typescript", "  save()", () => [])).toBeNull();
     expect(
-      describeIt(
+      describeDeclaration(
         "typescript",
         "  private handle = (e: Event): void => {",
         () => [],
       ),
     ).toBeNull();
     expect(
-      describeIt("typescript", "  const f = () => 1;", () => []),
+      describeDeclaration("typescript", "  const f = () => 1;", () => []),
     ).toBeNull();
   });
 });
@@ -291,7 +272,7 @@ describe("readAddedLines", () => {
       "",
     ].join("\n");
 
-    expect(readAdded(patch)).toEqual([
+    expect(readAddedLines(patch)).toEqual([
       {
         path: "a.ts",
         added: [
@@ -323,7 +304,7 @@ describe("readAddedLines", () => {
             `${base}...${head}`,
           );
 
-          for (const { added } of readAdded(patch)) {
+          for (const { added } of readAddedLines(patch)) {
             for (const { line, text } of added) {
               expect(text).toBe(after[line - 1]);
             }
@@ -344,8 +325,12 @@ describe("describeDeclaration continuation", () => {
         ...Array.from({ length: closing }, (_, index) => param(index)),
         "    ): bool {",
       ].slice(0, 29);
-    const near = describeIt("php", "    public function f(", () => lines(10));
-    const far = describeIt("php", "    public function f(", () => lines(28));
+    const near = describeDeclaration("php", "    public function f(", () =>
+      lines(10),
+    );
+    const far = describeDeclaration("php", "    public function f(", () =>
+      lines(28),
+    );
 
     expect(near?.returnType).toBe("bool");
     expect(far?.returnType).toBeNull();
@@ -355,14 +340,14 @@ describe("describeDeclaration continuation", () => {
 describe("describeDeclaration async, generators and open return types", () => {
   it("lists no method named async for an async arrow function", () => {
     expect(
-      describeIt(
+      describeDeclaration(
         "typescript",
         '  async (): Promise<Response> => new Response(""),',
         () => [],
       ),
     ).toBeNull();
     expect(
-      describeIt(
+      describeDeclaration(
         "typescript",
         "  async (req: Request): Promise<Response> => {",
         () => [],
@@ -371,7 +356,7 @@ describe("describeDeclaration async, generators and open return types", () => {
   });
 
   it("reads continuation lines while the return type bracket is open", () => {
-    const described = describeIt(
+    const described = describeDeclaration(
       "typescript",
       "export function multi(a: string): {",
       () => ["  one: string;", "  two: number;", "}"],
@@ -385,31 +370,34 @@ describe("describeDeclaration async, generators and open return types", () => {
   });
 
   it("collapses the return type of a signature whose parenthesis is open", () => {
-    const described = describeIt("typescript", "export function f(", () => [
-      "  a: string,",
-      "): {",
-      "  one: string;",
-      "} {",
-    ]);
+    const described = describeDeclaration(
+      "typescript",
+      "export function f(",
+      () => ["  a: string,", "): {", "  one: string;", "} {"],
+    );
 
     expect(described?.returnType).toBe("{ one: string; }");
   });
 
   it("does not list a JSDoc line as a generator method", () => {
     expect(
-      describeIt(
+      describeDeclaration(
         "typescript",
         " * handler(id) {} // will only be called for foo",
         () => [],
       ),
     ).toBeNull();
-    expect(describeIt("typescript", "  * handler(id) {", () => [])).toBeNull();
+    expect(
+      describeDeclaration("typescript", "  * handler(id) {", () => []),
+    ).toBeNull();
   });
 
   it("still lists generator methods", () => {
-    expect(describeIt("typescript", "*gen() {", () => [])?.name).toBe("gen");
+    expect(describeDeclaration("typescript", "*gen() {", () => [])?.name).toBe(
+      "gen",
+    );
 
-    const described = describeIt(
+    const described = describeDeclaration(
       "typescript",
       "  *gen(): Generator<number> {",
       () => [],
