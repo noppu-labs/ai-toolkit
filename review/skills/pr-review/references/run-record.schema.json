@@ -207,19 +207,6 @@
                   }
                 }
               },
-              "unsure": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["path", "line", "name"],
-                  "properties": {
-                    "path": { "type": "string" },
-                    "line": { "type": "number" },
-                    "name": { "type": "string" }
-                  }
-                }
-              },
               "attested": { "type": "string", "enum": ["script"] }
             }
           }
