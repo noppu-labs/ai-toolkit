@@ -579,8 +579,19 @@ describe("the record written by read --candidates", () => {
       ]);
 
       expect(validateRecord(record)).toEqual([]);
+      expect(record.prs[0]?.naming.candidates).toBe(line === "3" ? 2 : 1);
     },
   );
+
+  it.each(["03", " 3"])("matches an anchor for the line %j", (line) => {
+    const check = makeNamingCheck(
+      [{ path: "a.php", line, name: "g" }],
+      [{ ...makeRuling("g", "flagged", 3) }],
+      ["a.php:3"],
+    );
+
+    expect(check.flaggedWithoutFinding).toEqual([]);
+  });
 
   it("writes a line given as a numeric string as a number", () => {
     const check = makeNamingCheck(

@@ -59,7 +59,8 @@ export function makeNamingCheck(candidates, rulings, anchors) {
       .map(pickLocation),
     flaggedWithoutFinding: flagged
       .filter(
-        (candidate) => !anchors.includes(`${candidate.path}:${candidate.line}`),
+        (candidate) =>
+          !anchors.includes(`${candidate.path}:${Number(candidate.line)}`),
       )
       .map(pickLocation),
     unsure: unsure.map(pickLocation),
