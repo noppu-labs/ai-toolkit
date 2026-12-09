@@ -31,6 +31,24 @@ function isStringArray(value: unknown): value is string[] {
   );
 }
 
+const KEYWORD_SHAPES: Record<string, (value: unknown) => boolean> = {
+  type: (value: unknown): boolean =>
+    typeof value === "string" || isStringArray(value),
+  required: isStringArray,
+  additionalProperties: (value: unknown): boolean => typeof value === "boolean",
+  enum: Array.isArray,
+  pattern: (value: unknown): boolean => typeof value === "string",
+  properties: isJson,
+};
+
+function checkKeywordShapes(value: Json, path: string): void {
+  for (const [keyword, hasShape] of Object.entries(KEYWORD_SHAPES)) {
+    if (value[keyword] !== undefined && !hasShape(value[keyword])) {
+      throw new Error(`${path}: ${keyword} has the wrong shape`);
+    }
+  }
+}
+
 function parseKeywords(value: Json): Schema {
   const schema: Schema = {};
   const { type, required, additionalProperties } = value;
@@ -68,6 +86,8 @@ export function parseSchema(value: unknown, path = "$"): Schema {
       throw new Error(`${path}: the validator does not model ${key}`);
     }
   }
+
+  checkKeywordShapes(value, path);
 
   const schema = parseKeywords(value);
 

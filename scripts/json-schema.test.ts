@@ -36,17 +36,27 @@ describe("parseSchema", () => {
     });
   });
 
-  it("drops a keyword whose value has the wrong shape", () => {
-    expect(
-      parseSchema({
-        type: 1,
-        required: [1],
-        additionalProperties: "no",
-        enum: "x",
-        pattern: 2,
-        properties: [],
-      }),
-    ).toEqual({});
+  it("refuses a keyword whose value has the wrong shape, and says where", () => {
+    const wrong: [string, unknown][] = [
+      ["type", 1],
+      ["required", "a"],
+      ["required", [1]],
+      ["additionalProperties", "no"],
+      ["additionalProperties", {}],
+      ["enum", "x"],
+      ["pattern", 2],
+      ["properties", []],
+    ];
+
+    for (const [keyword, value] of wrong) {
+      expect(() => parseSchema({ [keyword]: value })).toThrow(
+        `$: ${keyword} has the wrong shape`,
+      );
+    }
+
+    expect(() => parseSchema({ properties: { a: { required: "a" } } })).toThrow(
+      "$.a: required has the wrong shape",
+    );
   });
 
   it("refuses a schema that is not an object", () => {
