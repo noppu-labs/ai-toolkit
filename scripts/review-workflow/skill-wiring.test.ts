@@ -387,6 +387,20 @@ describe("the naming rule", () => {
   });
 });
 
+describe("the naming rule's convention exemption", () => {
+  it("names the files the stage can read, in both copies", async () => {
+    const pr = makePr({ candidates: CANDIDATES_PATH });
+    const run = await runScript([pr], cleanFixtures(pr));
+    const prompt = findPrompt(run, "correctness:117").prompt;
+    const wording =
+      "when the repository's CLAUDE.md or AGENTS.md sets a different naming convention";
+
+    expect(readNamingRule()).toContain(wording);
+    expect(prompt).toContain(wording);
+    expect(prompt).not.toContain("instruction files read above");
+  });
+});
+
 describe("naming candidates", () => {
   const start = skill.indexOf("### List the added functions");
   const listing = skill.slice(start, skill.indexOf("\n### ", start + 1));

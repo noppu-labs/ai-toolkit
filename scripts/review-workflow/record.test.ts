@@ -285,6 +285,19 @@ describe("makeRecord", () => {
     expect(pr?.brief).toEqual({ status: "missing", attested: "script" });
   });
 
+  it.each(["", "  \n\t "])(
+    "records a missing brief when the brief text is blank (%j)",
+    async (blank) => {
+      const { result } = await runScript([EXAMPLE_PR], {
+        ...cleanFixtures(EXAMPLE_PR),
+        "brief:117": makeBrief({ brief: blank }),
+      });
+      const [pr] = (result.record as { prs: Array<{ brief: unknown }> }).prs;
+
+      expect(pr?.brief).toEqual({ status: "missing", attested: "script" });
+    },
+  );
+
   it("matches the version in review/package.json", async () => {
     const { result } = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
 
@@ -391,6 +404,19 @@ describe("the naming record", () => {
     expect(namingOf(result.record)).toEqual({ rulings, crossChecked: false });
     expect(notesOf(result.record)).toContain(line);
     expect(result.report).toContain(`- ${line}\n`);
+  });
+
+  it("says 1 ruling, not 1 rulings, for a single ruling", async () => {
+    const { result } = await runScript([candidatePr], {
+      ...cleanFixtures(candidatePr),
+      "correctness:117": makeStageOutput("correctness", {
+        naming: [makeRuling()],
+      }),
+    });
+
+    expect(notesOf(result.record)).toContain(
+      `PR 117: ${ROLLUP} 1 ruling, not compared with the candidate list`,
+    );
   });
 
   it("records no rulings and a roll-up line for 0 when the output has no naming", async () => {

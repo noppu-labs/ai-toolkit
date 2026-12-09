@@ -354,7 +354,7 @@ describe("report properties", () => {
 });
 
 describe("the naming roll-up", () => {
-  it.each([0, 3])(
+  it.each([0, 1, 3])(
     "says how many rulings came back, for %i, under Not available in this run",
     async (count) => {
       const pr = makePr({ candidates: CANDIDATES_PATH });
@@ -373,7 +373,7 @@ describe("the naming roll-up", () => {
       );
 
       expect(section).toContain(
-        `- PR 117: naming check returned ${count} rulings, not compared with the candidate list\n`,
+        `- PR 117: naming check returned ${count} ${count === 1 ? "ruling" : "rulings"}, not compared with the candidate list\n`,
       );
       expect(section).not.toContain("Every stage had everything");
     },
