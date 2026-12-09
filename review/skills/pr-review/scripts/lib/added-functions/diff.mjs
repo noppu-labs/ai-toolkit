@@ -1,5 +1,3 @@
-// Reads the lines a patch adds, per file, from `git diff -U0` output.
-
 const HUNK = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 const ESCAPES = new Map([
   ["a", 7],
@@ -76,9 +74,9 @@ function addLine(state, raw, files) {
   files.set(state.path, entry);
 }
 
-// A line inside a hunk: a removal, an addition, a context line (git prints one
-// when a config asks for inter-hunk or default context), or a "\ No newline"
-// note. The hunk ends when the counts in its `@@` header reach zero.
+// A line inside a hunk: a removal, an addition, a context line (tolerated for a
+// patch not made with `-U0`), or a "\ No newline" note. The hunk ends when the
+// counts in its `@@` header reach zero.
 function readHunkLine(state, raw, files) {
   if (raw.startsWith("-")) {
     state.oldLeft -= 1;

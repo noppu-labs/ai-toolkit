@@ -145,8 +145,7 @@ export function makeDir(label: string): string {
   return sandboxRoot.makeDir(label);
 }
 
-// Builds a repository whose `main` holds `base` and whose `feature` branch then
-// commits `change`; returns the two commits.
+// `main` holds `base`; `feature` then commits `change`.
 export function makeChange(
   base: Files,
   change: (cwd: string) => Files | undefined,

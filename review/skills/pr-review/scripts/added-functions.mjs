@@ -18,8 +18,8 @@
 // Each candidate is { path, line, name, language, kind, returnType, signature }
 // sorted by path and then line; `line` is the line in HEAD where the
 // declaration starts. A call or a control statement is not listed; a
-// constructor, a magic method and a test helper are. Nothing is written to the
-// repository.
+// constructor, a magic method and a test helper are. Writes only the `--out`
+// file.
 
 import {
   lstatSync,

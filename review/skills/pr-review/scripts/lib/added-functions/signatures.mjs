@@ -1,14 +1,13 @@
-// Finds function and method declarations on added lines, and completes each
-// signature from the head file when it does not close on its first line.
-// Every pattern is anchored at the start of the line and has no quantifier
-// nested over characters another part of it also matches, so a long line
-// costs time linear in its length.
+// Every declaration pattern is anchored at the start of the line and has no
+// quantifier nested over characters another part of it also matches, so a long
+// line costs time linear in its length.
 
 // Limits of matching one line at a time, kept on purpose: a `def`, `function`
 // or method line inside a docstring, heredoc or template literal is listed;
 // an object-literal method is listed as a method; a PHP declaration after an
-// attribute on the same line, a method whose `{` is on the next line, a
-// class-field arrow function and an indented `const f = () =>` are not.
+// attribute on the same line, a TypeScript or JavaScript method with no written
+// return type whose `{` is on the next line, a class-field arrow function and an
+// indented `const f = () =>` are not.
 
 export const MAX_LINE_LENGTH = 2000;
 export const MAX_SIGNATURE_LINES = 30;
@@ -88,7 +87,6 @@ export function getLanguage(path) {
     : (LANGUAGES.get(path.slice(dot).toLowerCase()) ?? null);
 }
 
-// The index of the quote that closes the string opened at `open`.
 function findStringEnd(text, open) {
   for (let index = open + 1; index < text.length; index += 1) {
     if (text[index] === "\\") {
@@ -231,8 +229,9 @@ function getTypeDepthChange(text, index) {
   return getBracketChange(char);
 }
 
-// A brace that follows nothing, or `|`, `&`, `:`, `?`, opens an object type;
-// any other brace opens the body.
+// With `options.objects` set, a brace that follows nothing or one of `|&:?<,([`
+// opens an object type and any other brace opens the body. Without it (PHP and
+// Python) every brace opens the body.
 function opensBody(last, options) {
   return !options.objects || (last !== "" && !TYPE_OPENERS.includes(last));
 }
@@ -326,8 +325,8 @@ function acceptsTail(shape, text, after, returnType) {
   );
 }
 
-// What follows the closing parenthesis: the written return type, or null, and
-// where the signature ends. `shape` says what is being read.
+// What follows the closing parenthesis: the written return type or null, where
+// the signature ends, and whether `acceptsTail` takes it.
 function readTail(language, shape, text, close) {
   if (language === "python") {
     return readPythonTail(text, close);
@@ -520,8 +519,8 @@ function readSignature(language, match, line, readContinuation) {
 
 /** @typedef {{ name: string, kind: string, returnType: string | null, signature: string }} Described */
 // The declaration on `line`, or null when the line is not one. `readContinuation`
-// returns the lines after it, and is called only when the parameters do not
-// close on the line itself.
+// returns the lines after it, and is called only when the parameters, or a
+// return type that runs on an open bracket, do not close on the line itself.
 /**
  * @param {string} language
  * @param {string} line
