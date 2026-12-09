@@ -14,6 +14,7 @@ import {
   writeRecord,
 } from "../../review/skills/pr-review/scripts/lib/workflow-result/record.mjs";
 import type { Json } from "../json-schema.ts";
+import { validateRecord } from "../run-record-schema.ts";
 import {
   getRecordPath,
   makeDir,
@@ -27,7 +28,6 @@ import {
   runWithInput,
   SHA_A,
   SHA_B,
-  validateRecord,
   wrap,
   writeOutputFile,
 } from "./helpers.ts";

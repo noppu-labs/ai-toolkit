@@ -7,6 +7,7 @@ import {
   makeNamingCheck,
 } from "../../review/skills/pr-review/scripts/lib/workflow-result/naming.mjs";
 import type { Json } from "../json-schema.ts";
+import { validateRecord } from "../run-record-schema.ts";
 import {
   getRecordPath,
   makeDir,
@@ -15,7 +16,6 @@ import {
   readRecord,
   registerSandbox,
   run,
-  validateRecord,
   wrap,
   writeOutputFile,
 } from "./helpers.ts";

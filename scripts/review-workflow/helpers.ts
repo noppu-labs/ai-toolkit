@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
+import { isJson, isStringArray } from "../json-schema.ts";
 
 export type Instructions = Partial<Record<InstructionKey, string>>;
 
@@ -56,10 +57,51 @@ export type Prompt = AgentOptions & { prompt: string };
 
 export type Counts = Record<string, number | null>;
 
+export type BriefRecord =
+  | { status: "reported"; source: BriefOutput["source"]; attested: "script" }
+  | { status: "missing"; attested: "script" };
+
+export type CheckRecord = {
+  id: string;
+  status: CheckStatus | "not_reported";
+  detail: string;
+  attested: "script" | "stage";
+};
+
+type StageRecordBase = {
+  key: StageKey;
+  attested: "script";
+  anchors: string[];
+  checks: CheckRecord[];
+  validated: string[];
+  skipped: Skipped[];
+};
+
+export type StageRecord =
+  | (StageRecordBase & { status: "reported"; findings: number })
+  | (StageRecordBase & { status: "not_reported"; findings: null });
+
+export type PrRecord = {
+  number: number;
+  headSha: string;
+  base: string;
+  brief: BriefRecord;
+  stages: StageRecord[];
+  notes: string[];
+  naming?: { rulings: Ruling[]; crossChecked: false };
+};
+
+export type RunRecord = {
+  version: 1;
+  plugin: string;
+  path: "workflow";
+  prs: PrRecord[];
+};
+
 export type RunResult = {
   report: string;
   counts: Counts[];
-  record: Record<string, unknown>;
+  record: RunRecord;
 };
 
 export type Run = {
@@ -86,7 +128,7 @@ export type ScriptBody = (
   args: unknown,
   budget: unknown,
   workflow: unknown,
-) => Promise<RunResult>;
+) => Promise<unknown>;
 
 export const scriptPath: string = join(
   import.meta.dirname,
@@ -253,6 +295,103 @@ export function fakeParallel(thunks: Thunk[]): Promise<unknown[]> {
   return Promise.all(thunks.map((thunk) => thunk().catch(() => null)));
 }
 
+function isBriefRecord(value: unknown): value is BriefRecord {
+  return (
+    isJson(value) &&
+    value.attested === "script" &&
+    (value.status === "missing" ||
+      (value.status === "reported" &&
+        (value.source === "investigate" || value.source === "fallback")))
+  );
+}
+
+function isCheckRecord(value: unknown): value is CheckRecord {
+  return (
+    isJson(value) &&
+    typeof value.id === "string" &&
+    typeof value.detail === "string" &&
+    (value.attested === "script" || value.attested === "stage") &&
+    (value.status === "not_reported" ||
+      value.status === "ran" ||
+      value.status === "skipped" ||
+      value.status === "not_applicable")
+  );
+}
+
+function isSkipped(value: unknown): value is Skipped {
+  return (
+    isJson(value) &&
+    typeof value.tool === "string" &&
+    typeof value.reason === "string"
+  );
+}
+
+function isStageRecord(value: unknown): value is StageRecord {
+  return (
+    isJson(value) &&
+    STAGE_KEYS.some((key) => key === value.key) &&
+    value.attested === "script" &&
+    ((value.status === "reported" && typeof value.findings === "number") ||
+      (value.status === "not_reported" && value.findings === null)) &&
+    isStringArray(value.anchors) &&
+    Array.isArray(value.checks) &&
+    value.checks.every(isCheckRecord) &&
+    isStringArray(value.validated) &&
+    Array.isArray(value.skipped) &&
+    value.skipped.every(isSkipped)
+  );
+}
+
+function isRuling(value: unknown): value is Ruling {
+  return (
+    isJson(value) &&
+    typeof value.path === "string" &&
+    typeof value.line === "number" &&
+    typeof value.name === "string" &&
+    typeof value.reason === "string" &&
+    ["ok", "exempt", "flagged", "unsure"].includes(String(value.verdict))
+  );
+}
+
+function isPrRecord(value: unknown): value is PrRecord {
+  return (
+    isJson(value) &&
+    typeof value.number === "number" &&
+    typeof value.headSha === "string" &&
+    typeof value.base === "string" &&
+    isBriefRecord(value.brief) &&
+    Array.isArray(value.stages) &&
+    value.stages.every(isStageRecord) &&
+    isStringArray(value.notes) &&
+    (value.naming === undefined ||
+      (isJson(value.naming) &&
+        value.naming.crossChecked === false &&
+        Array.isArray(value.naming.rulings) &&
+        value.naming.rulings.every(isRuling)))
+  );
+}
+
+export function isRunRecord(value: unknown): value is RunRecord {
+  return (
+    isJson(value) &&
+    value.version === 1 &&
+    typeof value.plugin === "string" &&
+    value.path === "workflow" &&
+    Array.isArray(value.prs) &&
+    value.prs.every(isPrRecord)
+  );
+}
+
+export function isRunResult(value: unknown): value is RunResult {
+  return (
+    isJson(value) &&
+    typeof value.report === "string" &&
+    Array.isArray(value.counts) &&
+    value.counts.every(isJson) &&
+    isRunRecord(value.record)
+  );
+}
+
 export type RunOptions = { drop?: number[] };
 
 export async function runScript(
@@ -275,7 +414,7 @@ export async function runScript(
     return Promise.resolve(output ?? null);
   };
 
-  const result = await compile()(
+  const result: unknown = await compile()(
     agent,
     makePipeline(options.drop ?? []),
     fakeParallel,
@@ -285,6 +424,10 @@ export async function runScript(
     { total: null },
     () => Promise.resolve(null),
   );
+
+  if (!isRunResult(result)) {
+    throw new Error("the script did not return a run result");
+  }
 
   return { result, prompts, logs, phases };
 }

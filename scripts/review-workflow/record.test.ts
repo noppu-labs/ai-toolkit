@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { isJson } from "../json-schema.ts";
+import { validateRecord } from "../run-record-schema.ts";
 import {
   type AgentOutput,
   CANDIDATES_PATH,
@@ -14,9 +16,11 @@ import {
   makePr,
   makeRuling,
   makeStageOutput,
+  type RunRecord,
   runScript,
   STAGE_KEYS,
   type StageKey,
+  type StageRecord,
   WHOLE_SCRIPT_TIMEOUT_MS,
 } from "./helpers.ts";
 
@@ -28,13 +32,20 @@ function readPluginVersion(): string {
     "utf8",
   );
 
-  return (JSON.parse(text) as { version: string }).version;
+  const manifest: unknown = JSON.parse(text);
+
+  if (!isJson(manifest) || typeof manifest.version !== "string") {
+    throw new Error("review/package.json has no version");
+  }
+
+  return manifest.version;
 }
 
-function stageRecord(record: Record<string, unknown>, key: StageKey): unknown {
-  const prs = record.prs as Array<{ stages: Array<{ key: string }> }>;
-
-  return prs[0]?.stages.find((stage) => stage.key === key);
+function stageRecord(
+  record: RunRecord,
+  key: StageKey,
+): StageRecord | undefined {
+  return record.prs[0]?.stages.find((stage) => stage.key === key);
 }
 
 const REPORTING_FIXTURES: Record<string, AgentOutput> = {
@@ -145,11 +156,9 @@ describe("makeRecord", () => {
         checks: [{ id: "tests", status: "ran", detail: "ok" }],
       }),
     });
-    const stage = stageRecord(result.record, "correctness") as {
-      checks: unknown[];
-    };
+    const stage = stageRecord(result.record, "correctness");
 
-    expect(stage.checks).toEqual([
+    expect(stage?.checks).toEqual([
       { id: "tests", status: "ran", detail: "ok", attested: "stage" },
       {
         id: "library-docs",
@@ -179,11 +188,9 @@ describe("makeRecord", () => {
         ],
       }),
     });
-    const stage = stageRecord(result.record, "comments") as {
-      checks: unknown[];
-    };
+    const stage = stageRecord(result.record, "comments");
 
-    expect(stage.checks).toEqual([
+    expect(stage?.checks).toEqual([
       { id: "skill", status: "ran", detail: "", attested: "stage" },
       { id: "lint", status: "skipped", detail: "no config", attested: "stage" },
     ]);
@@ -196,13 +203,10 @@ describe("makeRecord", () => {
       ...cleanFixtures(EXAMPLE_PR),
       "typeSafety:117": bare,
     });
-    const stage = stageRecord(result.record, "typeSafety") as {
-      status: string;
-      checks: unknown[];
-    };
+    const stage = stageRecord(result.record, "typeSafety");
 
-    expect(stage.status).toBe("reported");
-    expect(stage.checks).toEqual([
+    expect(stage?.status).toBe("reported");
+    expect(stage?.checks).toEqual([
       { id: "skill", status: "not_reported", detail: "", attested: "script" },
     ]);
     expect(result.report).toContain(
@@ -256,15 +260,7 @@ describe("makeRecord", () => {
         drop: [117],
       },
     );
-    const [pr] = (
-      result.record as {
-        prs: Array<{
-          brief: unknown;
-          stages: Array<{ key: string; status: string; findings: null }>;
-          notes: string[];
-        }>;
-      }
-    ).prs;
+    const [pr] = result.record.prs;
 
     expect(pr?.brief).toEqual({ status: "missing", attested: "script" });
     expect(pr?.stages.map((stage) => [stage.key, stage.status])).toEqual(
@@ -280,7 +276,7 @@ describe("makeRecord", () => {
       ...cleanFixtures(EXAMPLE_PR),
       "brief:117": null,
     });
-    const [pr] = (result.record as { prs: Array<{ brief: unknown }> }).prs;
+    const [pr] = result.record.prs;
 
     expect(pr?.brief).toEqual({ status: "missing", attested: "script" });
   });
@@ -292,7 +288,7 @@ describe("makeRecord", () => {
         ...cleanFixtures(EXAMPLE_PR),
         "brief:117": makeBrief({ brief: blank }),
       });
-      const [pr] = (result.record as { prs: Array<{ brief: unknown }> }).prs;
+      const [pr] = result.record.prs;
 
       expect(pr?.brief).toEqual({ status: "missing", attested: "script" });
     },
@@ -324,9 +320,12 @@ describe("makeRecord", () => {
         subsetArb("typeSafety"),
         subsetArb("comments"),
         async (...subsets) => {
-          const returned = Object.fromEntries(
-            STAGE_KEYS.map((key, index) => [key, subsets[index] ?? []]),
-          ) as Record<StageKey, string[]>;
+          const [correctness = [], typeSafety = [], comments = []] = subsets;
+          const returned: Record<StageKey, string[]> = {
+            correctness,
+            typeSafety,
+            comments,
+          };
           const fixtures = Object.fromEntries(
             STAGE_KEYS.map((key) => [
               `${key}:117`,
@@ -343,16 +342,7 @@ describe("makeRecord", () => {
             "brief:117": makeBrief(),
             ...fixtures,
           });
-          const stages = (
-            result.record as {
-              prs: Array<{
-                stages: Array<{
-                  key: StageKey;
-                  checks: Array<{ id: string; status: string }>;
-                }>;
-              }>;
-            }
-          ).prs[0]?.stages;
+          const stages = result.record.prs[0]?.stages;
 
           for (const stage of stages ?? []) {
             const missing = stage.checks
@@ -381,12 +371,12 @@ describe("the naming record", () => {
   const ROLLUP = "naming check returned";
   const candidatePr = makePr({ candidates: CANDIDATES_PATH });
 
-  function namingOf(record: Record<string, unknown>): unknown {
-    return (record.prs as Array<{ naming?: unknown }>)[0]?.naming;
+  function namingOf(record: RunRecord): unknown {
+    return record.prs[0]?.naming;
   }
 
-  function notesOf(record: Record<string, unknown>): string[] {
-    return (record.prs as Array<{ notes: string[] }>)[0]?.notes ?? [];
+  function notesOf(record: RunRecord): string[] {
+    return record.prs[0]?.notes ?? [];
   }
 
   it("keeps the rulings as returned, not cross-checked, with a roll-up line for 3", async () => {
@@ -494,5 +484,42 @@ describe("the naming record", () => {
     expect(result.report).toContain(
       "- correctness stage for PR 117: no report on naming\n",
     );
+  });
+});
+
+describe("the record the workflow returns", () => {
+  const candidatePr = makePr({ candidates: CANDIDATES_PATH });
+
+  it("matches run-record.schema.json with and without a candidates file", async () => {
+    const withNaming = await runScript([candidatePr], {
+      ...cleanFixtures(candidatePr),
+      "correctness:117": makeStageOutput("correctness", {
+        naming: [makeRuling(), makeRuling({ line: 30, verdict: "flagged" })],
+      }),
+    });
+    const without = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
+
+    expect(withNaming.result.record.prs[0]?.naming).toBeDefined();
+    expect(without.result.record.prs[0]?.naming).toBeUndefined();
+    expect(validateRecord(withNaming.result.record)).toEqual([]);
+    expect(validateRecord(without.result.record)).toEqual([]);
+  });
+
+  it("matches the schema for a blank brief, a stage that returned nothing and a dropped PR", async () => {
+    const blank = await runScript([EXAMPLE_PR], {
+      ...cleanFixtures(EXAMPLE_PR),
+      "brief:117": makeBrief({ brief: " \n" }),
+      "correctness:117": null,
+    });
+    const dropped = await runScript([candidatePr], cleanFixtures(candidatePr), {
+      drop: [117],
+    });
+
+    expect(blank.result.record.prs[0]?.brief).toEqual({
+      status: "missing",
+      attested: "script",
+    });
+    expect(validateRecord(blank.result.record)).toEqual([]);
+    expect(validateRecord(dropped.result.record)).toEqual([]);
   });
 });

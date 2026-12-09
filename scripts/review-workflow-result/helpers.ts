@@ -2,13 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll } from "vitest";
-import {
-  isJson,
-  isStringArray,
-  type Json,
-  parseSchema,
-  validate,
-} from "../json-schema.ts";
+import { isJson, isStringArray, type Json } from "../json-schema.ts";
 import { makeSandbox, type Sandbox } from "../review-test-git.ts";
 
 export const script: string = join(
@@ -82,23 +76,6 @@ export function runWithInput(
   }
 
   return { status: result.status, json, stderr: result.stderr };
-}
-
-const schemaPath: string = join(
-  import.meta.dirname,
-  "..",
-  "..",
-  "review",
-  "skills",
-  "pr-review",
-  "references",
-  "run-record.schema.json",
-);
-
-export function validateRecord(record: unknown): string[] {
-  const schema = parseSchema(JSON.parse(readFileSync(schemaPath, "utf8")));
-
-  return validate(schema, record);
 }
 
 export type PrShape = Json & {

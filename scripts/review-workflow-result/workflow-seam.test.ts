@@ -9,12 +9,12 @@ import {
   makeStageOutput,
   runScript,
 } from "../review-workflow/helpers.ts";
+import { validateRecord } from "../run-record-schema.ts";
 import {
   makeDir,
   readRecord,
   registerSandbox,
   run,
-  validateRecord,
   wrap,
   writeOutputFile,
 } from "./helpers.ts";
