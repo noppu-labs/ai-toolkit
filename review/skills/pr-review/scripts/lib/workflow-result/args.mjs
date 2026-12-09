@@ -29,7 +29,8 @@ export function parseArgs(args, flags) {
     }
 
     const name = arg.slice(2);
-    const spec = flags[name];
+    // Inherited names such as --toString are not flags the command takes.
+    const spec = Object.hasOwn(flags, name) ? flags[name] : undefined;
     const seen = takeFlag(name, spec, named);
     const value = args[i + 1];
 

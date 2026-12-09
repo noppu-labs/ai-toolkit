@@ -1014,6 +1014,14 @@ describe("by-hand", () => {
     ["a pr that is not a number", ["--pr", `x:${SHA_A}`]],
     ["a pr with a third part", ["--pr", `1:${SHA_A}:z`]],
     ["an unknown transport", ["--transport", "pigeon", "--pr", `1:${SHA_A}`]],
+    [
+      "a repeated pr number with the same sha",
+      ["--pr", `1:${SHA_A}`, "--pr", `1:${SHA_A}`],
+    ],
+    [
+      "a repeated pr number with two shas",
+      ["--pr", `1:${SHA_A}`, "--pr", `1:${SHA_B}`],
+    ],
   ];
 
   it.each(badValues)(
@@ -1042,6 +1050,28 @@ describe("by-hand", () => {
 
     expect(outcome.json).toMatchObject({ ok: false, reason: "usage" });
   });
+
+  it.each(["--toString", "--constructor", "--valueOf", "--__proto__"])(
+    "refuses the inherited name %s as an unknown flag",
+    (flag) => {
+      const dir = makeDir("hand-inherited");
+      const path = join(dir, "run.json");
+      const outcome = run(
+        dir,
+        "by-hand",
+        "--record",
+        path,
+        "--pr",
+        `1:${SHA_A}`,
+        flag,
+        "x",
+      );
+
+      expect(outcome.status).toBe(1);
+      expect(outcome.json).toMatchObject({ ok: false, reason: "usage" });
+      expect(existsSync(path)).toBe(false);
+    },
+  );
 });
 
 describe("paths and flags", () => {
