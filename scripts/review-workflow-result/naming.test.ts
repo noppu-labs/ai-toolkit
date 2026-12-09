@@ -2,7 +2,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { makeNamingCheck } from "../../review/skills/pr-review/scripts/lib/workflow-result/naming.mjs";
+import {
+  amendReport,
+  makeNamingCheck,
+} from "../../review/skills/pr-review/scripts/lib/workflow-result/naming.mjs";
 import {
   makeDir,
   makeWorkflowRecord,
@@ -562,5 +565,215 @@ describe("read --candidates", () => {
 
     expect(record.prs[0]?.orchestratorNotes[0]?.text).toBe("kept note");
     expect(record.prs[0]?.naming).toMatchObject({ candidates: 1, unruled: [] });
+  });
+});
+
+describe("the record written by read --candidates", () => {
+  it.each([[null], [""], ["3"], [true], [[]], [1.5]])(
+    "validates when a candidate's line is %j",
+    (line) => {
+      const body = makeResult([makeRuling("a", "flagged")], [], []);
+      const { record } = readOnce("badline", body, [
+        { path: "a.php", line, name: "g" },
+        makeLocation("a"),
+      ]);
+
+      expect(validateRecord(record)).toEqual([]);
+    },
+  );
+
+  it("writes a line given as a numeric string as a number", () => {
+    const check = makeNamingCheck(
+      [{ path: "a.php", line: "3", name: "g" }],
+      [],
+      [],
+    );
+
+    expect(check.unruled).toEqual([makeLocation("g", 3)]);
+  });
+
+  it("writes rulings that are not an array as an empty array", () => {
+    const body = makeResult([], [makeNamingLine(1, 0)]);
+    const naming = (
+      body as { result: { record: { prs: { naming: object }[] } } }
+    ).result.record.prs[0];
+
+    if (naming) {
+      naming.naming = { rulings: "none", crossChecked: false };
+    }
+
+    const { record } = readOnce("norulings", body, [makeLocation("a")]);
+
+    expect(record.prs[0]?.naming.rulings).toEqual([]);
+    expect(validateRecord(record)).toEqual([]);
+  });
+});
+
+describe("read --candidates warnings", () => {
+  it("warns when a ruling matches no candidate", () => {
+    const body = makeResult([makeRuling("zzz")], [makeNamingLine(1, 1)]);
+    const { json } = readOnce("stray", body, [makeLocation("a")]);
+
+    expect(json.warnings).toEqual([
+      "PR 1: 1 naming ruling matches no candidate in the list",
+    ]);
+  });
+
+  it("warns when the candidate list is empty and rulings exist", () => {
+    const body = makeResult(
+      [makeRuling("a"), makeRuling("b", "ok", 2)],
+      [makeNamingLine(1, 2)],
+    );
+    const { json } = readOnce("empty", body, []);
+
+    expect(json.warnings).toEqual([
+      "PR 1: 2 naming rulings match no candidate in the list",
+    ]);
+  });
+
+  it("does not warn when every ruling matches a candidate", () => {
+    const body = makeResult([makeRuling("a")], [makeNamingLine(1, 1)]);
+    const { json } = readOnce("matched", body, [makeLocation("a")]);
+
+    expect(json.warnings).toEqual([]);
+  });
+});
+
+describe("amendReport", () => {
+  const request = [{ number: 1, path: "x" }];
+  const crossChecked = (unruled: Location[]): object => ({
+    prs: [
+      {
+        number: 1,
+        naming: {
+          crossChecked: true,
+          candidates: 3,
+          ruled: 1,
+          unruled,
+          flaggedWithoutFinding: [],
+          unsure: [],
+        },
+      },
+    ],
+  });
+
+  it("keeps a following section in place and the body's blank lines", () => {
+    const report = [
+      "# R",
+      SECTION,
+      "- other",
+      "",
+      "- more",
+      "",
+      "## Appendix",
+      "",
+      "text",
+    ].join("\n");
+    const out = amendReport(report, crossChecked([makeLocation("b")]), request);
+
+    expect(out).toBe(
+      [
+        "# R",
+        SECTION,
+        "- other",
+        "",
+        "- more",
+        "- PR 1: naming check ruled on 1 of 3 added functions; not ruled: b",
+        "",
+        "## Appendix",
+        "",
+        "text",
+      ].join("\n"),
+    );
+  });
+
+  it("returns the report unchanged when no request was cross-checked", () => {
+    const report = `# R\n${SECTION}\n`;
+
+    expect(amendReport(report, { prs: [] }, [])).toBe(report);
+    expect(
+      amendReport(
+        report,
+        { prs: [{ number: 1, naming: { crossChecked: false } }] },
+        request,
+      ),
+    ).toBe(report);
+  });
+});
+
+describe("the flagged and unsure roll-up", () => {
+  const OPEN = "PR 1: naming check left open: ";
+
+  it("lists unsure rulings and flagged ones with no finding", () => {
+    const check = makeNamingCheck(
+      [makeLocation("a", 1), makeLocation("b", 2)],
+      [makeRuling("a", "flagged", 1), makeRuling("b", "unsure", 2)],
+      [],
+    );
+
+    expect(check.unsure).toEqual([makeLocation("b", 2)]);
+    expect(check.flaggedWithoutFinding).toEqual([makeLocation("a", 1)]);
+  });
+
+  it("puts the line in the report and the notes, once across two reads", () => {
+    const rulings = [
+      makeRuling("a", "flagged", 1),
+      makeRuling("b", "unsure", 2),
+    ];
+    const body = makeResult(rulings, [makeNamingLine(1, 2)], []);
+    const dir = makeDir("open");
+    const file = writeOutputFile(dir, body);
+    const list = writeCandidates(dir, [
+      makeLocation("a", 1),
+      makeLocation("b", 2),
+    ]);
+    const out = join(dir, "o");
+    const flag = ["--candidates", `1=${list}`];
+    const line = `${OPEN}flagged a with no finding; unsure: b`;
+
+    run(dir, "read", file, "--dir", out, ...flag);
+    run(dir, "read", file, "--dir", out, "--keep", ...flag);
+
+    const record = readRecord(join(out, "run.json")) as unknown as {
+      prs: { notes: string[] }[];
+    };
+
+    expect(readFileSync(join(out, "report.md"), "utf8")).toContain(`- ${line}`);
+    expect(record.prs[0]?.notes.filter((n) => n.startsWith(OPEN))).toEqual([
+      line,
+    ]);
+    expect(validateRecord(record)).toEqual([]);
+  });
+
+  it.each([
+    [[makeRuling("a", "flagged")], `${OPEN}flagged a with no finding`],
+    [[makeRuling("a", "unsure")], `${OPEN}unsure: a`],
+  ])("omits the empty part", (rulings, line) => {
+    const body = makeResult(rulings, [makeNamingLine(1, 1)], []);
+    const { report } = readOnce("part", body, [makeLocation("a")]);
+
+    expect(report).toContain(`- ${line}`);
+  });
+
+  it("writes no line when nothing is flagged without a finding or unsure", () => {
+    const body = makeResult([makeRuling("a", "flagged")], [], ["a.php:1"]);
+    const { report } = readOnce("none", body, [makeLocation("a")]);
+
+    expect(report).not.toContain(OPEN);
+  });
+
+  it("caps the names listed", () => {
+    const names = Array.from({ length: 25 }, (_, i) => `f${i}`);
+    const rulings = names.map((name, i) => makeRuling(name, "unsure", i + 1));
+    const body = makeResult(rulings, [], []);
+    const { report } = readOnce(
+      "cap",
+      body,
+      names.map((name, i) => makeLocation(name, i + 1)),
+    );
+
+    expect(report).toContain(
+      `unsure: ${names.slice(0, 20).join(", ")}, and 5 more`,
+    );
   });
 });
