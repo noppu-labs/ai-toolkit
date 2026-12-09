@@ -1,0 +1,514 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  type Candidate,
+  commit,
+  type Files,
+  getCandidates,
+  git,
+  makeChange,
+  makeDir,
+  makeRepo,
+  move,
+  registerSandbox,
+  run,
+  write,
+} from "./helpers.ts";
+
+registerSandbox();
+
+// Adds `files` on top of a repository that holds only `notes.txt`.
+function listAdded(files: Files): Candidate[] {
+  const { cwd, base, head } = makeChange({}, () => files);
+
+  return getCandidates(run(cwd, base, head));
+}
+
+type Pick = {
+  name: string;
+  line: number;
+  kind: string;
+  returnType: string | null;
+};
+
+function pick(candidates: Candidate[]): Pick[] {
+  return candidates.map(({ name, line, kind, returnType }) => ({
+    name,
+    line,
+    kind,
+    returnType,
+  }));
+}
+
+describe("added-functions.mjs PHP", () => {
+  it("lists methods and functions with their modifiers, kind and return type", () => {
+    const candidates = listAdded({
+      "app/Thing.php": [
+        "<?php",
+        "",
+        "final class Thing",
+        "{",
+        "    public function skipNotification(): bool",
+        "    {",
+        "        return true;",
+        "    }",
+        "",
+        "    public static function make(): self",
+        "    {",
+        "        return new self();",
+        "    }",
+        "",
+        "    final protected function isReady(): bool",
+        "    {",
+        "        return true;",
+        "    }",
+        "",
+        "    abstract public function total(): int;",
+        "",
+        "    public function maybe(): ?bool",
+        "    {",
+        "        return null;",
+        "    }",
+        "}",
+        "",
+        "function helper()",
+        "{",
+        "}",
+        "",
+      ].join("\n"),
+    });
+
+    expect(pick(candidates)).toEqual([
+      { name: "skipNotification", line: 5, kind: "method", returnType: "bool" },
+      { name: "make", line: 10, kind: "method", returnType: "self" },
+      { name: "isReady", line: 15, kind: "method", returnType: "bool" },
+      { name: "total", line: 20, kind: "method", returnType: "int" },
+      { name: "maybe", line: 22, kind: "method", returnType: "?bool" },
+      { name: "helper", line: 28, kind: "function", returnType: null },
+    ]);
+    expect(candidates[0]).toEqual({
+      path: "app/Thing.php",
+      line: 5,
+      name: "skipNotification",
+      language: "php",
+      kind: "method",
+      returnType: "bool",
+      signature: "public function skipNotification(): bool",
+    });
+  });
+
+  it("completes a signature split over four lines from the head file", () => {
+    const candidates = listAdded({
+      "app/Split.php": [
+        "<?php",
+        "class Split",
+        "{",
+        "    public function build(",
+        "        string $a,",
+        "        int $b = 3,",
+        "    ): array {",
+        "        return [];",
+        "    }",
+        "}",
+        "",
+      ].join("\n"),
+    });
+
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0]).toMatchObject({
+      name: "build",
+      line: 4,
+      returnType: "array",
+      signature: "public function build( string $a, int $b = 3, ): array",
+    });
+  });
+
+  it("does not list a call, a closure or a control statement", () => {
+    const candidates = listAdded({
+      "app/Calls.php": [
+        "<?php",
+        "if ($this->isReady()) {",
+        "    return save();",
+        "}",
+        "$f = function ($x) { return $x; };",
+        "foreach ($items as $item) {",
+        "}",
+        "",
+      ].join("\n"),
+    });
+
+    expect(candidates).toEqual([]);
+  });
+});
+
+describe("added-functions.mjs TypeScript", () => {
+  it("lists functions, class methods, accessors and function-valued constants", () => {
+    const candidates = listAdded({
+      "src/a.ts": [
+        "export function getTotal(): number {",
+        "  return 1;",
+        "}",
+        "export async function load(): Promise<void> {",
+        "}",
+        "class Foo {",
+        "  private isActive(): boolean {",
+        "    return true;",
+        "  }",
+        "  static create(): Foo {",
+        "    return new Foo();",
+        "  }",
+        "  get total(): number {",
+        "    return 1;",
+        "  }",
+        "  constructor(private readonly a: string) {",
+        "  }",
+        "  overload(a: string): void;",
+        "}",
+        "export const skipIt = (x: number): boolean =>",
+        "  x > 1;",
+        "const run = function (): void {",
+        "};",
+        "",
+      ].join("\n"),
+    });
+
+    expect(pick(candidates)).toEqual([
+      { name: "getTotal", line: 1, kind: "function", returnType: "number" },
+      { name: "load", line: 4, kind: "function", returnType: "Promise<void>" },
+      { name: "isActive", line: 7, kind: "method", returnType: "boolean" },
+      { name: "create", line: 10, kind: "method", returnType: "Foo" },
+      { name: "total", line: 13, kind: "method", returnType: "number" },
+      { name: "constructor", line: 16, kind: "method", returnType: null },
+      { name: "overload", line: 18, kind: "method", returnType: "void" },
+      { name: "skipIt", line: 20, kind: "function", returnType: "boolean" },
+      { name: "run", line: 22, kind: "function", returnType: "void" },
+    ]);
+    expect(candidates[7]?.signature).toBe(
+      "export const skipIt = (x: number): boolean",
+    );
+  });
+
+  it("keeps an object type that is the return type and ends at the body brace", () => {
+    const candidates = listAdded({
+      "src/b.ts": [
+        "class Foo {",
+        "  pair(): { a: number } {",
+        "    return { a: 1 };",
+        "  }",
+        "}",
+        "",
+      ].join("\n"),
+    });
+
+    expect(pick(candidates)).toEqual([
+      { name: "pair", line: 2, kind: "method", returnType: "{ a: number }" },
+    ]);
+  });
+
+  it("does not list a call, a control statement or a parenthesised value", () => {
+    const candidates = listAdded({
+      "src/calls.ts": [
+        "function outer(): void {",
+        "  if (isReady()) {",
+        "  }",
+        "  for (const x of xs) {",
+        "  }",
+        "  while (more()) {",
+        "  }",
+        "  switch (kind) {",
+        "  }",
+        "  try {",
+        "  } catch (e) {",
+        "  }",
+        "  save();",
+        "  return save();",
+        "  const y = (1 + 2) * 3;",
+        "  await save(1);",
+        "  describe('x', () => {",
+        "    it('y', () => {",
+        "    });",
+        "  });",
+        "}",
+        "",
+      ].join("\n"),
+    });
+
+    expect(pick(candidates)).toEqual([
+      { name: "outer", line: 1, kind: "function", returnType: "void" },
+    ]);
+  });
+});
+
+describe("added-functions.mjs JavaScript", () => {
+  it("lists a function and a class method", () => {
+    const candidates = listAdded({
+      "lib/a.js": [
+        "function plain() {",
+        "}",
+        "class Store {",
+        "  save() {",
+        "    return plain();",
+        "  }",
+        "}",
+        "",
+      ].join("\n"),
+      "lib/b.mjs": "export default function () {}\nexport const x = 1;\n",
+    });
+
+    expect(candidates.map((c) => c.language)).toEqual([
+      "javascript",
+      "javascript",
+    ]);
+    expect(pick(candidates)).toEqual([
+      { name: "plain", line: 1, kind: "function", returnType: null },
+      { name: "save", line: 4, kind: "method", returnType: null },
+    ]);
+  });
+});
+
+describe("added-functions.mjs Python", () => {
+  it("lists def and async def, including one split over three lines", () => {
+    const candidates = listAdded({
+      "pkg/mod.py": [
+        "class Thing:",
+        "    def is_ready(self) -> bool:",
+        "        return True",
+        "",
+        "    async def fetch(self):",
+        "        return 1",
+        "",
+        "def build(",
+        "    a: int,",
+        "    b: str = 'x',",
+        ") -> dict[str, int]:",
+        "    return {}",
+        "",
+        "square = lambda x: x * x",
+        "",
+      ].join("\n"),
+    });
+
+    expect(pick(candidates)).toEqual([
+      { name: "is_ready", line: 2, kind: "method", returnType: "bool" },
+      { name: "fetch", line: 5, kind: "method", returnType: null },
+      {
+        name: "build",
+        line: 8,
+        kind: "function",
+        returnType: "dict[str, int]",
+      },
+    ]);
+    expect(candidates[2]?.signature).toBe(
+      "def build( a: int, b: str = 'x', ) -> dict[str, int]",
+    );
+  });
+});
+
+describe("added-functions.mjs files and diffs", () => {
+  it("lists only added lines and skips other file types and deleted files", () => {
+    const { cwd, base, head } = makeChange(
+      {
+        "src/old.ts": "export function kept(): void {}\n",
+        "src/gone.ts": "export function gone(): void {}\n",
+      },
+      (dir) => {
+        git(dir, "rm", "-q", "src/gone.ts");
+
+        return {
+          "src/old.ts":
+            "export function kept(): void {}\nexport function fresh(): void {}\n",
+          "notes.md": "function inNotes(): void {}\n",
+        };
+      },
+    );
+    const candidates = getCandidates(run(cwd, base, head));
+
+    expect(pick(candidates)).toEqual([
+      { name: "fresh", line: 2, kind: "function", returnType: "void" },
+    ]);
+  });
+
+  it("lists the new path of a renamed file with one added method", () => {
+    const body = Array.from({ length: 12 }, (_, i) => `// line ${i}`).join(
+      "\n",
+    );
+    const { cwd, base, head } = makeChange(
+      { "src/before.ts": `${body}\nclass A {\n  one(): void {}\n}\n` },
+      (dir) => {
+        move(dir, "src/before.ts", "src/after.ts");
+        write(
+          dir,
+          "src/after.ts",
+          `${body}\nclass A {\n  one(): void {}\n  two(): void {}\n}\n`,
+        );
+
+        return {};
+      },
+    );
+    const candidates = getCandidates(run(cwd, base, head));
+
+    expect(candidates.map((c) => [c.path, c.name, c.line])).toEqual([
+      ["src/after.ts", "two", 15],
+    ]);
+  });
+
+  it("handles a path with a space and a path git quotes", () => {
+    const candidates = listAdded({
+      "src/with space.ts": "export function spaced(): void {}\n",
+      "src/tab\there.ts": "export function tabbed(): void {}\n",
+      'src/quo"te.ts': "export function quoted(): void {}\n",
+      "src/naïve.ts": "export function accented(): void {}\n",
+    });
+
+    expect(candidates.map((c) => [c.path, c.name])).toEqual([
+      ["src/naïve.ts", "accented"],
+      ['src/quo"te.ts', "quoted"],
+      ["src/tab\there.ts", "tabbed"],
+      ["src/with space.ts", "spaced"],
+    ]);
+  });
+
+  it("does not fail on a binary file", () => {
+    const { cwd, base, head } = makeChange({}, (dir) => {
+      write(dir, "bin/blob.php", `function inBinary() {}\n\0\u0001\u0002`);
+
+      return { "src/a.ts": "export function after(): void {}\n" };
+    });
+    const outcome = run(cwd, base, head);
+
+    expect(outcome.status).toBe(0);
+    expect(getCandidates(outcome).map((c) => c.name)).toEqual(["after"]);
+  });
+
+  it("sorts by path and then by line", () => {
+    const candidates = listAdded({
+      "b.ts": "function two(): void {}\nfunction one(): void {}\n",
+      "a.ts": "function z(): void {}\n",
+    });
+
+    expect(candidates.map((c) => [c.path, c.line])).toEqual([
+      ["a.ts", 1],
+      ["b.ts", 1],
+      ["b.ts", 2],
+    ]);
+  });
+
+  it("skips a line over 2,000 characters", () => {
+    const long = `function ${"a".repeat(2100)}(): void {}`;
+    const candidates = listAdded({
+      "src/long.ts": `${long}\nfunction short(): void {}\n`,
+    });
+
+    expect(pick(candidates)).toEqual([
+      { name: "short", line: 2, kind: "function", returnType: "void" },
+    ]);
+  });
+});
+
+describe("added-functions.mjs output and refusals", () => {
+  it("writes to --out the same JSON it prints", () => {
+    const { cwd, base, head } = makeChange({}, () => ({
+      "src/a.ts": "export function a(): void {}\n",
+    }));
+    const out = join(makeDir("out"), "candidates.json");
+    const outcome = run(cwd, base, head, "--out", out);
+
+    expect(outcome.status).toBe(0);
+    expect(existsSync(out)).toBe(true);
+    expect(JSON.parse(readFileSync(out, "utf8"))).toEqual(outcome.json);
+    expect(outcome.json).toMatchObject({ ok: true, base, head });
+    expect(Object.keys(outcome.json)).toEqual([
+      "ok",
+      "base",
+      "head",
+      "count",
+      "candidates",
+    ]);
+  });
+
+  it("writes one candidate per line and a count, on stdout and in --out alike", () => {
+    const methods = Array.from(
+      { length: 40 },
+      (_, index) =>
+        `    public function method${index}(): int { return ${index}; }`,
+    );
+    const { cwd, base, head } = makeChange({}, () => ({
+      "src/a.php": `<?php\nclass A\n{\n${methods.join("\n")}\n}\n`,
+    }));
+    const out = join(makeDir("lines"), "candidates.json");
+    const outcome = run(cwd, base, head, "--out", out);
+    const written = readFileSync(out, "utf8");
+    const candidates = getCandidates(outcome);
+
+    expect(outcome.json.count).toBe(candidates.length);
+    expect(candidates).toHaveLength(40);
+    expect(outcome.stdout).toBe(written);
+    expect(outcome.stdout.trimEnd().split("\n")).toHaveLength(
+      candidates.length + 2,
+    );
+    expect(JSON.parse(written)).toEqual(outcome.json);
+  });
+
+  it("writes an empty list as a valid document with a count of 0", () => {
+    const { cwd, base, head } = makeChange({}, () => ({ "notes.txt": "y\n" }));
+    const outcome = run(cwd, base, head);
+
+    expect(outcome.json).toMatchObject({ ok: true, count: 0, candidates: [] });
+  });
+
+  it("lists 2,000 unclosed 2,000-character declarations in a few seconds", () => {
+    const line = `function f(${"a".repeat(1985)}`;
+    const { cwd, base, head } = makeChange({}, () => ({
+      "src/a.ts": `${Array.from({ length: 2000 }, () => line).join("\n")}\n`,
+    }));
+    const started = Date.now();
+    const outcome = run(cwd, base, head);
+
+    expect(outcome.json.ok).toBe(true);
+    expect(Date.now() - started).toBeLessThan(15_000);
+  });
+
+  it("echoes the refs as given", () => {
+    const { cwd } = makeChange({}, () => ({
+      "src/a.ts": "export function a(): void {}\n",
+    }));
+    const outcome = run(cwd, "main", "feature");
+
+    expect(outcome.json).toMatchObject({
+      ok: true,
+      base: "main",
+      head: "feature",
+    });
+    expect(getCandidates(outcome)).toHaveLength(1);
+  });
+
+  it("refuses an unknown ref with bad-ref", () => {
+    const cwd = makeRepo();
+    const outcome = run(cwd, "nope", "HEAD");
+
+    expect(outcome.status).toBe(1);
+    expect(outcome.json).toMatchObject({ ok: false, reason: "bad-ref" });
+  });
+
+  it("refuses a ref that starts with a dash and a wrong argument count", () => {
+    const cwd = makeRepo();
+    commit(cwd, { "a.txt": "a\n" });
+
+    expect(run(cwd, "-x", "HEAD").json.reason).toBe("bad-ref");
+    expect(run(cwd, "HEAD").json.reason).toBe("usage");
+    expect(run(cwd, "HEAD", "HEAD", "--out").json.reason).toBe("usage");
+    expect(run(cwd, "HEAD", "HEAD", "--bogus").json.reason).toBe("usage");
+  });
+
+  it("refuses with git-failed when the refs share no history", () => {
+    const cwd = makeRepo();
+
+    git(cwd, "switch", "-q", "--orphan", "other");
+    const head = commit(cwd, { "x.ts": "function x(): void {}\n" });
+    const outcome = run(cwd, "main", head);
+
+    expect(outcome.status).toBe(1);
+    expect(outcome.json.reason).toBe("git-failed");
+  });
+});
