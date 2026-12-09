@@ -2,7 +2,13 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll } from "vitest";
-import { isJson, type Json, parseSchema, validate } from "../json-schema.ts";
+import {
+  isJson,
+  isStringArray,
+  type Json,
+  parseSchema,
+  validate,
+} from "../json-schema.ts";
 import { makeSandbox, type Sandbox } from "../review-test-git.ts";
 
 export const script: string = join(
@@ -104,20 +110,18 @@ export type PrShape = Json & {
 
 export type RecordShape = Json & { prs: PrShape[] };
 
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === "string")
-  );
-}
-
 function isPrShape(value: unknown): value is PrShape {
   return (
     isJson(value) &&
     (value.notes === undefined || isStringArray(value.notes)) &&
-    (value.stages === undefined || Array.isArray(value.stages)) &&
+    (value.stages === undefined ||
+      (Array.isArray(value.stages) && value.stages.every(isJson))) &&
     (value.naming === undefined || isJson(value.naming)) &&
     (value.orchestratorNotes === undefined ||
-      Array.isArray(value.orchestratorNotes))
+      (Array.isArray(value.orchestratorNotes) &&
+        value.orchestratorNotes.every(
+          (note) => isJson(note) && typeof note.text === "string",
+        )))
   );
 }
 

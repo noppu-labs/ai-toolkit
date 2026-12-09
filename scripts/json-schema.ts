@@ -25,52 +25,80 @@ export function isJson(value: unknown): value is Json {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isStringArray(value: unknown): value is string[] {
+export function isStringArray(value: unknown): value is string[] {
   return (
     Array.isArray(value) && value.every((item) => typeof item === "string")
   );
 }
 
-const KEYWORD_SHAPES: Record<string, (value: unknown) => boolean> = {
-  type: (value: unknown): boolean =>
-    typeof value === "string" || isStringArray(value),
-  required: isStringArray,
-  additionalProperties: (value: unknown): boolean => typeof value === "boolean",
-  enum: Array.isArray,
-  pattern: (value: unknown): boolean => typeof value === "string",
-  properties: isJson,
-};
+function takeKeyword<T>(
+  value: Json,
+  keyword: string,
+  path: string,
+  hasShape: (candidate: unknown) => candidate is T,
+): T | undefined {
+  const candidate = value[keyword];
 
-function checkKeywordShapes(value: Json, path: string): void {
-  for (const [keyword, hasShape] of Object.entries(KEYWORD_SHAPES)) {
-    if (value[keyword] !== undefined && !hasShape(value[keyword])) {
-      throw new Error(`${path}: ${keyword} has the wrong shape`);
-    }
+  if (candidate === undefined) {
+    return undefined;
   }
+
+  if (!hasShape(candidate)) {
+    throw new Error(`${path}: ${keyword} has the wrong shape`);
+  }
+
+  return candidate;
 }
 
-function parseKeywords(value: Json): Schema {
-  const schema: Schema = {};
-  const { type, required, additionalProperties } = value;
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
 
-  if (typeof type === "string" || isStringArray(type)) {
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+
+function isUnknownArray(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
+
+function isTypeName(value: unknown): value is string | string[] {
+  return isString(value) || isStringArray(value);
+}
+
+function parseKeywords(value: Json, path: string): Schema {
+  const schema: Schema = {};
+  const type = takeKeyword(value, "type", path, isTypeName);
+  const required = takeKeyword(value, "required", path, isStringArray);
+  const additionalProperties = takeKeyword(
+    value,
+    "additionalProperties",
+    path,
+    isBoolean,
+  );
+  const enumValues = takeKeyword(value, "enum", path, isUnknownArray);
+  const pattern = takeKeyword(value, "pattern", path, isString);
+
+  takeKeyword(value, "properties", path, isJson);
+
+  if (type !== undefined) {
     schema.type = type;
   }
 
-  if (isStringArray(required)) {
+  if (required !== undefined) {
     schema.required = required;
   }
 
-  if (typeof additionalProperties === "boolean") {
+  if (additionalProperties !== undefined) {
     schema.additionalProperties = additionalProperties;
   }
 
-  if (Array.isArray(value.enum)) {
-    schema.enum = value.enum;
+  if (enumValues !== undefined) {
+    schema.enum = enumValues;
   }
 
-  if (typeof value.pattern === "string") {
-    schema.pattern = value.pattern;
+  if (pattern !== undefined) {
+    schema.pattern = pattern;
   }
 
   return schema;
@@ -87,9 +115,7 @@ export function parseSchema(value: unknown, path = "$"): Schema {
     }
   }
 
-  checkKeywordShapes(value, path);
-
-  const schema = parseKeywords(value);
+  const schema = parseKeywords(value, path);
 
   if (isJson(value.properties)) {
     schema.properties = Object.fromEntries(
