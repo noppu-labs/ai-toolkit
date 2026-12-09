@@ -6,9 +6,12 @@ import {
   amendReport,
   makeNamingCheck,
 } from "../../review/skills/pr-review/scripts/lib/workflow-result/naming.mjs";
+import type { Json } from "../json-schema.ts";
 import {
+  getRecordPath,
   makeDir,
   makeWorkflowRecord,
+  type RecordShape,
   readRecord,
   registerSandbox,
   run,
@@ -19,10 +22,6 @@ import {
 
 registerSandbox();
 
-type RecordShape = {
-  prs: { naming: Record<string, unknown> & { unruled: unknown[] } }[];
-};
-
 type Location = { path: string; line: number; name: string };
 
 const SECTION = "## Not available in this run";
@@ -32,11 +31,7 @@ function makeLocation(name: string, line = 1): Location {
   return { path: "a.php", line, name };
 }
 
-function makeRuling(
-  name: string,
-  verdict = "ok",
-  line = 1,
-): Record<string, unknown> {
+function makeRuling(name: string, verdict = "ok", line = 1): Json {
   return { ...makeLocation(name, line), verdict, reason: "r" };
 }
 
@@ -44,23 +39,22 @@ function makeNamingLine(number: number, count: number): string {
   return `- PR ${number}: naming check returned ${count} rulings, not compared with the candidate list`;
 }
 
-// A workflow result whose PR 1 carries rulings and whose report ends with the
-// given lines under the section heading.
 function makeResult(
-  rulings: Record<string, unknown>[],
+  rulings: Json[],
   sectionLines: string[],
   anchors = ["a.php:1"],
+  options: { note?: string; naming?: Json } = {},
 ): object {
-  const record = makeWorkflowRecord() as {
-    prs: { stages: { key: string }[] }[];
-  };
+  const record = makeWorkflowRecord();
 
   record.prs = record.prs.map((pr, index) =>
     index > 0
       ? pr
       : {
           ...pr,
-          naming: { rulings, crossChecked: false },
+          notes:
+            options.note === undefined ? pr.notes : [...pr.notes, options.note],
+          naming: options.naming ?? { rulings, crossChecked: false },
           stages: pr.stages.map((stage) =>
             stage.key === "correctness" ? { ...stage, anchors } : stage,
           ),
@@ -88,7 +82,7 @@ function readOnce(
   candidates: unknown,
   flag = "1",
 ): {
-  json: Record<string, unknown>;
+  json: Json;
   report: string;
   record: RecordShape;
 } {
@@ -105,12 +99,11 @@ function readOnce(
     "--candidates",
     `${flag}=${list}`,
   );
-  const record = outcome.json.record as string | null;
 
   return {
     json: outcome.json,
     report: readFileSync(join(out, "report.md"), "utf8"),
-    record: readRecord(record as string) as unknown as RecordShape,
+    record: readRecord(getRecordPath(outcome)),
   };
 }
 
@@ -259,7 +252,7 @@ describe("read --candidates", () => {
     expect(report).toContain(
       `ruled on 0 of 25 added functions; not ruled: ${names}, and 5 more`,
     );
-    expect(record.prs[0]?.naming.unruled).toHaveLength(25);
+    expect(record.prs[0]?.naming?.unruled).toHaveLength(25);
   });
 
   it("appends the line when the report has no roll-up line", () => {
@@ -299,7 +292,7 @@ describe("read --candidates", () => {
     );
 
     expect(outcome.status).toBe(0);
-    expect(readRecord(outcome.json.record as string).prs).toHaveLength(2);
+    expect(readRecord(getRecordPath(outcome)).prs).toHaveLength(2);
     expect(outcome.json.warnings).toEqual([
       "PR 2: --candidates was given, but the workflow ran without a list",
     ]);
@@ -318,13 +311,11 @@ describe("read --candidates", () => {
       "--candidates",
       `1=${join(dir, "missing.json")}`,
     );
-    const record = readRecord(
-      outcome.json.record as string,
-    ) as unknown as RecordShape;
+    const record = readRecord(getRecordPath(outcome));
 
     expect(outcome.status).toBe(0);
-    expect(record.prs[0]?.naming.crossChecked).toBe(false);
-    expect(record.prs[0]?.naming.reason).toContain("missing.json");
+    expect(record.prs[0]?.naming?.crossChecked).toBe(false);
+    expect(record.prs[0]?.naming?.reason).toContain("missing.json");
     expect(validateRecord(record)).toEqual([]);
   });
 
@@ -345,11 +336,9 @@ describe("read --candidates", () => {
       "--candidates",
       `1=${list}`,
     );
-    const record = readRecord(
-      outcome.json.record as string,
-    ) as unknown as RecordShape;
+    const record = readRecord(getRecordPath(outcome));
 
-    expect(record.prs[0]?.naming.crossChecked).toBe(false);
+    expect(record.prs[0]?.naming?.crossChecked).toBe(false);
   });
 
   it.each([
@@ -478,15 +467,13 @@ describe("read --candidates", () => {
   });
 
   describe("the record's own notes", () => {
-    function withNamingNote(rulings: Record<string, unknown>[]): object {
-      const body = makeResult(rulings, [makeNamingLine(1, rulings.length)]);
-      const record = (
-        body as { result: { record: { prs: { notes: string[] }[] } } }
-      ).result.record;
-
-      record.prs[0]?.notes.push(makeNamingLine(1, rulings.length).slice(2));
-
-      return body;
+    function withNamingNote(rulings: Json[]): object {
+      return makeResult(
+        rulings,
+        [makeNamingLine(1, rulings.length)],
+        ["a.php:1"],
+        { note: makeNamingLine(1, rulings.length).slice(2) },
+      );
     }
 
     it("drops the matching note when every function was ruled", () => {
@@ -496,9 +483,7 @@ describe("read --candidates", () => {
         [makeLocation("a")],
       );
 
-      expect((record.prs[0] as unknown as { notes: string[] }).notes).toEqual([
-        "PR 1: a note",
-      ]);
+      expect(record.prs[0]?.notes).toEqual(["PR 1: a note"]);
       expect(validateRecord(record)).toEqual([]);
     });
 
@@ -511,10 +496,7 @@ describe("read --candidates", () => {
       const line =
         "PR 1: naming check ruled on 1 of 2 added functions; not ruled: b";
 
-      expect((record.prs[0] as unknown as { notes: string[] }).notes).toEqual([
-        "PR 1: a note",
-        line,
-      ]);
+      expect(record.prs[0]?.notes).toEqual(["PR 1: a note", line]);
       expect(report).toContain(`- ${line}`);
     });
 
@@ -531,9 +513,7 @@ describe("read --candidates", () => {
         "--candidates",
         `1=${join(dir, "missing.json")}`,
       );
-      const record = readRecord(outcome.json.record as string) as unknown as {
-        prs: { notes: string[] }[];
-      };
+      const record = readRecord(getRecordPath(outcome));
 
       expect(record.prs[0]?.notes).toEqual([
         "PR 1: a note",
@@ -559,11 +539,9 @@ describe("read --candidates", () => {
     writeCandidates(dir, [makeLocation("a")]);
     run(dir, "read", file, "--dir", out, "--keep", ...flag);
 
-    const record = readRecord(recordPath) as unknown as RecordShape & {
-      prs: { orchestratorNotes: { text: string }[] }[];
-    };
+    const record = readRecord(recordPath);
 
-    expect(record.prs[0]?.orchestratorNotes[0]?.text).toBe("kept note");
+    expect(record.prs[0]?.orchestratorNotes?.[0]?.text).toBe("kept note");
     expect(record.prs[0]?.naming).toMatchObject({ candidates: 1, unruled: [] });
   });
 });
@@ -579,7 +557,7 @@ describe("the record written by read --candidates", () => {
       ]);
 
       expect(validateRecord(record)).toEqual([]);
-      expect(record.prs[0]?.naming.candidates).toBe(line === "3" ? 2 : 1);
+      expect(record.prs[0]?.naming?.candidates).toBe(line === "3" ? 2 : 1);
     },
   );
 
@@ -604,18 +582,13 @@ describe("the record written by read --candidates", () => {
   });
 
   it("writes rulings that are not an array as an empty array", () => {
-    const body = makeResult([], [makeNamingLine(1, 0)]);
-    const naming = (
-      body as { result: { record: { prs: { naming: object }[] } } }
-    ).result.record.prs[0];
-
-    if (naming) {
-      naming.naming = { rulings: "none", crossChecked: false };
-    }
+    const body = makeResult([], [makeNamingLine(1, 0)], ["a.php:1"], {
+      naming: { rulings: "none", crossChecked: false },
+    });
 
     const { record } = readOnce("norulings", body, [makeLocation("a")]);
 
-    expect(record.prs[0]?.naming.rulings).toEqual([]);
+    expect(record.prs[0]?.naming?.rulings).toEqual([]);
     expect(validateRecord(record)).toEqual([]);
   });
 });
@@ -745,12 +718,10 @@ describe("the flagged and unsure roll-up", () => {
     run(dir, "read", file, "--dir", out, ...flag);
     run(dir, "read", file, "--dir", out, "--keep", ...flag);
 
-    const record = readRecord(join(out, "run.json")) as unknown as {
-      prs: { notes: string[] }[];
-    };
+    const record = readRecord(join(out, "run.json"));
 
     expect(readFileSync(join(out, "report.md"), "utf8")).toContain(`- ${line}`);
-    expect(record.prs[0]?.notes.filter((n) => n.startsWith(OPEN))).toEqual([
+    expect(record.prs[0]?.notes?.filter((n) => n.startsWith(OPEN))).toEqual([
       line,
     ]);
     expect(validateRecord(record)).toEqual([]);

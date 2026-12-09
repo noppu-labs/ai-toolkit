@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll } from "vitest";
-import { parseSchema, validate } from "../json-schema.ts";
+import { isJson, type Json, parseSchema, validate } from "../json-schema.ts";
 import { makeSandbox, type Sandbox } from "../review-test-git.ts";
 
 export const script: string = join(
@@ -18,7 +18,7 @@ export const script: string = join(
 
 export type Outcome = {
   status: number | null;
-  json: Record<string, unknown>;
+  json: Json;
   stderr: string;
 };
 
@@ -50,7 +50,6 @@ export function run(cwd: string, ...args: string[]): Outcome {
   return runWithInput(cwd, "", ...args);
 }
 
-// Run with `input` on standard input, as a here-document would feed it.
 export function runWithInput(
   cwd: string,
   input: string,
@@ -64,10 +63,14 @@ export function runWithInput(
     env: sandboxRoot.env(),
     input,
   });
-  let json: Record<string, unknown> = { ok: false, reason: "no-json" };
+  let json: Json = { ok: false, reason: "no-json" };
 
   try {
-    json = JSON.parse(result.stdout) as Record<string, unknown>;
+    const parsed: unknown = JSON.parse(result.stdout);
+
+    if (isJson(parsed)) {
+      json = parsed;
+    }
   } catch {
     // The caller sees `no-json` and the raw stderr.
   }
@@ -86,15 +89,64 @@ const schemaPath: string = join(
   "run-record.schema.json",
 );
 
-// Errors from the run-record schema; an empty list means the record is valid.
 export function validateRecord(record: unknown): string[] {
   const schema = parseSchema(JSON.parse(readFileSync(schemaPath, "utf8")));
 
   return validate(schema, record);
 }
 
-export function readRecord(path: string): Record<string, unknown> {
-  return JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+export type PrShape = Json & {
+  notes?: string[];
+  stages?: Json[];
+  naming?: Json;
+  orchestratorNotes?: { text: string }[];
+};
+
+export type RecordShape = Json & { prs: PrShape[] };
+
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === "string")
+  );
+}
+
+function isPrShape(value: unknown): value is PrShape {
+  return (
+    isJson(value) &&
+    (value.notes === undefined || isStringArray(value.notes)) &&
+    (value.stages === undefined || Array.isArray(value.stages)) &&
+    (value.naming === undefined || isJson(value.naming)) &&
+    (value.orchestratorNotes === undefined ||
+      Array.isArray(value.orchestratorNotes))
+  );
+}
+
+function isRecordShape(value: unknown): value is RecordShape {
+  return (
+    isJson(value) && Array.isArray(value.prs) && value.prs.every(isPrShape)
+  );
+}
+
+export function readRecord(path: string): RecordShape {
+  const value: unknown = JSON.parse(readFileSync(path, "utf8"));
+
+  if (!isRecordShape(value)) {
+    throw new Error(`${path}: not a run record the tests can read`);
+  }
+
+  return value;
+}
+
+export function getRecordPath(outcome: Outcome): string {
+  const path = outcome.json.record;
+
+  if (typeof path !== "string") {
+    throw new Error(
+      `the outcome names no record: ${JSON.stringify(outcome.json)}`,
+    );
+  }
+
+  return path;
 }
 
 // What a workflow wraps around its result in the task output file.
@@ -116,7 +168,13 @@ function readPluginVersion(): string {
     "utf8",
   );
 
-  return (JSON.parse(text) as { version: string }).version;
+  const manifest: unknown = JSON.parse(text);
+
+  if (!isJson(manifest) || typeof manifest.version !== "string") {
+    throw new Error("review/package.json has no version");
+  }
+
+  return manifest.version;
 }
 
 export const SHA_A = "a".repeat(40);
@@ -128,7 +186,9 @@ const CHECK_IDS: Record<string, string[]> = {
   comments: ["skill"],
 };
 
-function makeStage(key: string): object {
+export type WorkflowStage = Json & { key: string };
+
+function makeStage(key: string): WorkflowStage {
   return {
     key,
     status: "reported",
@@ -146,17 +206,34 @@ function makeStage(key: string): object {
   };
 }
 
-// The shape makeRecord in review/workflows/pr-review-stages.js returns, for
-// PRs 1 and 2.
-export function makeWorkflowRecord(): Record<string, unknown> {
+export type WorkflowPr = {
+  number: number;
+  headSha: string;
+  base: string;
+  brief: Json;
+  stages: WorkflowStage[];
+  notes: string[];
+  naming?: Json;
+};
+
+export type WorkflowRecord = {
+  version: 1;
+  plugin: string;
+  path: "workflow";
+  prs: WorkflowPr[];
+};
+
+// A fixture for PRs 1 and 2, mirroring the run record the pr-review-stages
+// workflow returns.
+export function makeWorkflowRecord(): WorkflowRecord {
   return {
     version: 1,
     plugin: readPluginVersion(),
     path: "workflow",
     prs: [
-      [1, SHA_A],
-      [2, SHA_B],
-    ].map(([number, headSha]) => ({
+      { number: 1, headSha: SHA_A },
+      { number: 2, headSha: SHA_B },
+    ].map(({ number, headSha }) => ({
       number,
       headSha,
       base: "main",

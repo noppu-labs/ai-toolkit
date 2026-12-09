@@ -9,10 +9,14 @@ import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { writeRecord } from "../../review/skills/pr-review/scripts/lib/workflow-result/record.mjs";
+import type { Json } from "../json-schema.ts";
 import {
+  getRecordPath,
   makeDir,
   makeWorkflowRecord,
   type Outcome,
+  type PrShape,
+  type RecordShape,
   readRecord,
   registerSandbox,
   run,
@@ -26,13 +30,8 @@ import {
 
 registerSandbox();
 
-type Pr = Record<string, unknown> & {
-  stages: Array<Record<string, unknown>>;
-};
-
-function prOf(record: Record<string, unknown>, number: number): Pr {
-  const prs = record.prs as Pr[];
-  const pr = prs.find((item) => item.number === number);
+function prOf(record: RecordShape, number: number): PrShape {
+  const pr = record.prs.find((item) => item.number === number);
 
   if (pr === undefined) {
     throw new Error(`no PR ${number} in the record`);
@@ -41,7 +40,6 @@ function prOf(record: Record<string, unknown>, number: number): Pr {
   return pr;
 }
 
-// A directory holding the record a read wrote, ready to amend.
 function readInto(label: string): { dir: string; record: string } {
   const dir = makeDir(label);
   const file = writeOutputFile(
@@ -50,10 +48,9 @@ function readInto(label: string): { dir: string; record: string } {
   );
   const outcome = run(dir, "read", file, "--dir", dir);
 
-  return { dir, record: outcome.json.record as string };
+  return { dir, record: getRecordPath(outcome) };
 }
 
-// Record a first pass and a hand-run stage on PR 1, as the skill does.
 function amendByHand(dir: string, record: string): void {
   run(
     dir,
@@ -68,7 +65,6 @@ function amendByHand(dir: string, record: string): void {
   run(dir, "amend", record, "stage", "1", "comments");
 }
 
-// A task output file carrying a fresh workflow record.
 function writeRecordOutput(dir: string): string {
   return writeOutputFile(
     dir,
@@ -78,7 +74,6 @@ function writeRecordOutput(dir: string): string {
 
 const NOT_WRITTEN = expect.stringMatching(/^run record not written: /);
 
-// A read that cannot write its record: the report still lands, with a warning.
 function readWithoutRecord(
   dir: string,
   out: string,
@@ -161,10 +156,10 @@ describe("read", () => {
       attested: "orchestrator",
     });
     expect(
-      after.stages.find((stage) => stage.key === "comments"),
+      after.stages?.find((stage) => stage.key === "comments"),
     ).toMatchObject({ by: "hand", attested: "orchestrator" });
-    expect(after.stages.find((stage) => stage.key === "correctness")).toEqual(
-      prOf(makeWorkflowRecord(), 1).stages[0],
+    expect(after.stages?.find((stage) => stage.key === "correctness")).toEqual(
+      prOf(makeWorkflowRecord(), 1).stages?.[0],
     );
     expect(after.orchestratorNotes).toEqual([
       { text: "ran it by hand", attested: "orchestrator" },
@@ -182,7 +177,7 @@ describe("read", () => {
       dir,
       wrap({
         report: "r",
-        record: { ...fresh, prs: (fresh.prs as unknown[]).slice(0, 1) },
+        record: { ...fresh, prs: fresh.prs.slice(0, 1) },
       }),
     );
 
@@ -192,7 +187,7 @@ describe("read", () => {
 
     const after = readRecord(record);
 
-    expect((after.prs as unknown[]).length).toBe(1);
+    expect(after.prs.length).toBe(1);
     expect(prOf(after, 1).orchestratorNotes).toEqual([
       { text: "kept", attested: "orchestrator" },
     ]);
@@ -214,17 +209,19 @@ describe("read", () => {
     expect(outcome.status).toBe(0);
     expect(after.firstPass).toBeUndefined();
     expect(after.orchestratorNotes).toBeUndefined();
-    expect(after.stages.some((stage) => stage.by === "hand")).toBe(false);
+    expect(after.stages?.some((stage) => stage.by === "hand")).toBe(false);
     expect(validateRecord(readRecord(record))).toEqual([]);
   });
 
   it("carries amendments with --keep only for a PR whose head is unchanged", () => {
     const { dir, record } = readInto("read-keep-head");
-    const moved = makeWorkflowRecord() as {
-      prs: { number: number; headSha: string }[];
+    const fresh = makeWorkflowRecord();
+    const moved = {
+      ...fresh,
+      prs: fresh.prs.map((pr, index) =>
+        index === 0 ? { ...pr, headSha: "c".repeat(40) } : pr,
+      ),
     };
-
-    moved.prs[0] = { ...moved.prs[0], headSha: "c".repeat(40) } as never;
 
     const file = writeOutputFile(dir, wrap({ report: "r2", record: moved }));
 
@@ -354,9 +351,9 @@ describe("read", () => {
 });
 
 describe("read carry-over and stale records", () => {
-  function makeRecordWithoutStages(): Record<string, unknown> {
+  function makeRecordWithoutStages(): Json {
     const record = makeWorkflowRecord();
-    const second = (record.prs as Array<Record<string, unknown>>)[1];
+    const second = record.prs[1];
 
     return {
       ...record,
@@ -370,7 +367,7 @@ describe("read carry-over and stale records", () => {
       dir,
       wrap({ report: "r", record: makeRecordWithoutStages() }),
     );
-    const record = run(dir, "read", file, "--dir", dir).json.record as string;
+    const record = getRecordPath(run(dir, "read", file, "--dir", dir));
 
     run(dir, "amend", record, "note", "1", "kept one");
     run(dir, "amend", record, "note", "2", "kept two");
@@ -391,16 +388,16 @@ describe("read carry-over and stale records", () => {
   it("carries a bad PR's neighbours and warns for the PR that cannot be carried", () => {
     const dir = makeDir("carry-badpr");
     const file = writeRecordOutput(dir);
-    const record = run(dir, "read", file, "--dir", dir).json.record as string;
+    const record = getRecordPath(run(dir, "read", file, "--dir", dir));
 
     run(dir, "amend", record, "note", "2", "kept two");
 
     const earlier = readRecord(record);
 
-    prOf(earlier, 1).stages = { length: 1 } as never;
-    prOf(earlier, 1).orchestratorNotes = [
-      { text: "a", attested: "orchestrator" },
-    ];
+    const first: Json = prOf(earlier, 1);
+
+    first.stages = { length: 1 };
+    first.orchestratorNotes = [{ text: "a", attested: "orchestrator" }];
     writeFileSync(record, JSON.stringify(earlier));
 
     const outcome = run(dir, "read", file, "--dir", dir, "--keep");
@@ -421,7 +418,7 @@ describe("read carry-over and stale records", () => {
   ])("does not carry a first pass that is %s", (_name, firstPass) => {
     const dir = makeDir("carry-firstpass");
     const file = writeRecordOutput(dir);
-    const record = run(dir, "read", file, "--dir", dir).json.record as string;
+    const record = getRecordPath(run(dir, "read", file, "--dir", dir));
     const earlier = readRecord(record);
 
     prOf(earlier, 1).firstPass = firstPass;
@@ -689,7 +686,7 @@ describe("amend stage", () => {
     const pr = prOf(after, 1);
 
     expect(outcome.json).toEqual({ ok: true, record });
-    expect(pr.stages[0]).toEqual({
+    expect(pr.stages?.[0]).toEqual({
       key: "correctness",
       status: "reported",
       by: "hand",
@@ -719,7 +716,7 @@ describe("amend stage", () => {
       validated: [],
       skipped: [],
     });
-    expect(pr.stages[1]).toEqual(prOf(makeWorkflowRecord(), 1).stages[1]);
+    expect(pr.stages?.[1]).toEqual(prOf(makeWorkflowRecord(), 1).stages?.[1]);
     expect(prOf(after, 2)).toEqual(prOf(makeWorkflowRecord(), 2));
     expect(validateRecord(after)).toEqual([]);
   });
@@ -923,7 +920,7 @@ describe("writeRecord", () => {
     writeFileSync(`${path}.${process.pid}.tmp`, "stale");
     writeRecord(path, { version: 1 });
 
-    expect(readRecord(path)).toEqual({ version: 1 });
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ version: 1 });
     expect(readdirSync(dir).filter((name) => name.endsWith(".tmp"))).toEqual(
       [],
     );
@@ -939,7 +936,7 @@ describe("writeRecord", () => {
     writeRecord(path, { version: 1 });
 
     expect(readFileSync(victim, "utf8")).toBe("untouched");
-    expect(readRecord(path)).toEqual({ version: 1 });
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ version: 1 });
   });
 });
 
