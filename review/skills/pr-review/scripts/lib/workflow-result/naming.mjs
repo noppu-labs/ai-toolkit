@@ -78,7 +78,6 @@ function countStrayRulings(candidates, rulings) {
     .filter((ruling) => !found.some((item) => isSame(item, ruling))).length;
 }
 
-// The candidate list a file holds, or the reason it cannot be used.
 export function loadCandidates(path) {
   let value = null;
 
@@ -183,8 +182,6 @@ function crossCheckPr(pr, path) {
   };
 }
 
-// The record with each named PR's naming object compared with its candidates,
-// and a warning for each candidates file that could not be read.
 export function crossCheckRecord(record, requests) {
   const warnings = [];
   const prs = record.prs.map((pr) => {
@@ -269,9 +266,7 @@ function replaceLine(body, prefix, replacement) {
     : body.map((line, index) => (index === at ? replacement : line));
 }
 
-// The report with each cross-checked PR's roll-up line swapped for the line
-// naming what went unruled, or dropped when everything was ruled, and the
-// line naming what stays open added. Only the section's own lines change.
+// Rewrites the naming roll-up lines in the report's section; nothing else moves.
 export function amendReport(report, record, requests) {
   const checked = requests
     .map(({ number }) => record.prs.find((item) => item?.number === number))
