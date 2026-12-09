@@ -76,14 +76,19 @@ function addLine(state, raw, files) {
   files.set(state.path, entry);
 }
 
-// A line inside a hunk; -U0 prints no context, so it is a removal, an addition,
-// or a "\ No newline" note.
+// A line inside a hunk: a removal, an addition, a context line (git prints one
+// when a config asks for inter-hunk or default context), or a "\ No newline"
+// note. The hunk ends when the counts in its `@@` header reach zero.
 function readHunkLine(state, raw, files) {
   if (raw.startsWith("-")) {
     state.oldLeft -= 1;
   } else if (raw.startsWith("+")) {
     state.newLeft -= 1;
     addLine(state, raw, files);
+    state.newLine += 1;
+  } else if (raw.startsWith(" ") || raw === "") {
+    state.oldLeft -= 1;
+    state.newLeft -= 1;
     state.newLine += 1;
   }
 }

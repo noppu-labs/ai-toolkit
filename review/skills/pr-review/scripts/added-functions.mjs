@@ -18,7 +18,7 @@
 // constructor, a magic method and a test helper are. Nothing is written to the
 // repository.
 
-import { writeFileSync } from "node:fs";
+import { lstatSync, rmSync, writeFileSync } from "node:fs";
 import { readAddedLines } from "./lib/added-functions/diff.mjs";
 import {
   findCandidates,
@@ -68,6 +68,9 @@ function readPatch(git, base, head) {
     "core.quotePath=false",
     "diff",
     "-U0",
+    "--inter-hunk-context=0",
+    "--find-renames",
+    "--no-relative",
     "--no-color",
     "--no-ext-diff",
     "--no-textconv",
@@ -146,12 +149,35 @@ function run(argv) {
   return result;
 }
 
+// The path after `--out`, read apart from the argument checks so that a refusal
+// can still clear it.
+function findOutPath(argv) {
+  const index = argv.indexOf("--out");
+
+  return index !== -1 && index + 1 < argv.length ? argv[index + 1] : null;
+}
+
+// A refused or failed run leaves no file from an earlier run behind. A missing
+// file is fine and a directory is never removed.
+function removeStaleOut(out) {
+  try {
+    if (out !== null && !lstatSync(out).isDirectory()) {
+      rmSync(out, { force: true });
+    }
+  } catch {
+    // Nothing at that path, or it cannot be removed: the refusal still prints.
+  }
+}
+
 function main() {
+  const argv = process.argv.slice(2);
   let result = null;
 
   try {
-    result = run(process.argv.slice(2));
+    result = run(argv);
   } catch (error) {
+    removeStaleOut(findOutPath(argv));
+
     result =
       error instanceof Refusal
         ? { ok: false, reason: error.reason, detail: error.message }

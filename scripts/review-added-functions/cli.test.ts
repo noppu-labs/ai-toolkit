@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -406,6 +406,81 @@ describe("added-functions.mjs files and diffs", () => {
   });
 });
 
+describe("added-functions.mjs against the user's git config", () => {
+  const body = Array.from({ length: 12 }, (_, i) => `// line ${i}`).join("\n");
+  const closeHunks = {
+    base: {
+      "src/a.ts": "// a\nconst x = 1;\n// b\n// c\nconst y = 2;\n// d\n",
+      "src/b.ts": "// top\n",
+    },
+    change: () => ({
+      "src/a.ts":
+        "// a\nexport function one(): void {}\n// b\n// c\nexport function two(): void {}\n// d\n",
+      "src/b.ts": "// top\nexport function three(): void {}\n",
+    }),
+    expected: [
+      ["src/a.ts", "one", 2],
+      ["src/a.ts", "two", 5],
+      ["src/b.ts", "three", 2],
+    ],
+  };
+
+  it.each([
+    ["diff.interHunkContext", "10"],
+    ["diff.noprefix", "true"],
+    ["diff.mnemonicPrefix", "true"],
+    ["diff.context", "5"],
+    ["color.ui", "always"],
+    ["diff.suppressBlankEmpty", "true"],
+  ])("lists the same functions with %s=%s", (key, value) => {
+    const { cwd, base, head } = makeChange(closeHunks.base, closeHunks.change);
+
+    git(cwd, "config", key, value);
+
+    const candidates = getCandidates(run(cwd, base, head));
+
+    expect(candidates.map((c) => [c.path, c.name, c.line])).toEqual(
+      closeHunks.expected,
+    );
+  });
+
+  it("lists a renamed file's new method with diff.renames=false", () => {
+    const { cwd, base, head } = makeChange(
+      { "src/before.ts": `${body}\nclass A {\n  one(): void {}\n}\n` },
+      (dir) => {
+        move(dir, "src/before.ts", "src/after.ts");
+        write(
+          dir,
+          "src/after.ts",
+          `${body}\nclass A {\n  one(): void {}\n  two(): void {}\n}\n`,
+        );
+
+        return {};
+      },
+    );
+
+    git(cwd, "config", "diff.renames", "false");
+
+    const candidates = getCandidates(run(cwd, base, head));
+
+    expect(candidates.map((c) => [c.path, c.name])).toEqual([
+      ["src/after.ts", "two"],
+    ]);
+  });
+
+  it("keeps repository-root paths when run from a subdirectory with diff.relative=true", () => {
+    const { cwd, base, head } = makeChange({ "sub/keep.txt": "x\n" }, () => ({
+      "sub/a.ts": "export function a(): void {}\n",
+    }));
+
+    git(cwd, "config", "diff.relative", "true");
+
+    const candidates = getCandidates(run(join(cwd, "sub"), base, head));
+
+    expect(candidates.map((c) => c.path)).toEqual(["sub/a.ts"]);
+  });
+});
+
 describe("added-functions.mjs output and refusals", () => {
   it("writes to --out the same JSON it prints", () => {
     const { cwd, base, head } = makeChange({}, () => ({
@@ -467,6 +542,44 @@ describe("added-functions.mjs output and refusals", () => {
 
     expect(outcome.json.ok).toBe(true);
     expect(Date.now() - started).toBeLessThan(15_000);
+  });
+
+  it("removes a stale --out file when the run is refused", () => {
+    const cwd = makeRepo();
+    const out = join(makeDir("stale"), "candidates.json");
+
+    writeFileSync(out, '{"ok":true,"candidates":[]}\n');
+
+    const outcome = run(cwd, "nope", "HEAD", "--out", out);
+
+    expect(outcome.status).toBe(1);
+    expect(outcome.json.reason).toBe("bad-ref");
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it("removes a stale --out file on a usage refusal, and leaves a directory alone", () => {
+    const cwd = makeRepo();
+    const dir = makeDir("stale-dir");
+    const out = join(dir, "candidates.json");
+    const folder = join(dir, "folder");
+
+    writeFileSync(out, "old\n");
+    mkdirSync(folder);
+
+    const usage = run(cwd, "HEAD", "--out", out);
+    const onDirectory = run(cwd, "nope", "HEAD", "--out", folder);
+
+    expect(usage.json.reason).toBe("usage");
+    expect(existsSync(out)).toBe(false);
+    expect(onDirectory.json.reason).toBe("bad-ref");
+    expect(existsSync(folder)).toBe(true);
+  });
+
+  it("does not fail when --out names a missing file and the run is refused", () => {
+    const cwd = makeRepo();
+    const out = join(makeDir("missing"), "none.json");
+
+    expect(run(cwd, "nope", "HEAD", "--out", out).json.reason).toBe("bad-ref");
   });
 
   it("echoes the refs as given", () => {

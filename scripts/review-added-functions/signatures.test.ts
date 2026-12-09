@@ -270,6 +270,39 @@ describe("findCandidates accepted limits", () => {
 describe("readAddedLines", () => {
   const word = fc.stringMatching(/^[a-z]{1,6}$/);
 
+  it("counts a context line in a hunk and leaves the hunk by its header counts", () => {
+    const patch = [
+      "diff --git a/a.ts b/a.ts",
+      "--- a/a.ts",
+      "+++ b/a.ts",
+      "@@ -2,4 +2,4 @@ top",
+      "-old one",
+      "+new one",
+      " kept",
+      " ",
+      "-old two",
+      "+new two",
+      "diff --git a/b.ts b/b.ts",
+      "--- a/b.ts",
+      "+++ b/b.ts",
+      "@@ -1 +1 @@",
+      "-x",
+      "+y",
+      "",
+    ].join("\n");
+
+    expect(readAdded(patch)).toEqual([
+      {
+        path: "a.ts",
+        added: [
+          { line: 2, text: "new one" },
+          { line: 5, text: "new two" },
+        ],
+      },
+      { path: "b.ts", added: [{ line: 1, text: "y" }] },
+    ]);
+  });
+
   it("returns, for each added line, the text the head file holds at that line", () => {
     fc.assert(
       fc.property(
