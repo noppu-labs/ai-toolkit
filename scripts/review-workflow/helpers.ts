@@ -145,7 +145,7 @@ export const INSTRUCTIONS_HEADING: string =
 
 export const NAMING_HEADING: string = "## Naming check";
 
-export const CANDIDATES_PATH: string = "/tmp/pr-review-117/candidates.json";
+export const CANDIDATES_PATH: string = "/work/pr-review-117/candidates.json";
 
 export function makeRuling(overrides: Partial<Ruling> = {}): Ruling {
   return {

@@ -179,7 +179,7 @@ function argsExamples(): unknown[][] {
 }
 
 describe("candidates", () => {
-  it.each(["/tmp/pr-review-117/candidates.json", "C:\\work\\candidates.json"])(
+  it.each(["/work/pr-review-117/candidates.json", "C:\\work\\candidates.json"])(
     "accepts the absolute path %s",
     async (path) => {
       const pr = makePr({ candidates: path });
