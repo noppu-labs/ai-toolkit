@@ -1,5 +1,4 @@
-// Every declaration pattern is anchored at the start of the line and has no
-// quantifier nested over characters another part of it also matches, so a long
+// Every declaration pattern is anchored at the start of the line, so a long
 // line costs time linear in its length.
 
 // Limits of matching one line at a time, kept on purpose: a `def`, `function`
@@ -326,7 +325,8 @@ function acceptsTail(shape, text, after, returnType) {
 }
 
 // What follows the closing parenthesis: the written return type or null, where
-// the signature ends, and whether `acceptsTail` takes it.
+// the signature ends, whether the line is accepted, and whether the type is
+// still open.
 function readTail(language, shape, text, close) {
   if (language === "python") {
     return readPythonTail(text, close);
