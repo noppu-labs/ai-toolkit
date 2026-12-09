@@ -520,7 +520,6 @@ function briefPrompt(pr) {
   return `${header}\n\n${body}\n\n${checkoutBlock(pr)}${instructionsBlock(pr, "brief")}${BRIEF_TRAILER}${checkoutHeadRequest(pr)}`;
 }
 
-// `checks` item per check id this stage is expected to report.
 function meaningOf(id, pr) {
   if (id === "naming") {
     return pr.candidates === undefined ? NAMING_MEANINGS.unlisted : NAMING_MEANINGS.listed;
@@ -528,8 +527,7 @@ function meaningOf(id, pr) {
   return CHECK_MEANINGS[id];
 }
 
-// STAGE_TRAILER stays the start of the line; the sentence after it asks for one
-// `checks` item per check id this stage is expected to report.
+// STAGE_TRAILER stays the start of the line; checkout.test.ts strips the added sentence to compare against the baseline.
 function stageTrailer(stage, pr) {
   const ids = EXPECTED_CHECKS[stage.key].map((id) => `\`${id}\` (${meaningOf(id, pr)})`).join(", ");
   const statuses = CHECK_STATUSES.map((status) => `\`${status}\``).join(", ");
@@ -549,7 +547,6 @@ function stagePrompt(stage, pr, brief) {
   return `${body}\n\n${naming}${checkoutBlock(pr)}${instructionsBlock(pr, stage.key)}${stageTrailer(stage, pr)}`;
 }
 
-// Only the correctness stage of a PR with a candidates file returns `naming`.
 function stageSchema(stage, pr) {
   const { items } = STAGE_SCHEMA.properties.checks;
   const checks = {
