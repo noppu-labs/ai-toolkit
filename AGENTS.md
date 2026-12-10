@@ -69,6 +69,7 @@ running the tests (`tests`) or ruling on added function names (`naming`).
 4. List the new id where `review/README.md` names each stage's checks.
 5. The schema leaves `checks[].id` as a free string, so it needs no change for a new id. It
    does need one for a new `status` value.
+6. Raise the record version's minor part (see below).
 
 ### Adding or changing a record field
 
@@ -82,10 +83,27 @@ running the tests (`tests`) or ruling on added function names (`naming`).
    field.
 4. Describe the field in the "The run record" section of `review/README.md`. When the
    orchestrator has to do something new, describe that in `SKILL.md` too.
-5. Adding an optional field or a new check id keeps the record's `version`. Removing or
-   renaming a field, making a field required, removing an enum value, or changing what a value
-   means is a breaking change: raise `version` where the record is built (`makeRecord` and
-   `run-by-hand.mjs`) and say so in the release notes.
+5. Raise the record version (see below).
+
+### The record version
+
+Every change to what the record holds raises its `version`, a `MAJOR.MINOR.PATCH` string,
+judged from the side of a tool that reads the record:
+
+| Part | When |
+| --- | --- |
+| Major | a field is removed or renamed, a field becomes required, a type changes, an allowed value is removed, or what a value means changes |
+| Minor | an optional field, a check id or an allowed value is added |
+| Patch | the schema changes in a way that changes nothing written, such as a description |
+
+A new allowed value is minor, but it can still break a reader that handles every value
+explicitly, so name it in the release notes. The version is written in two places, because
+the workflow script cannot import files: `RECORD_VERSION` in
+`review/skills/pr-review/scripts/lib/workflow-result/record.mjs` (used by `by-hand`) and its
+copy in `review/workflows/pr-review-stages.js` (used by `makeRecord`). Change both;
+`scripts/review-workflow/record.test.ts` fails when they differ. The record version is separate
+from the plugin version, which the record carries in `plugin`; a plugin release that leaves
+the record alone keeps its version.
 
 Anything a stage or the script cannot do goes in the report's `## Not available in this run`
 section and, once a record exists, into the record's notes. A new failure mode needs both.

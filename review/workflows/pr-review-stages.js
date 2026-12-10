@@ -223,6 +223,11 @@ const VERDICT_DEFINITIONS = [
 // scripts/review-workflow/record.test.ts pins this to it.
 const PLUGIN_VERSION = "0.16.0";
 
+// The run record's format version. scripts/review-workflow/record.test.ts pins
+// it to RECORD_VERSION in the workflow-result scripts, which write the by-hand
+// record; run-record.schema.json says when each part is raised.
+const RECORD_VERSION = "1.0.0";
+
 const EXPECTED_CHECKS = {
   correctness: ["tests", "library-docs", "naming"],
   typeSafety: ["skill"],
@@ -877,7 +882,7 @@ function makeNamingRecord(item) {
 
 function makeRecord(prs, items) {
   return {
-    version: 1,
+    version: RECORD_VERSION,
     plugin: PLUGIN_VERSION,
     path: "workflow",
     prs: prs.map((pr, index) => {

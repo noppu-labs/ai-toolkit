@@ -92,7 +92,7 @@ export type PrRecord = {
 };
 
 export type RunRecord = {
-  version: 1;
+  version: string;
   plugin: string;
   path: "workflow";
   prs: PrRecord[];
@@ -374,7 +374,7 @@ function isPrRecord(value: unknown): value is PrRecord {
 export function isRunRecord(value: unknown): value is RunRecord {
   return (
     isJson(value) &&
-    value.version === 1 &&
+    typeof value.version === "string" &&
     typeof value.plugin === "string" &&
     value.path === "workflow" &&
     Array.isArray(value.prs) &&

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { RECORD_VERSION } from "../../review/skills/pr-review/scripts/lib/workflow-result/record.mjs";
 import { isJson } from "../json-schema.ts";
 import { validateRecord } from "../run-record-schema.ts";
 import {
@@ -69,13 +70,13 @@ const REPORTING_FIXTURES: Record<string, AgentOutput> = {
 };
 
 describe("makeRecord", () => {
-  it("returns the version 1 record next to the report, report first", async () => {
+  it("returns the record next to the report, report first", async () => {
     const pr = makePr({ setup: { kind: "worktree", note: "made one." } });
     const { result } = await runScript([pr], REPORTING_FIXTURES);
 
     expect(Object.keys(result)[0]).toBe("report");
     expect(result.record).toEqual({
-      version: 1,
+      version: RECORD_VERSION,
       plugin: readPluginVersion(),
       path: "workflow",
       prs: [
@@ -298,6 +299,12 @@ describe("makeRecord", () => {
     const { result } = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
 
     expect(result.record.plugin).toBe(readPluginVersion());
+  });
+
+  it("writes the record version the by-hand record writes", async () => {
+    const { result } = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
+
+    expect(result.record.version).toBe(RECORD_VERSION);
   });
 
   it("keeps the all-clear line when every check came back and nothing was skipped", async () => {
