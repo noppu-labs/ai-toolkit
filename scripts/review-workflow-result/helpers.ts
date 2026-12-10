@@ -221,7 +221,7 @@ export type WorkflowPr = {
 };
 
 export type WorkflowRecord = {
-  version: 1;
+  version: string;
   plugin: string;
   path: "workflow";
   prs: WorkflowPr[];
@@ -231,7 +231,7 @@ export type WorkflowRecord = {
 // workflow returns.
 export function makeWorkflowRecord(): WorkflowRecord {
   return {
-    version: 1,
+    version: "1.0.0",
     plugin: readPluginVersion(),
     path: "workflow",
     prs: [

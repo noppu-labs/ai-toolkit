@@ -10,6 +10,10 @@ import {
 import { dirname } from "node:path";
 import { Refusal, refuse } from "./refusal.mjs";
 
+// The run record's format version; run-record.schema.json says when each part
+// is raised.
+export const RECORD_VERSION = "1.0.0";
+
 export const FIRST_PASSES = ["code-review", "correctness-review"];
 export const FIRST_PASS_LEVELS = ["high", "xhigh"];
 export const FIRST_PASS_STATUSES = ["reported", "not_reported"];

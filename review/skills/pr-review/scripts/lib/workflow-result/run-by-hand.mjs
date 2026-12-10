@@ -3,6 +3,7 @@ import { firstOf, parseArgs } from "./args.mjs";
 import {
   parseHeadSha,
   parsePositiveInteger,
+  RECORD_VERSION,
   refuseDirectory,
   writeRecord,
 } from "./record.mjs";
@@ -66,7 +67,7 @@ export function runByHand(args) {
   refuseDirectory(path);
 
   writeRecord(path, {
-    version: 1,
+    version: RECORD_VERSION,
     path: "by-hand",
     ...parseTransport(firstOf(named, "transport")),
     prs,

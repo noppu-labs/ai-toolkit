@@ -9,7 +9,10 @@ import {
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { writeRecord } from "../../review/skills/pr-review/scripts/lib/workflow-result/record.mjs";
+import {
+  RECORD_VERSION,
+  writeRecord,
+} from "../../review/skills/pr-review/scripts/lib/workflow-result/record.mjs";
 import type { Json } from "../json-schema.ts";
 import {
   getRecordPath,
@@ -278,7 +281,7 @@ describe("read", () => {
   });
 
   it.each([
-    ["prs is not a list", { version: 1, path: "workflow", prs: "x" }],
+    ["prs is not a list", { version: "1.0.0", path: "workflow", prs: "x" }],
     [
       "a PR's stages is not a list",
       {
@@ -318,7 +321,7 @@ describe("read", () => {
     writeFileSync(
       path,
       JSON.stringify({
-        version: 1,
+        version: "1.0.0",
         path: "workflow",
         prs: [{ number: 1, headSha: SHA_A, stages: "x", firstPass: {} }],
       }),
@@ -435,7 +438,7 @@ describe("read carry-over and stale records", () => {
   it.each([
     ["is truncated", '{ "prs": [ {'],
     ["is not an object", "[1]"],
-    ["has no prs list", '{"version": 1}'],
+    ["has no prs list", '{"version": "1.0.0"}'],
   ])("warns under --keep when the earlier record %s", (_name, body) => {
     const dir = makeDir("carry-unreadable");
     const path = join(dir, "run.json");
@@ -963,9 +966,11 @@ describe("writeRecord", () => {
     const path = join(dir, "run.json");
 
     writeFileSync(`${path}.${process.pid}.tmp`, "stale");
-    writeRecord(path, { version: 1 });
+    writeRecord(path, { version: "1.0.0" });
 
-    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ version: 1 });
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({
+      version: "1.0.0",
+    });
     expect(readdirSync(dir).filter((name) => name.endsWith(".tmp"))).toEqual(
       [],
     );
@@ -978,10 +983,12 @@ describe("writeRecord", () => {
 
     writeFileSync(victim, "untouched");
     symlinkSync(victim, `${path}.${process.pid}.tmp`);
-    writeRecord(path, { version: 1 });
+    writeRecord(path, { version: "1.0.0" });
 
     expect(readFileSync(victim, "utf8")).toBe("untouched");
-    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ version: 1 });
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({
+      version: "1.0.0",
+    });
   });
 });
 
@@ -1006,7 +1013,7 @@ describe("by-hand", () => {
       json: { ok: true, record: path },
     });
     expect(record).toEqual({
-      version: 1,
+      version: RECORD_VERSION,
       path: "by-hand",
       prs: [
         { number: 1, headSha: SHA_A },
@@ -1043,7 +1050,7 @@ describe("by-hand", () => {
     run(dir, "by-hand", "--record", record, "--pr", `7:${SHA_B}`);
 
     expect(readRecord(record)).toEqual({
-      version: 1,
+      version: "1.0.0",
       path: "by-hand",
       prs: [{ number: 7, headSha: SHA_B }],
     });
@@ -1154,5 +1161,25 @@ describe("paths and flags", () => {
     const outcome = run(makeDir("flag-value"), "by-hand", ...args);
 
     expect(outcome.json).toMatchObject({ ok: false, reason: "usage" });
+  });
+});
+
+describe("record version", () => {
+  function withVersion(version: string | number): unknown {
+    return { ...makeWorkflowRecord(), version };
+  }
+
+  it("is a MAJOR.MINOR.PATCH string the schema accepts", () => {
+    expect(RECORD_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(validateRecord(withVersion(RECORD_VERSION))).toEqual([]);
+  });
+
+  it.each([
+    ["a number", 1],
+    ["two parts", "1.0"],
+    ["a leading zero", "01.0.0"],
+    ["a pre-release suffix", "1.0.0-rc.1"],
+  ])("is refused by the schema as %s", (_, version) => {
+    expect(validateRecord(withVersion(version))).not.toEqual([]);
   });
 });

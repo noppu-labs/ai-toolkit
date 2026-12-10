@@ -6,7 +6,11 @@
   "additionalProperties": false,
   "required": ["version", "path", "prs"],
   "properties": {
-    "version": { "type": "number" },
+    "version": {
+      "description": "The record format's own version, MAJOR.MINOR.PATCH: major for a change that breaks a reader (a field removed, renamed or made required, a type changed, an allowed value removed or a meaning changed), minor for an addition (an optional field, a check id, an allowed value), patch for a schema change that changes nothing written.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
     "plugin": { "type": "string" },
     "path": { "type": "string", "enum": ["workflow", "by-hand"] },
     "transport": { "type": "string", "enum": ["output-file", "notification"] },
