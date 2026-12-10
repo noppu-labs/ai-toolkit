@@ -57,6 +57,18 @@ describe("args", () => {
       /args\[0\]\.checkout must be an absolute path/,
     ],
     [
+      [{ ...makePr(), candidates: "" }],
+      /args\[0\]\.candidates must be an absolute path/,
+    ],
+    [
+      [{ ...makePr(), candidates: "relative/candidates.json" }],
+      /args\[0\]\.candidates must be an absolute path/,
+    ],
+    [
+      [{ ...makePr(), candidates: 7 }],
+      /args\[0\]\.candidates must be an absolute path/,
+    ],
+    [
       [{ ...makePr(), setup: "worktree" }],
       /args\[0\]\.setup must be an object with kind and note/,
     ],
@@ -165,6 +177,18 @@ function argsExamples(): unknown[][] {
     return Array.isArray(parsed) ? parsed : [parsed];
   });
 }
+
+describe("candidates", () => {
+  it.each(["/work/pr-review-117/candidates.json", "C:\\work\\candidates.json"])(
+    "accepts the absolute path %s",
+    async (path) => {
+      const pr = makePr({ candidates: path });
+      const run = await runScript([pr], cleanFixtures(pr));
+
+      expect(reviewedHeads(run.result.report)).toEqual([HEAD_SHA]);
+    },
+  );
+});
 
 describe("a clone's base", () => {
   it.each([

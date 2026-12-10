@@ -7,7 +7,7 @@ import {
   HEAD_SHA,
   makeBrief,
   makePr,
-  makeStage,
+  makeStageOutput,
   runScript,
 } from "./helpers.ts";
 
@@ -27,10 +27,10 @@ describe("odd inputs", () => {
       "PHP-2 array. Proposed shape:\n```php\nfinal class Dto {}\n```\n";
     const { result } = await runScript([EXAMPLE_PR], {
       ...cleanFixtures(EXAMPLE_PR),
-      "correctness:117": makeStage({
+      "correctness:117": makeStageOutput("correctness", {
         findings: [{ path: "a.php", line: 3, text: shape }],
       }),
-      "typeSafety:117": makeStage({
+      "typeSafety:117": makeStageOutput("typeSafety", {
         findings: [{ path: "a.php", line: 3, text: shape }],
       }),
     });
@@ -46,7 +46,7 @@ describe("odd inputs", () => {
   it("lists a skipped entry with a blank tool name as an unnamed tool", async () => {
     const { result } = await runScript([EXAMPLE_PR], {
       ...cleanFixtures(EXAMPLE_PR),
-      "comments:117": makeStage({
+      "comments:117": makeStageOutput("comments", {
         skipped: [{ tool: "  ", reason: "no name given" }],
       }),
     });
@@ -127,7 +127,7 @@ describe("robustness", () => {
   it("strips a leading anchor from the text, and only the exact anchor", async () => {
     const { result } = await runScript([EXAMPLE_PR], {
       ...cleanFixtures(EXAMPLE_PR),
-      "correctness:117": makeStage({
+      "correctness:117": makeStageOutput("correctness", {
         findings: [
           {
             path: "a.php",
@@ -161,7 +161,7 @@ describe("robustness", () => {
   it("treats findings that differ only in surrounding whitespace as one", async () => {
     const { result } = await runScript([EXAMPLE_PR], {
       ...cleanFixtures(EXAMPLE_PR),
-      "comments:117": makeStage({
+      "comments:117": makeStageOutput("comments", {
         findings: [
           { path: "a.md", line: 1, text: "TRIM x" },
           { path: "a.md", line: 1, text: "TRIM x\r\n" },
@@ -179,7 +179,7 @@ describe("robustness", () => {
   it("lists each wanting stage once, drops blank reasons, and indents multi-line reasons", async () => {
     const { result } = await runScript([EXAMPLE_PR], {
       ...cleanFixtures(EXAMPLE_PR),
-      "comments:117": makeStage({
+      "comments:117": makeStageOutput("comments", {
         skipped: [
           { tool: "phpstan", reason: "" },
           { tool: "phpstan", reason: "no binary\non PATH" },
@@ -195,11 +195,11 @@ describe("robustness", () => {
     expect(result.report).not.toContain(". ;");
   });
 
-  it("ends the stage trailer by placing the anchor outside text", async () => {
+  it("tells the stage that text is the entry without its leading anchor", async () => {
     const run = await runScript([EXAMPLE_PR], cleanFixtures(EXAMPLE_PR));
 
-    expect(findPrompt(run, "typeSafety:117").prompt).toMatch(
-      /`text` is the entry without its leading `path:line`\.$/,
+    expect(findPrompt(run, "typeSafety:117").prompt).toContain(
+      "`text` is the entry without its leading `path:line`. Also return one `checks` item",
     );
   });
 });

@@ -7,7 +7,7 @@
     },
     "correctness-review": {
       "sourceType": "local",
-      "vendoredHash": "eafcf3216073861e43671ddb68a9673d133e5d7432025a0d0d94d4ac8f05c818"
+      "vendoredHash": "bb751319090a45534ee8b44c32337eacad7ce2b98400786d606c9bb8678f0a86"
     },
     "pr-comments": {
       "sourceType": "local",
@@ -15,7 +15,7 @@
     },
     "pr-review": {
       "sourceType": "local",
-      "vendoredHash": "aa537b394010ea7c1389bf664241d9e193af70b19af1c757ecff22442e178d90"
+      "vendoredHash": "64742e5698db6d5ff5d2c0e658d8566bdfad05c48f490249314eb8dc0e95ac02"
     },
     "type-safety-review": {
       "sourceType": "local",

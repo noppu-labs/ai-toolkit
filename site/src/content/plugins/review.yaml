@@ -65,9 +65,9 @@ howItWorks:
       plugin is installed and plain `git` commands when it is not, and pastes the brief into
       the stage subagents' prompts.
     - >-
-      The correctness passes, the type-safety stage and the comment audit are dispatched in the
-      same turn, so they run in parallel where the harness allows. The orchestrator reads their
-      reports and never opens the diff itself.
+      The correctness passes, the type-safety stage and the comment audit run in parallel where
+      the harness allows. With the workflow, correctness rules on each listed added function and
+      the report names any it missed. The orchestrator reads their reports.
     - >-
       It merges what came back into one report per PR, with Correctness, Type safety and Comments
       sections. Every finding keeps its `path:line`, so it can be pasted as a review comment.

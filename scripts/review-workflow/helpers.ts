@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
+import { isJson, isStringArray } from "../json-schema.ts";
 
 export type Instructions = Partial<Record<InstructionKey, string>>;
 
@@ -13,6 +14,7 @@ export type Pr = {
   url: string;
   instructions?: Instructions;
   checkout?: string;
+  candidates?: string;
   setup?: { kind: string; note: string };
 };
 
@@ -27,10 +29,24 @@ export type BriefOutput = {
   checkoutHead?: string;
 };
 
+export type CheckStatus = "ran" | "skipped" | "not_applicable";
+
+export type Check = { id: string; status: CheckStatus; detail: string };
+
+export type Ruling = {
+  path: string;
+  line: number;
+  name: string;
+  verdict: "ok" | "exempt" | "flagged" | "unsure";
+  reason: string;
+};
+
 export type StageOutput = {
   findings: Finding[];
   validated: string[];
   skipped: Skipped[];
+  checks?: Check[];
+  naming?: Ruling[];
 };
 
 export type AgentOutput = BriefOutput | StageOutput | null | "throw";
@@ -41,7 +57,52 @@ export type Prompt = AgentOptions & { prompt: string };
 
 export type Counts = Record<string, number | null>;
 
-export type RunResult = { report: string; counts: Counts[] };
+export type BriefRecord =
+  | { status: "reported"; source: BriefOutput["source"]; attested: "script" }
+  | { status: "missing"; attested: "script" };
+
+export type CheckRecord = {
+  id: string;
+  status: CheckStatus | "not_reported";
+  detail: string;
+  attested: "script" | "stage";
+};
+
+type StageRecordBase = {
+  key: StageKey;
+  attested: "script";
+  anchors: string[];
+  checks: CheckRecord[];
+  validated: string[];
+  skipped: Skipped[];
+};
+
+export type StageRecord =
+  | (StageRecordBase & { status: "reported"; findings: number })
+  | (StageRecordBase & { status: "not_reported"; findings: null });
+
+export type PrRecord = {
+  number: number;
+  headSha: string;
+  base: string;
+  brief: BriefRecord;
+  stages: StageRecord[];
+  notes: string[];
+  naming?: { rulings: Ruling[]; crossChecked: false };
+};
+
+export type RunRecord = {
+  version: string;
+  plugin: string;
+  path: "workflow";
+  prs: PrRecord[];
+};
+
+export type RunResult = {
+  report: string;
+  counts: Counts[];
+  record: RunRecord;
+};
 
 export type Run = {
   result: RunResult;
@@ -67,7 +128,7 @@ export type ScriptBody = (
   args: unknown,
   budget: unknown,
   workflow: unknown,
-) => Promise<RunResult>;
+) => Promise<unknown>;
 
 export const scriptPath: string = join(
   import.meta.dirname,
@@ -107,6 +168,12 @@ export const STAGE_KEYS = ["correctness", "typeSafety", "comments"] as const;
 
 export type StageKey = (typeof STAGE_KEYS)[number];
 
+export const EXPECTED_CHECKS: Record<StageKey, string[]> = {
+  correctness: ["tests", "library-docs", "naming"],
+  typeSafety: ["skill"],
+  comments: ["skill"],
+};
+
 export type InstructionKey = StageKey | "brief" | "all";
 
 export const STAGE_MARKERS: Record<StageKey, string> = {
@@ -117,6 +184,21 @@ export const STAGE_MARKERS: Record<StageKey, string> = {
 
 export const INSTRUCTIONS_HEADING: string =
   "## Additional instructions from the caller";
+
+export const NAMING_HEADING: string = "## Naming check";
+
+export const CANDIDATES_PATH: string = "/work/pr-review-117/candidates.json";
+
+export function makeRuling(overrides: Partial<Ruling> = {}): Ruling {
+  return {
+    path: "src/a.php",
+    line: 12,
+    name: "skipNotification",
+    verdict: "ok",
+    reason: "reads as an action and acts",
+    ...overrides,
+  };
+}
 
 export const BRIEF_TRAILER_START: string =
   "Return the brief through the structured output";
@@ -213,6 +295,103 @@ export function fakeParallel(thunks: Thunk[]): Promise<unknown[]> {
   return Promise.all(thunks.map((thunk) => thunk().catch(() => null)));
 }
 
+function isBriefRecord(value: unknown): value is BriefRecord {
+  return (
+    isJson(value) &&
+    value.attested === "script" &&
+    (value.status === "missing" ||
+      (value.status === "reported" &&
+        (value.source === "investigate" || value.source === "fallback")))
+  );
+}
+
+function isCheckRecord(value: unknown): value is CheckRecord {
+  return (
+    isJson(value) &&
+    typeof value.id === "string" &&
+    typeof value.detail === "string" &&
+    (value.attested === "script" || value.attested === "stage") &&
+    (value.status === "not_reported" ||
+      value.status === "ran" ||
+      value.status === "skipped" ||
+      value.status === "not_applicable")
+  );
+}
+
+function isSkipped(value: unknown): value is Skipped {
+  return (
+    isJson(value) &&
+    typeof value.tool === "string" &&
+    typeof value.reason === "string"
+  );
+}
+
+function isStageRecord(value: unknown): value is StageRecord {
+  return (
+    isJson(value) &&
+    STAGE_KEYS.some((key) => key === value.key) &&
+    value.attested === "script" &&
+    ((value.status === "reported" && typeof value.findings === "number") ||
+      (value.status === "not_reported" && value.findings === null)) &&
+    isStringArray(value.anchors) &&
+    Array.isArray(value.checks) &&
+    value.checks.every(isCheckRecord) &&
+    isStringArray(value.validated) &&
+    Array.isArray(value.skipped) &&
+    value.skipped.every(isSkipped)
+  );
+}
+
+function isRuling(value: unknown): value is Ruling {
+  return (
+    isJson(value) &&
+    typeof value.path === "string" &&
+    typeof value.line === "number" &&
+    typeof value.name === "string" &&
+    typeof value.reason === "string" &&
+    ["ok", "exempt", "flagged", "unsure"].includes(String(value.verdict))
+  );
+}
+
+function isPrRecord(value: unknown): value is PrRecord {
+  return (
+    isJson(value) &&
+    typeof value.number === "number" &&
+    typeof value.headSha === "string" &&
+    typeof value.base === "string" &&
+    isBriefRecord(value.brief) &&
+    Array.isArray(value.stages) &&
+    value.stages.every(isStageRecord) &&
+    isStringArray(value.notes) &&
+    (value.naming === undefined ||
+      (isJson(value.naming) &&
+        value.naming.crossChecked === false &&
+        Array.isArray(value.naming.rulings) &&
+        value.naming.rulings.every(isRuling)))
+  );
+}
+
+export function isRunRecord(value: unknown): value is RunRecord {
+  return (
+    isJson(value) &&
+    typeof value.version === "string" &&
+    typeof value.plugin === "string" &&
+    value.path === "workflow" &&
+    Array.isArray(value.prs) &&
+    value.prs.every(isPrRecord)
+  );
+}
+
+export function isRunResult(value: unknown): value is RunResult {
+  return (
+    isJson(value) &&
+    typeof value.report === "string" &&
+    Array.isArray(value.counts) &&
+    value.counts.every(isJson) &&
+    isRunRecord(value.record)
+  );
+}
+
 export type RunOptions = { drop?: number[] };
 
 export async function runScript(
@@ -235,7 +414,7 @@ export async function runScript(
     return Promise.resolve(output ?? null);
   };
 
-  const result = await compile()(
+  const result: unknown = await compile()(
     agent,
     makePipeline(options.drop ?? []),
     fakeParallel,
@@ -245,6 +424,10 @@ export async function runScript(
     { total: null },
     () => Promise.resolve(null),
   );
+
+  if (!isRunResult(result)) {
+    throw new Error("the script did not return a run result");
+  }
 
   return { result, prompts, logs, phases };
 }
@@ -330,8 +513,21 @@ export function makePr(overrides: Partial<Pr> = {}): Pr {
   };
 }
 
-export function makeStage(overrides: Partial<StageOutput> = {}): StageOutput {
-  return { findings: [], validated: [], skipped: [], ...overrides };
+export function makeStageOutput(
+  key: StageKey,
+  overrides: Partial<StageOutput> = {},
+): StageOutput {
+  return {
+    findings: [],
+    validated: [],
+    skipped: [],
+    checks: EXPECTED_CHECKS[key].map((id) => ({
+      id,
+      status: "ran",
+      detail: "",
+    })),
+    ...overrides,
+  };
 }
 
 export function makeBrief(overrides: Partial<BriefOutput> = {}): BriefOutput {
@@ -341,9 +537,9 @@ export function makeBrief(overrides: Partial<BriefOutput> = {}): BriefOutput {
 export function cleanFixtures(pr: Pr): Record<string, AgentOutput> {
   return {
     [`brief:${pr.number}`]: makeBrief(),
-    [`correctness:${pr.number}`]: makeStage(),
-    [`typeSafety:${pr.number}`]: makeStage(),
-    [`comments:${pr.number}`]: makeStage(),
+    [`correctness:${pr.number}`]: makeStageOutput("correctness"),
+    [`typeSafety:${pr.number}`]: makeStageOutput("typeSafety"),
+    [`comments:${pr.number}`]: makeStageOutput("comments"),
   };
 }
 
@@ -388,7 +584,7 @@ export const EXAMPLE_FIXTURES: Record<string, AgentOutput> = {
     source: "fallback",
     skipped: [{ tool: "investigate", reason: "not listed" }],
   }),
-  "correctness:117": makeStage({
+  "correctness:117": makeStageOutput("correctness", {
     findings: [
       { path: "a.php", line: 10, text: "Null deref. Outcome: crash." },
       { path: "b.php", line: 5, text: "Docblock claims X. Outcome: harmless." },
@@ -397,11 +593,11 @@ export const EXAMPLE_FIXTURES: Record<string, AgentOutput> = {
     validated: ["npm test: pass"],
     skipped: [{ tool: "phpstan", reason: "not installed" }],
   }),
-  "typeSafety:117": makeStage({
+  "typeSafety:117": makeStageOutput("typeSafety", {
     findings: [{ path: "a.php", line: 10, text: "PHP-1 mixed. Proposed: int" }],
     skipped: [{ tool: "PHPStan", reason: "no binary on PATH" }],
   }),
-  "comments:117": makeStage({
+  "comments:117": makeStageOutput("comments", {
     findings: [
       { path: "b.php", line: 5, text: "WRONG: it returns false" },
       { path: "c.md", line: 1, text: "TRIM" },
@@ -440,4 +636,30 @@ export function readSkill(...segments: string[]): string {
 // skills write one line and `<head>`. Neither difference is drift.
 export function flatten(text: string): string {
   return text.replace(/\s+/g, " ").replaceAll("<HEAD>", "<head>");
+}
+
+// The skill's bullet runs from its first line to the sentence that ends the
+// exemption paragraph; the script stores it without the bullet marker and
+// without the two-space indent of the continuation lines.
+export function readNamingRule(): string {
+  const lines = readSkill("skills", "correctness-review").split("\n");
+  const start = lines.findIndex((line) =>
+    line.startsWith(
+      "- For a function or method the diff adds or renames, check that its name agrees with the contract you just stated.",
+    ),
+  );
+  const end = lines.findIndex(
+    (line, index) =>
+      index >= start &&
+      line.endsWith(
+        "The finding proposes the new name and ends with harmless; pr-comments labels it Convention.",
+      ),
+  );
+
+  return lines
+    .slice(start, end + 1)
+    .map((line, index) =>
+      index === 0 ? line.slice(2) : line.replace(/^ {2}/, ""),
+    )
+    .join("\n");
 }

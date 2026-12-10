@@ -7,6 +7,7 @@ import {
   makeNamingCheck,
 } from "../../review/skills/pr-review/scripts/lib/workflow-result/naming.mjs";
 import type { Json } from "../json-schema.ts";
+import { validateRecord } from "../run-record-schema.ts";
 import {
   getRecordPath,
   makeDir,
@@ -15,7 +16,6 @@ import {
   readRecord,
   registerSandbox,
   run,
-  validateRecord,
   wrap,
   writeOutputFile,
 } from "./helpers.ts";
@@ -36,7 +36,7 @@ function makeRuling(name: string, verdict = "ok", line = 1): Json {
 }
 
 function makeNamingLine(number: number, count: number): string {
-  return `- PR ${number}: naming check returned ${count} rulings, not compared with the candidate list`;
+  return `- PR ${number}: naming check returned ${count} ${count === 1 ? "ruling" : "rulings"}, not compared with the candidate list`;
 }
 
 function makeResult(

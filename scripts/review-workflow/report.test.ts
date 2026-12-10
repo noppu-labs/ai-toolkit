@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   type AgentOutput,
+  CANDIDATES_PATH,
   cleanFixtures,
   countOccurrences,
   EXAMPLE_FIXTURES,
@@ -10,11 +11,13 @@ import {
   HEAD_SHA,
   makeBrief,
   makePr,
-  makeStage,
+  makeRuling,
+  makeStageOutput,
   type Pr,
   reviewedHeads,
   runScript,
   STAGE_KEYS,
+  type StageKey,
   type StageOutput,
   sectionBetween,
   skill,
@@ -173,8 +176,9 @@ function makeFindingArb(): fc.Arbitrary<Finding> {
   });
 }
 
-function makeStageArb(): fc.Arbitrary<StageOutput> {
+function makeStageArb(key: StageKey): fc.Arbitrary<StageOutput> {
   return fc.record({
+    checks: fc.constant(makeStageOutput(key).checks ?? []),
     findings: fc.uniqueArray(makeFindingArb(), {
       maxLength: 6,
       selector: (finding: Finding): string =>
@@ -213,10 +217,17 @@ type Case = { prs: Pr[]; stages: StageOutput[][] };
 function makeCaseArb(): fc.Arbitrary<Case> {
   return makePrsArb().chain((prs) =>
     fc
-      .array(fc.tuple(makeStageArb(), makeStageArb(), makeStageArb()), {
-        minLength: prs.length,
-        maxLength: prs.length,
-      })
+      .array(
+        fc.tuple(
+          makeStageArb("correctness"),
+          makeStageArb("typeSafety"),
+          makeStageArb("comments"),
+        ),
+        {
+          minLength: prs.length,
+          maxLength: prs.length,
+        },
+      )
       .map((stages) => ({ prs, stages: stages.map((tuple) => [...tuple]) })),
   );
 }
@@ -228,7 +239,7 @@ function fixturesFor({ prs, stages }: Case): Record<string, AgentOutput> {
     fixtures[`brief:${pr.number}`] = makeBrief();
     STAGE_KEYS.forEach((key, stageIndex) => {
       fixtures[`${key}:${pr.number}`] =
-        stages[index]?.[stageIndex] ?? makeStage();
+        stages[index]?.[stageIndex] ?? makeStageOutput(key);
     });
   });
 
@@ -340,4 +351,31 @@ describe("report properties", () => {
       }),
     );
   });
+});
+
+describe("the naming roll-up", () => {
+  it.each([0, 1, 3])(
+    "says how many rulings came back, for %i, under Not available in this run",
+    async (count) => {
+      const pr = makePr({ candidates: CANDIDATES_PATH });
+      const run = await runScript([pr], {
+        ...cleanFixtures(pr),
+        "correctness:117": makeStageOutput("correctness", {
+          naming: Array.from({ length: count }, (_, index) =>
+            makeRuling({ line: index + 1 }),
+          ),
+        }),
+      });
+      const section = sectionBetween(
+        run.result.report,
+        "## Not available in this run",
+        "\u0000",
+      );
+
+      expect(section).toContain(
+        `- PR 117: naming check returned ${count} ${count === 1 ? "ruling" : "rulings"}, not compared with the candidate list\n`,
+      );
+      expect(section).not.toContain("Every stage had everything");
+    },
+  );
 });

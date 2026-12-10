@@ -183,6 +183,14 @@ const CODE_REVIEW_MISMATCH_CLAUSE: string =
 const WORKTREE_MISMATCH_SENTENCE: string =
   "For a PR that got a worktree or clone, leave out everything before the `code-review` sentence: its stages and gates ran in that directory at its head, so only that sentence still holds, and it is printed alone, after `PR <n>:`, when the first pass was `code-review`.";
 
+// The subsection that lists the added functions feeds the workflow, which
+// OpenCode does not have, so the override leaves the whole subsection out.
+const STEP_ONE_CLAUDE_ONLY_SECTION: string = "### List the added functions";
+
+function withoutSection(source: string, heading: string): string {
+  return source.replace(sectionOf(source, heading), "");
+}
+
 // OpenCode names its shell tool `bash`.
 function applyStepOneSwaps(source: string): string {
   return swapOnce(
@@ -254,7 +262,12 @@ describe("OpenCode pr-review override", () => {
     ];
 
     expect(linesOf(stepOf(override, 1), skip)).toEqual(
-      linesOf(applyStepOneSwaps(stepOf(claude, 1)), skip),
+      linesOf(
+        applyStepOneSwaps(
+          withoutSection(stepOf(claude, 1), STEP_ONE_CLAUDE_ONLY_SECTION),
+        ),
+        skip,
+      ),
     );
   });
 
@@ -713,7 +726,7 @@ describe("head setup, Claude copy only", () => {
 
   it("never lets the first-pass merge add a second setup line", () => {
     expect(stepOf(claude, 4)).toContain(
-      "the script has written each setup line from its PR's `setup`, so the merge never adds one; add only the stack-top lines and the cleanup lines there too.",
+      "the script has written each setup line from its PR's `setup`, so the merge never adds one; add the stack-top lines, the cleanup lines, and the lines step 1 and the Workflow path section ask for there too.",
     );
   });
 
