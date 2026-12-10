@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { parseSchema, validate } from "../json-schema.ts";
 import {
   type Files,
   hints,
   lockfileCases,
-  parseSchema,
   readSchema,
   registerSandbox,
-  validate,
 } from "./helpers.ts";
 
 registerSandbox();

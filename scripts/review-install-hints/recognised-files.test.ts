@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { isJson } from "../json-schema.ts";
 import {
   hints,
-  isJson,
   lockfileCases,
   makeBin,
   registerSandbox,

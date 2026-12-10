@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RunRecord",
+  "description": "What a pr-review run did, as written by scripts/workflow-result.mjs: the record the workflow returned (path workflow) or a marker for a run that did not go through it (path by-hand). Fields attested by the orchestrator are its own account; the others come from the script or the stage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "path", "prs"],
+  "properties": {
+    "version": {
+      "description": "The record format's own version, MAJOR.MINOR.PATCH: major for a change that breaks a reader (a field removed, renamed or made required, a type changed, an allowed value removed or a meaning changed), minor for an addition (an optional field, a check id, an allowed value), patch for a schema change that changes nothing written.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "plugin": { "type": "string" },
+    "path": { "type": "string", "enum": ["workflow", "by-hand"] },
+    "transport": { "type": "string", "enum": ["output-file", "notification"] },
+    "prs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "headSha"],
+        "properties": {
+          "number": { "type": "number" },
+          "headSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "base": { "type": "string" },
+          "brief": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "attested"],
+            "properties": {
+              "status": { "type": "string", "enum": ["reported", "missing"] },
+              "source": {
+                "type": "string",
+                "enum": ["investigate", "fallback"]
+              },
+              "attested": { "type": "string", "enum": ["script"] }
+            }
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "status",
+                "attested",
+                "findings",
+                "anchors",
+                "checks",
+                "validated",
+                "skipped"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": ["correctness", "typeSafety", "comments"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["reported", "not_reported"]
+                },
+                "by": { "type": "string", "enum": ["hand"] },
+                "attested": {
+                  "type": "string",
+                  "enum": ["script", "orchestrator"]
+                },
+                "findings": { "type": ["number", "null"] },
+                "anchors": { "type": "array", "items": { "type": "string" } },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "status", "detail", "attested"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "ran",
+                          "skipped",
+                          "not_applicable",
+                          "not_reported"
+                        ]
+                      },
+                      "detail": { "type": "string" },
+                      "attested": {
+                        "type": "string",
+                        "enum": ["script", "stage", "orchestrator"]
+                      }
+                    }
+                  }
+                },
+                "validated": { "type": "array", "items": { "type": "string" } },
+                "skipped": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["tool", "reason"],
+                    "properties": {
+                      "tool": { "type": "string" },
+                      "reason": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "notes": { "type": "array", "items": { "type": "string" } },
+          "firstPass": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pass", "level", "status", "attested"],
+            "properties": {
+              "pass": {
+                "type": "string",
+                "enum": ["code-review", "correctness-review"]
+              },
+              "level": {
+                "type": ["string", "null"],
+                "enum": ["high", "xhigh", null]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["reported", "not_reported"]
+              },
+              "chunks": { "type": "number" },
+              "attested": { "type": "string", "enum": ["orchestrator"] }
+            }
+          },
+          "orchestratorNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "attested"],
+              "properties": {
+                "text": { "type": "string" },
+                "attested": { "type": "string", "enum": ["orchestrator"] }
+              }
+            }
+          },
+          "naming": {
+            "description": "The name-versus-signature rulings of the review: the two forms differ in crossChecked, and the script-written form carries the counts.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rulings", "crossChecked"],
+            "properties": {
+              "rulings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "line", "name", "verdict", "reason"],
+                  "properties": {
+                    "path": { "type": "string" },
+                    "line": { "type": "number" },
+                    "name": { "type": "string" },
+                    "verdict": {
+                      "type": "string",
+                      "enum": ["ok", "exempt", "flagged", "unsure"]
+                    },
+                    "reason": { "type": "string" }
+                  }
+                }
+              },
+              "crossChecked": { "type": "boolean" },
+              "reason": { "type": "string" },
+              "candidates": { "type": "number" },
+              "ruled": { "type": "number" },
+              "flagged": { "type": "number" },
+              "unruled": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "line", "name"],
+                  "properties": {
+                    "path": { "type": "string" },
+                    "line": { "type": "number" },
+                    "name": { "type": "string" }
+                  }
+                }
+              },
+              "flaggedWithoutFinding": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "line", "name"],
+                  "properties": {
+                    "path": { "type": "string" },
+                    "line": { "type": "number" },
+                    "name": { "type": "string" }
+                  }
+                }
+              },
+              "unsure": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "line", "name"],
+                  "properties": {
+                    "path": { "type": "string" },
+                    "line": { "type": "number" },
+                    "name": { "type": "string" }
+                  }
+                }
+              },
+              "attested": { "type": "string", "enum": ["script"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}
