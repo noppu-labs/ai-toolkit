@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@opencode/plugin": "2.4.4",
+    "@opencode/plugin": "2.5.1",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^4.11.0",
