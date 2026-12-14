@@ -104,7 +104,7 @@ jobs:
             echo "$tag packages/$name" >> dist/pending.txt
           done
           echo "count=$(wc -l < dist/pending.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.detect.outputs.count != '0'
         with:
           node-version: 24
@@ -294,7 +294,7 @@ jobs:
               exit 1
             fi
           fi
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -467,7 +467,7 @@ jobs:
       # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1. setup-node
       # installs the latest Node 24, whose bundled npm is new enough. npm
       # exchanges the job's OIDC token itself.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
@@ -540,7 +540,7 @@ jobs:
       # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1. setup-node
       # installs the latest Node 24, whose bundled npm is new enough. npm
       # exchanges the job's OIDC token itself.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
