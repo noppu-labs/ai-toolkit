@@ -45,9 +45,14 @@ async function readCommit(previewUrl: string): Promise<Seen> {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const commit = metaCommit(await response.text());
+    // Cloudflare's bot or WAF settings answer the runner with a challenge page.
+    const mitigated = response.headers.get("cf-mitigated");
+    const blocked = mitigated
+      ? ` (cf-mitigated: ${mitigated}; see Security > Events in the Cloudflare dashboard)`
+      : "";
     return {
       commit,
-      problem: `/ answered ${response.status} with no build-commit meta`,
+      problem: `/ answered ${response.status} with no build-commit meta${blocked}`,
     };
   } catch (error) {
     return { commit: null, problem: `/ could not be fetched: ${error}` };
