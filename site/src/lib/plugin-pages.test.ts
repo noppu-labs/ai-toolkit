@@ -37,6 +37,40 @@ describe("joinPluginPages", () => {
   });
 });
 
+describe("joinPluginPages, notes on what is inside", () => {
+  const laravel = FIXTURE_CATALOG.plugins.find((p) => p.name === "laravel");
+  const others = FIXTURE_CATALOG.plugins.filter((p) => p.name !== "laravel");
+
+  function join(insideNotes: Record<string, string>): unknown {
+    return joinPluginPages(FIXTURE_CATALOG.plugins, [
+      { id: "laravel", data: { insideNotes } },
+      ...others.map((p) => ({ id: p.name, data: {} })),
+    ]);
+  }
+
+  it("accepts a note for each kind of component the plugin ships", () => {
+    expect(() =>
+      join({
+        "skill:laravel-dtos": "a note about the skill",
+        "workflow:pr-review-stages": "a note about the workflow",
+        "hook:PreToolUse": "a note about the hook",
+        "agent:agent-0": "a note about the agent",
+        "command:install": "a note about the command",
+        "rule:rule-3": "a note about the rule",
+      }),
+    ).not.toThrow();
+    expect(laravel).toBeDefined();
+  });
+
+  it("throws, naming the plugin and the key, for a component it does not ship", () => {
+    expect(() =>
+      join({ "workflow:pr-reveiw-stages": "a typo in the key" }),
+    ).toThrow(
+      "laravel: insideNotes has workflow:pr-reveiw-stages, which the plugin does not ship",
+    );
+  });
+});
+
 describe("morePluginRows", () => {
   it("lists every other plugin, linking to its page", () => {
     const rows = morePluginRows(FIXTURE_CATALOG.plugins, "laravel");

@@ -1,14 +1,18 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactElement } from "react";
+import { InlineText } from "@/components/opencode/InlineText";
 import type { CatalogSkill } from "@/lib/catalog";
 import { skillPath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function SkillRows({
   skills,
+  notes,
   className,
 }: {
   skills: readonly CatalogSkill[];
+  /** Text to show under a skill's summary, by skill name. */
+  notes?: Readonly<Record<string, string>> | undefined;
   className?: string | undefined;
 }): ReactElement {
   return (
@@ -31,6 +35,14 @@ export function SkillRows({
               <span className="text-sm leading-[1.35] text-muted-foreground md:text-[15px] md:leading-[1.4]">
                 {skill.summary}
               </span>
+              {notes?.[skill.name] === undefined ? null : (
+                <span
+                  className="text-sm leading-[1.35] text-muted-foreground md:text-[15px] md:leading-[1.4] [&_code]:font-bold"
+                  data-note=""
+                >
+                  <InlineText text={notes[skill.name] ?? ""} />
+                </span>
+              )}
             </span>
             <ChevronRight
               aria-hidden="true"

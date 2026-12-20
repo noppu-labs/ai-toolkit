@@ -121,6 +121,14 @@ faq:
       It is a `PreToolUse` hook on `Bash` and `Read` that denies a call naming a `.output` file
       when that file is a symlink, as a background subagent's transcript is. Without it, such a read
       stops an unattended run on a permission prompt, and only the Claude Code plugin has it.
+insideNotes:
+  workflow:pr-review-stages: >-
+    Runs the structural brief, the three stage subagents and the consolidation, and checks each
+    stage's return against a schema. A run that stops part way can be relaunched in the same
+    session.
+  hook:PreToolUse: >-
+    Denies a `Bash` or `Read` call that names a `.output` file when that file is a symlink, such as
+    a background subagent's transcript. Anything else goes ahead.
 links:
   - label: Plugin README on GitHub
     href: https://github.com/noppu-labs/ai-toolkit/blob/main/review/README.md

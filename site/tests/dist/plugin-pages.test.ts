@@ -118,18 +118,46 @@ describe.each(PAGES)(
       expect(await headings.textContent()).toBe(copy.title);
     });
 
-    it("has one element with the skills id, the section that holds the skills heading", async () => {
-      const section = opened.page.locator('[id="skills"]');
+    it("has one inside section, with the skills group in it under the skills id", async () => {
+      const inside = opened.page.locator('[id="inside"]');
 
-      expect(await section.count()).toBe(1);
+      expect(await inside.count()).toBe(1);
       expect(
-        await section
-          .getByRole("heading", {
-            level: 2,
-            name: `The ${plugin.name} skills.`,
-          })
+        await inside
+          .getByRole("heading", { level: 2, name: "What's inside" })
           .count(),
       ).toBe(1);
+      expect(await opened.page.locator('[id="skills"]').count()).toBe(1);
+      expect(
+        await inside
+          .locator('[id="skills"]')
+          .getByRole("heading", { level: 3, name: "Skills" })
+          .count(),
+      ).toBe(1);
+    });
+
+    it("shows a group only for each kind of component the plugin ships", async () => {
+      const kinds = [
+        ["workflows", plugin.inside.workflows.length],
+        ["hooks", plugin.inside.hooks.length],
+        ["agents", plugin.inside.agents.length],
+        ["commands", plugin.inside.commands.length],
+        ["rules", plugin.inside.rules.length],
+      ] as const;
+
+      const counts = await Promise.all(
+        kinds.map(([group]) =>
+          opened.page.locator(`[data-group="${group}"] li`).count(),
+        ),
+      );
+
+      expect(counts).toEqual(kinds.map(([, count]) => count));
+    });
+
+    it("shows each note of the copy under its component", async () => {
+      expect(await opened.page.locator("#inside [data-note]").count()).toBe(
+        Object.keys(copy.insideNotes ?? {}).length,
+      );
     });
 
     it("numbers its sections from 01 to 05 with the page's own labels", async () => {
@@ -139,7 +167,7 @@ describe.each(PAGES)(
 
       expect(eyebrows.filter((text) => /^\d\d — /.test(text))).toEqual([
         "01 — What it does",
-        "02 — Skills",
+        "02 — What's inside",
         "03 — How it works",
         "04 — Requirements",
         "05 — Questions",
@@ -289,6 +317,35 @@ describe("a plugin page with scripts", () => {
       .poll(() => commandOf(page, claudeCommand).isVisible())
       .toBe(false);
     expect(errors).toEqual([]);
+  });
+
+  it("shows the pr-review-stages workflow with its note on /plugins/review", async () => {
+    const { page } = await open(pluginPath("review"));
+    const row = page.locator('[data-group="workflows"] li');
+
+    expect(await row.count()).toBe(1);
+    expect(await row.locator("span").first().textContent()).toBe(
+      "pr-review-stages",
+    );
+    expect(await row.locator("[data-note]").count()).toBe(1);
+    expect(
+      await page.locator('[data-group="hooks"] li').first().textContent(),
+    ).toContain("PreToolUse on");
+  });
+
+  it("shows the agents, commands and rules groups on /plugins/laravel", async () => {
+    const { page } = await open(pluginPath("laravel"));
+
+    const counts = await Promise.all(
+      ["agents", "commands", "rules"].map((group) =>
+        page.locator(`[data-group="${group}"] li`).count(),
+      ),
+    );
+
+    expect(counts.every((count) => count > 0)).toBe(true);
+    expect(
+      await page.locator('[data-group="commands"] li').first().textContent(),
+    ).toContain("/laravel:");
   });
 
   it("answers a mistyped plugin URL with the 404 page, never the home page", async () => {

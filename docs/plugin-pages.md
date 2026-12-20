@@ -24,12 +24,13 @@ an install box with a tab per host, a GitHub button and, when the plugin has an 
 npm button), highlights, the skills, how it works, requirements, questions and links to the other
 plugins. The page does not yet show the other kinds of component a plugin ships.
 
-The skills section has the id `skills`. The plugin cards on the home page and the OpenCode hub
-link to it, at `/plugins/<name>#skills`, and every other link goes to the top of the page.
+The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
+the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
+the page.
 
-Version 2 adds fields the site accepts but does not show yet: `inside`, `insideNotes` and
-`security`. Each is marked in its table below. A page built from a manifest that sets them looks
-the same as one without.
+Version 2 adds `inside`, `insideNotes` and `security`. For a plugin in this repository, the page
+shows What's inside, with the `insideNotes` as notes under their rows. A synced manifest's
+`inside` and `security` are accepted but not shown yet, and each is marked in its table below.
 
 ## Plugins in this repo
 
@@ -73,7 +74,7 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `howItWorks.heading` | 3 to 80 characters |
 | `howItWorks.steps` | 2 to 6 items of 10 to 260 characters |
 | `requirements.items` | 1 to 8 items of 3 to 200 characters |
-| `insideNotes` | Optional, at most 12 entries. Accepted, not shown yet |
+| `insideNotes` | Optional, at most 12 entries. Shown under the matching row of What's inside |
 | `insideNotes` key | `<kind>:<name>`, where kind is `skill`, `workflow`, `hook`, `agent`, `command` or `rule`, and name is letters, digits and hyphens |
 | `insideNotes` value | 10 to 260 characters |
 | `security.onYourMachine` | Optional. If `security` is set, `onYourMachine` is required. 1 to 6 items of 3 to 200 characters. Accepted, not shown yet |
@@ -87,8 +88,9 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 `links` render as buttons at the foot of the Requirements section.
 
 `insideNotes` is for a short text beside a component whose own description does not explain
-it. The key names the component, for example `workflow:pr-review-stages`. The site accepts the
-field but does not show it yet, and does not check the keys yet.
+it. The key names the component, for example `workflow:pr-review-stages`. The page shows each
+note under its row, and a key that names a component the plugin does not ship fails the build
+with the plugin's name and the key.
 
 `security.onYourMachine` lists what the plugin does on a user's machine: hooks it installs,
 processes it starts, files it writes and network it uses. The site accepts it but does not
