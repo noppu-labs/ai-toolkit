@@ -1,4 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,7 +136,7 @@ describe("readWorkflows", () => {
     expect(readWorkflows(root, "p")).toHaveLength(1);
   });
 
-  it("sorts by name and ignores other files", () => {
+  it("sorts by name", () => {
     put(
       "workflows/b.js",
       'export const meta = { name: "b", description: "d" };',
@@ -138,13 +145,34 @@ describe("readWorkflows", () => {
       "workflows/a.js",
       'export const meta = { name: "a", description: "d" };',
     );
-    put("workflows/notes.md", "ignored");
 
     expect(readWorkflows(root, "p").map((w) => w.name)).toEqual(["a", "b"]);
   });
 
   it("returns [] when the folder is missing", () => {
     expect(readWorkflows(root, "p")).toEqual([]);
+  });
+
+  it("fails on an unexpected file in a component directory", () => {
+    put(
+      "workflows/w.js",
+      'export const meta = { name: "w", description: "d" };',
+    );
+    put("workflows/notes.txt", "x");
+
+    expect(() => readWorkflows(root, "p")).toThrow(
+      "p/workflows/notes.txt: expected a .js file",
+    );
+  });
+
+  it("fails on two workflows with one name", () => {
+    const source = 'export const meta = { name: "w", description: "d" };';
+    put("workflows/a.js", source);
+    put("workflows/b.js", source);
+
+    expect(() => readWorkflows(root, "p")).toThrow(
+      'workflow "w" is defined twice: p/workflows/a.js and p/workflows/b.js',
+    );
   });
 });
 
@@ -237,6 +265,58 @@ describe("readAgents", () => {
     ]);
   });
 
+  it("reads single-quoted and block-scalar frontmatter", () => {
+    put(
+      "agents/a.md",
+      "---\nname: 'a'\ndescription: >-\n  Does a. Then\n  more.\n---\n",
+    );
+
+    expect(readAgents(root, "p")).toEqual([
+      { name: "a", summary: "Does a.", path: "p/agents/a.md" },
+    ]);
+  });
+
+  it("stops an agent summary before a literal backslash-n", () => {
+    put(
+      "agents/a.md",
+      '---\nname: a\ndescription: "Use it for x.\\\\n\\\\n<example>user: y</example>"\n---\n',
+    );
+
+    expect(readAgents(root, "p")[0]?.summary).toBe("Use it for x.");
+  });
+
+  it("stops an agent summary before an example on a new line", () => {
+    put(
+      "agents/a.md",
+      "---\nname: a\ndescription: |\n  Use it for x\n  <example>user: y</example>\n---\n",
+    );
+
+    expect(readAgents(root, "p")[0]?.summary).toBe("Use it for x");
+  });
+
+  it("fails on an agent summary over 300 characters", () => {
+    put("agents/a.md", `---\nname: a\ndescription: ${"x".repeat(301)}\n---\n`);
+
+    expect(() => readAgents(root, "p")).toThrow(/p\/agents\/a\.md.*300/);
+  });
+
+  it("fails on two agents with one name", () => {
+    put("agents/a.md", "---\nname: same\ndescription: d\n---\n");
+    put("agents/b.md", "---\nname: same\ndescription: d\n---\n");
+
+    expect(() => readAgents(root, "p")).toThrow(
+      'agent "same" is defined twice: p/agents/a.md and p/agents/b.md',
+    );
+  });
+
+  it("fails on a symlinked component, naming it", () => {
+    put("target.md", "---\nname: a\ndescription: d\n---\n");
+    mkdirSync(join(root, "agents"));
+    symlinkSync(join(root, "target.md"), join(root, "agents/a.md"));
+
+    expect(() => readPluginInside(root, "p")).toThrow(/agents\/a\.md.*symlink/);
+  });
+
   it("rejects a missing description naming the file", () => {
     put("agents/a.md", "---\nname: a\n---\n");
 
@@ -278,11 +358,36 @@ describe("readRules", () => {
   it("lists markdown files by name", () => {
     put("rules/b.md", "x");
     put("rules/a.md", "x");
-    put("rules/skip.txt", "x");
 
     expect(readRules(root, "p")).toEqual([
       { name: "a", path: "p/rules/a.md" },
       { name: "b", path: "p/rules/b.md" },
+    ]);
+  });
+
+  it("skips dotfiles", () => {
+    put("rules/a.md", "x");
+    put("rules/.DS_Store", "x");
+
+    expect(readRules(root, "p")).toEqual([{ name: "a", path: "p/rules/a.md" }]);
+  });
+
+  it("fails on an unexpected file in a component directory", () => {
+    put("rules/a.md", "x");
+    put("rules/skip.txt", "x");
+
+    expect(() => readRules(root, "p")).toThrow(
+      "p/rules/skip.txt: expected a .md file",
+    );
+  });
+
+  it("sorts rules by name like every other list", () => {
+    put("rules/code-quality-php.md", "x");
+    put("rules/code-quality.md", "x");
+
+    expect(readRules(root, "p").map((r) => r.name)).toEqual([
+      "code-quality",
+      "code-quality-php",
     ]);
   });
 
@@ -313,7 +418,7 @@ describe("readPluginInside", () => {
     });
   });
 
-  it("reads the laravel plugin", () => {
+  it("reads the laravel agent's summary without example text", () => {
     const inside = readPluginInside(join(REPO_ROOT, "laravel"), "laravel");
     const agent = inside.agents.find(
       (a) => a.name === "laravel-backend-specialist",
@@ -321,13 +426,27 @@ describe("readPluginInside", () => {
 
     expect(agent).toBeDefined();
     expect(agent?.summary).not.toContain("<example>");
-    expect(agent?.summary.length).toBeLessThan(300);
+    expect(agent?.summary).not.toContain("\\");
+    expect(agent?.summary.length).toBeLessThanOrEqual(300);
     expect(inside.commands.map((c) => c.name)).toContain("install-rules");
-    expect(inside.rules).toHaveLength(4);
+    expect(inside.rules.map((r) => r.name)).toEqual(
+      expect.arrayContaining([
+        "code-quality-php",
+        "service-providers",
+        "testing-pest",
+        "validation-dtos",
+      ]),
+    );
   });
 
   it("reads every plugin in the repository without error", () => {
-    for (const dir of ["review", "investigate", "laravel", "inertia-react"]) {
+    const marketplace = JSON.parse(
+      readFileSync(join(REPO_ROOT, ".claude-plugin/marketplace.json"), "utf8"),
+    ) as { plugins: { source: string }[] };
+
+    for (const { source } of marketplace.plugins) {
+      const dir = source.replace(/^\.\//, "");
+
       expect(() => readPluginInside(join(REPO_ROOT, dir), dir)).not.toThrow();
     }
   });
