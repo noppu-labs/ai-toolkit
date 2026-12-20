@@ -1,5 +1,6 @@
 import type { InstallMethod } from "@/stores/usePreferencesStore";
 import type { PluginEntry } from "../catalog-types.ts";
+import type { PlatformId } from "./platforms.ts";
 import { REPO_SLUG } from "./repo.ts";
 
 /** The `name` in `.claude-plugin/marketplace.json`, which `/plugin install` takes after the `@`. */
@@ -43,6 +44,7 @@ export function opencodeInstallCommand(pkg: string): string {
 }
 
 export interface InstallHost {
+  platform: PlatformId;
   label: string;
   commands: string[];
   note?: string | undefined;
@@ -54,6 +56,7 @@ export function pluginInstallHosts(
 ): InstallHost[] {
   const hosts: InstallHost[] = [
     {
+      platform: "claude-code",
       label: INSTALL_METHOD_LABELS["claude-code"].short,
       commands: [
         MARKETPLACE_ADD_COMMAND,
@@ -61,12 +64,14 @@ export function pluginInstallHosts(
       ],
     },
     {
+      platform: "skills-cli",
       label: INSTALL_METHOD_LABELS["skills-cli"].short,
       commands: [pluginInstallCommand(plugin.name, "skills-cli")],
     },
   ];
   if (plugin.opencodePackage !== undefined) {
     hosts.push({
+      platform: "opencode",
       label: "OpenCode",
       commands: [opencodeInstallCommand(plugin.opencodePackage)],
     });
