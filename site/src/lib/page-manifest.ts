@@ -23,9 +23,6 @@ export const YAML_OPTIONS: ParseOptions & DocumentOptions & SchemaOptions = {
   schema: "core",
 };
 
-/** A synced manifest comes from a plugin repo; an in-repo copy file sits beside the plugin it describes. */
-export type ManifestSource = "synced" | "in-repo";
-
 const MAX_CONFIG_LINES = 40;
 const MAX_INSIDE_NOTES = 12;
 

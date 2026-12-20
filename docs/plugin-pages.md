@@ -62,8 +62,8 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `seo.title` | 10 to 47 characters. The site appends `· AI Toolkit`, and search results cut a title at roughly 60 characters |
 | `seo.description` | 70 to 160 characters |
 | `tagline` | 20 to 220 characters |
-| `summary` | Optional, 20 to 200 characters |
-| `chips` | Optional, 1 to 4 items of 1 to 24 characters |
+| `summary` | Optional, 20 to 200 characters. Accepted, not shown yet |
+| `chips` | Optional, 1 to 4 items of 1 to 24 characters. Accepted, not shown yet |
 | `highlights.heading` | 3 to 80 characters |
 | `highlights.items` | 3 to 6 items |
 | `highlights.items[].label` | 1 to 16 characters |
