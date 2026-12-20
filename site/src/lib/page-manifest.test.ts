@@ -432,6 +432,23 @@ describe("syncedManifestSchema", () => {
     ).toBe(false);
   });
 
+  it("keeps the usual message for unknown host keys in version 2", () => {
+    const base = reviewerV2("opencode");
+    const install = base.install as { hosts: Record<string, unknown>[] };
+    const [first, ...rest] = install.hosts;
+    const result = syncedManifestV2Schema(z.string(), z.string()).safeParse({
+      ...base,
+      install: { ...install, hosts: [{ ...first, colour: "red" }, ...rest] },
+    });
+
+    expect(result.success).toBe(false);
+    expect(
+      result.error?.issues.some((issue) =>
+        issue.message.includes("schemaVersion: 2"),
+      ),
+    ).toBe(false);
+  });
+
   it("rejects an unknown platform", () => {
     expect(schema.safeParse(reviewerV2("emacs")).success).toBe(false);
   });

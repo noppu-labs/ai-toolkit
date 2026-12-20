@@ -3,7 +3,8 @@
 Each plugin in this repo has a page on toolkit.noppu.com at
 `https://toolkit.noppu.com/plugins/<name>`, for example `https://toolkit.noppu.com/plugins/review`.
 Each plugin from another repo has one at `https://toolkit.noppu.com/opencode/<repo-name>`. One
-format, the page manifest, describes both. The current version is 2. [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
+format, the page manifest, describes both. The current version is 2.
+[ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
 records why there is one format, and [ADR-016](adr/016-plugin-pages-with-authored-copy.md) and
 [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explain the pages it replaced.
 
