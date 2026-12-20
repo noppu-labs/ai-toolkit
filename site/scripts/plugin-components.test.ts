@@ -95,6 +95,17 @@ describe("readWorkflows", () => {
     expect(() => readWorkflows(root, "p")).toThrow("no exported meta");
   });
 
+  it("ignores a computed key named like the field", () => {
+    put(
+      "workflows/w.js",
+      'const name = "x";\nexport const meta = { [name]: "bad", description: "d" };\n',
+    );
+
+    expect(() => readWorkflows(root, "p")).toThrow(
+      "meta.name must be a string literal",
+    );
+  });
+
   it("does not run the file", () => {
     put(
       "workflows/w.js",
@@ -282,7 +293,10 @@ describe("readPluginInside", () => {
 
     expect(inside.workflows.map((w) => w.name)).toContain("pr-review-stages");
     expect(inside.workflows[0]?.path).toMatch(/^review\/workflows\/.+\.js$/);
-    expect(inside.hooks.map((h) => h.event)).toContain("PreToolUse");
+    expect(inside.hooks).toContainEqual({
+      event: "PreToolUse",
+      matchers: ["Bash", "Read"],
+    });
   });
 
   it("reads the laravel plugin", () => {

@@ -15,7 +15,7 @@ import type {
   RuleEntry,
   WorkflowEntry,
 } from "../src/catalog-types.ts";
-import { firstSentence } from "../src/lib/skill-summaries.ts";
+import { firstSentence } from "../src/lib/first-sentence.ts";
 import { parseFrontmatter } from "./frontmatter.ts";
 
 function listFiles(dir: string, extension: string): string[] {
@@ -37,7 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Frontmatter values may be wrapped in double quotes; the catalog wants the text inside. */
+/** Agent frontmatter quotes its values and `parseFrontmatter` does not unquote, so strip the quotes here. */
 function unquote(value: string): string {
   if (value.length < 2 || !value.startsWith('"') || !value.endsWith('"')) {
     return value;
@@ -133,6 +133,7 @@ function metaField(
     if (
       isRecord(property) &&
       property.type === "ObjectProperty" &&
+      property.computed !== true &&
       isRecord(property.key) &&
       (property.key.name === field || property.key.value === field)
     ) {
