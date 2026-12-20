@@ -89,6 +89,7 @@ requirements:
 security:
   onYourMachine:
     - "/inertia-react:install-rules has the agent copy the rules into the project's .claude/rules/ and report what it did. It leaves an existing file with different content alone."
+    - "The frontend-developer agent keeps notes in its project memory folder under .claude/ in your project, so later sessions start from them."
     - "Nothing here runs by itself: the agent decides what happens in your project, within the permissions you gave it."
 faq:
   - q: Which versions do the Inertia and React skills assume?

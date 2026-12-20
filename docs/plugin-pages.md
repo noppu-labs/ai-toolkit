@@ -19,11 +19,11 @@ Version 1 manifests from other repos are still accepted. See [Version 1](#versio
 
 ## What every page shows
 
-Every page under `/plugins/<name>` shows, from top to bottom: a hero (breadcrumb, chips, the `title` as the page's only `h1`, the tagline,
-an install box with a tab per host, a GitHub button and, when the plugin has an npm package, an
-npm button), highlights, What's inside, how it works, requirements, questions and links to the
-other plugins. The OpenCode pages at `/opencode/<name>` are built from a synced manifest and have
-no What's inside section.
+Every page under `/plugins/<name>` shows, from top to bottom: a hero (breadcrumb, chips, the
+`title` as the page's only `h1`, the tagline, an install box with a tab per host, a GitHub button
+and, when the plugin has an npm package, an npm button), highlights, What's inside, how it works,
+requirements, questions and links to the other plugins. The OpenCode pages at `/opencode/<name>`
+are built from a synced manifest and have no What's inside section.
 
 The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
 the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
