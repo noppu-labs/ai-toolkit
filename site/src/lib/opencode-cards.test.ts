@@ -5,7 +5,20 @@ import {
   FIXTURE_CATALOG,
   FIXTURE_REVIEW_PLUGIN,
 } from "../test/fixture-catalog.ts";
+import type { OpenCodePage } from "./load-opencode.ts";
 import { openCodeCard, toolkitOpenCodeCards } from "./opencode-cards.ts";
+
+function withHosts(
+  hosts: OpenCodePage["install"]["hosts"],
+): typeof REVIEWER_PLUGIN {
+  return {
+    ...REVIEWER_PLUGIN,
+    page: {
+      ...REVIEWER_PLUGIN.page,
+      install: { ...REVIEWER_PLUGIN.page.install, hosts },
+    },
+  };
+}
 
 describe("openCodeCard", () => {
   it("takes the summary, chips, first install command, page link and accent", () => {
@@ -18,6 +31,33 @@ describe("openCodeCard", () => {
       href: "/opencode/opencode-permission-reviewer",
       accentClass: "bg-plugin-opencode-permission-reviewer",
     });
+  });
+
+  it("takes the command from the OpenCode host when another host comes first", () => {
+    const plugin = withHosts([
+      {
+        platform: "claude-code",
+        label: "Claude Code",
+        commands: ["/plugin install x"],
+      },
+      {
+        platform: "opencode",
+        label: "OpenCode",
+        commands: ["opencode plugin add x"],
+      },
+    ]);
+    expect(openCodeCard(plugin, false).command).toBe("opencode plugin add x");
+  });
+
+  it("falls back to the first host when none is OpenCode", () => {
+    const plugin = withHosts([
+      {
+        platform: "claude-code",
+        label: "Claude Code",
+        commands: ["/plugin install x"],
+      },
+    ]);
+    expect(openCodeCard(plugin, false).command).toBe("/plugin install x");
   });
 
   it("leaves the image out unless asked for it", () => {

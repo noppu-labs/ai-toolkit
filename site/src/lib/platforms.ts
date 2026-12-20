@@ -1,0 +1,33 @@
+export const PLATFORM_IDS = [
+  "claude-code",
+  "skills-cli",
+  "opencode",
+  "orca",
+] as const;
+
+export type PlatformId = (typeof PLATFORM_IDS)[number];
+
+export interface Platform {
+  id: PlatformId;
+  label: string;
+  tagLabel: string;
+}
+
+export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
+  "claude-code": {
+    id: "claude-code",
+    label: "Claude Code",
+    tagLabel: "Claude Code",
+  },
+  "skills-cli": {
+    id: "skills-cli",
+    label: "skills CLI",
+    tagLabel: "Other agents (skills CLI)",
+  },
+  opencode: { id: "opencode", label: "OpenCode", tagLabel: "OpenCode" },
+  orca: { id: "orca", label: "Orca", tagLabel: "Orca" },
+};
+
+export function isPlatformId(value: unknown): value is PlatformId {
+  return PLATFORM_IDS.some((id) => id === value);
+}

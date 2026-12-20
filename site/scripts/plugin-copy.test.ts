@@ -8,7 +8,7 @@ import {
   MARKETPLACE_ADD_COMMAND,
   pluginInstallHosts,
 } from "../src/lib/install-methods.ts";
-import { copyTexts } from "../src/lib/plugin-page-schema.ts";
+import { copyTexts } from "../src/lib/page-manifest.ts";
 import { SKILL_SUMMARIES } from "../src/lib/skill-summaries.ts";
 import { FIXTURE_PLUGIN_COPY } from "../src/test/plugin-copy.ts";
 import { buildCatalog } from "./build-catalog.ts";
@@ -112,6 +112,14 @@ describe("readPluginCopy", () => {
     expect(() => readPluginCopy(dir)).not.toThrow(/"code":/);
   });
 
+  it("names the file that holds a synced-only key", () => {
+    const dir = makeSiteDir({
+      "synced.yaml": { ...FIXTURE_PLUGIN_COPY, install: { hosts: [] } },
+    });
+
+    expect(() => readPluginCopy(dir)).toThrow(/^synced\.yaml:\n/);
+  });
+
   it("names the file that is not valid YAML", () => {
     const dir = makeSiteDir({});
     writeFileSync(
@@ -124,6 +132,13 @@ describe("readPluginCopy", () => {
 });
 
 describe("the authored copy", () => {
+  it("is all written for schema version 2", () => {
+    expect(COPY.length).toBeGreaterThan(0);
+    expect(COPY.map((entry) => entry.copy.schemaVersion)).toEqual(
+      COPY.map(() => 2),
+    );
+  });
+
   it.each(COPY.map((entry) => entry.name))(
     "%s: the copy is valid and its own",
     (name) => {

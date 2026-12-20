@@ -4,6 +4,7 @@ import {
   MARKETPLACE_ADD_COMMAND,
   pluginInstallHosts,
 } from "./install-methods.ts";
+import { PLATFORMS } from "./platforms.ts";
 
 describe("pluginInstallHosts", () => {
   it("gives Claude Code, the skills CLI and OpenCode for a plugin with a package", () => {
@@ -14,6 +15,7 @@ describe("pluginInstallHosts", () => {
       }),
     ).toEqual([
       {
+        platform: "claude-code",
         label: "Claude Code",
         commands: [
           "/plugin marketplace add noppu-labs/ai-toolkit",
@@ -21,20 +23,45 @@ describe("pluginInstallHosts", () => {
         ],
       },
       {
+        platform: "skills-cli",
         label: "skills CLI",
         commands: ["npx skills add noppu-labs/ai-toolkit/review"],
       },
       {
+        platform: "opencode",
         label: "OpenCode",
         commands: ["opencode plugin add @noppu-labs/opencode-review"],
       },
     ]);
   });
 
+  it("labels every host with its platform's label", () => {
+    const hosts = pluginInstallHosts({
+      name: "review",
+      opencodePackage: "@noppu-labs/opencode-review",
+    });
+    expect(hosts).toHaveLength(3);
+    for (const host of hosts) {
+      expect(host.label).toBe(PLATFORMS[host.platform].label);
+    }
+  });
+
   it("leaves OpenCode out for a plugin without a package", () => {
     expect(
       pluginInstallHosts({ name: "laravel" }).map((host) => host.label),
     ).toEqual(["Claude Code", "skills CLI"]);
+  });
+
+  it("tags each host with its platform", () => {
+    expect(
+      pluginInstallHosts({ name: "laravel" }).map((host) => host.platform),
+    ).toEqual(["claude-code", "skills-cli"]);
+    expect(
+      pluginInstallHosts({
+        name: "review",
+        opencodePackage: "@noppu-labs/opencode-review",
+      }).map((host) => host.platform),
+    ).toEqual(["claude-code", "skills-cli", "opencode"]);
   });
 
   it("adds OpenCode only with a package, and names the plugin in every install command", () => {

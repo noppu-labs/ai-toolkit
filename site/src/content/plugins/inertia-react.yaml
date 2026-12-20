@@ -1,6 +1,6 @@
 # The page for this plugin on toolkit.noppu.com: https://toolkit.noppu.com/plugins/inertia-react
 # The fields are documented in docs/plugin-pages.md.
-schemaVersion: 1
+schemaVersion: 2
 title: "inertia-react: Inertia and React frontend skills"
 seo:
   title: Inertia and React skills for Claude Code

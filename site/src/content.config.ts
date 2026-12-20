@@ -7,8 +7,7 @@ import { z } from "astro/zod";
 import { buildCatalog } from "../scripts/build-catalog.ts";
 import { splitFrontmatter } from "../scripts/frontmatter.ts";
 import { CATALOG_ID, catalogSchema } from "./lib/catalog-schema.ts";
-import { manifestSchema } from "./lib/opencode-schema.ts";
-import { pluginPageSchema } from "./lib/plugin-page-schema.ts";
+import { inRepoPageSchema, syncedManifestSchema } from "./lib/page-manifest.ts";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -28,7 +27,7 @@ const opencode = defineCollection({
   }),
   // No size refine here: for glob() collections `image()` is still a string
   // transform when the schema runs. The sync and `loadOpenCodePlugins` check it.
-  schema: ({ image }: SchemaContext) => manifestSchema(image(), image()),
+  schema: ({ image }: SchemaContext) => syncedManifestSchema(image(), image()),
 });
 
 /**
@@ -83,7 +82,7 @@ const skills = defineCollection({
 /** Each toolkit plugin's page copy, keyed by the plugin's name (`review`). */
 const plugins = defineCollection({
   loader: glob({ pattern: "*.yaml", base: "./src/content/plugins" }),
-  schema: pluginPageSchema,
+  schema: inRepoPageSchema,
 });
 
 export const collections: {

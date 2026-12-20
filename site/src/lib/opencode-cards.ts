@@ -11,7 +11,7 @@ export interface OpenCodeCard {
   version: string;
   summary: string;
   chips: string[];
-  /** The first install command of the first host. */
+  /** The first install command of the OpenCode host, or of the first host when none is OpenCode. */
   command: string;
   /** The plugin's own page. */
   href: string;
@@ -24,7 +24,9 @@ export function openCodeCard(
   withImage: boolean,
 ): OpenCodeCard {
   const { page } = plugin;
-  const command = page.install.hosts[0]?.commands[0];
+  const { hosts } = page.install;
+  const host = hosts.find((h) => h.platform === "opencode") ?? hosts[0];
+  const command = host?.commands[0];
   if (command === undefined) {
     throw new Error(`${plugin.name}: the manifest has no install command`);
   }

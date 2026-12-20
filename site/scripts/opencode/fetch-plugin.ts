@@ -9,10 +9,10 @@ import {
 import {
   MANIFEST_PATH,
   manifestImages,
-  type RawManifest,
-  rawManifestSchema,
+  type RawSyncedManifest,
+  rawSyncedManifestSchema,
   YAML_OPTIONS,
-} from "../../src/lib/opencode-schema.ts";
+} from "../../src/lib/page-manifest.ts";
 import { imageRepoPath } from "./paths.ts";
 import {
   type Fetcher,
@@ -86,8 +86,8 @@ function readPackageJson(
   return pkg;
 }
 
-function readManifest(name: string, bytes: Uint8Array): RawManifest {
-  const result = rawManifestSchema.safeParse(
+function readManifest(name: string, bytes: Uint8Array): RawSyncedManifest {
+  const result = rawSyncedManifestSchema.safeParse(
     parse(decoder.decode(bytes), YAML_OPTIONS),
   );
   if (!result.success) {
@@ -112,7 +112,7 @@ function anchoredPath(
 
 function fetchImages(
   name: string,
-  manifest: RawManifest,
+  manifest: RawSyncedManifest,
   read: (path: string) => Promise<Uint8Array>,
 ): Promise<FetchedImage[]> {
   return Promise.all(

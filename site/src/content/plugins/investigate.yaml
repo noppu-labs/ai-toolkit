@@ -1,6 +1,6 @@
 # The page for this plugin on toolkit.noppu.com: https://toolkit.noppu.com/plugins/investigate
 # The fields are documented in docs/plugin-pages.md.
-schemaVersion: 1
+schemaVersion: 2
 title: "investigate: codebase investigation skills"
 seo:
   title: Code investigation for Claude Code and OpenCode
