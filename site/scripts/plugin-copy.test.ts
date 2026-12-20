@@ -142,11 +142,8 @@ describe("the authored copy", () => {
   it.each(COPY.map((entry) => entry.name))(
     "%s: says 1 to 6 things it does on the machine",
     (name) => {
-      const items = (
-        COPY.find((entry) => entry.name === name)?.copy as
-          | { security?: { onYourMachine?: string[] } }
-          | undefined
-      )?.security?.onYourMachine;
+      const items = COPY.find((entry) => entry.name === name)?.copy.security
+        .onYourMachine;
 
       expect(items?.length).toBeGreaterThanOrEqual(1);
       expect(items?.length).toBeLessThanOrEqual(6);

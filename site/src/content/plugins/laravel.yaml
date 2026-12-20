@@ -80,8 +80,8 @@ requirements:
       Change that command in the copy if your project runs Duster another way.
 security:
   onYourMachine:
-    - "The plugin ships skills, the laravel-backend-specialist agent, path-scoped rules and the install-rules command."
     - "/laravel:install-rules has the agent copy the rules into the project's .claude/rules/ and report what it did. It leaves an existing file with different content alone."
+    - "The laravel-backend-specialist agent's file sets `memory: project`."
     - "The toolkit executes none of the plugin's content. The agent acts on your project within the permissions you gave it."
 faq:
   - q: Which Laravel and PHP versions do the skills target?

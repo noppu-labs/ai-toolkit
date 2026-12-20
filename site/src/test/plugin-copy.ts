@@ -41,7 +41,7 @@ export const FIXTURE_PLUGIN_COPY: InRepoPageCopy = {
   requirements: { items: ["Claude Code", "A Laravel project"] },
   security: {
     onYourMachine: [
-      "The plugin ships skills, an agent and rules. The agent acts on your project within the permissions you gave it.",
+      "The agent acts on your project within the permissions you gave it.",
     ],
   },
   faq: [

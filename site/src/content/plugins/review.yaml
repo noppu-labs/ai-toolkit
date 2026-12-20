@@ -97,6 +97,7 @@ security:
     - "If a setup is chosen, head-setup.mjs checks out the PR head in your tree or makes a scratch worktree or clone, and the agent then runs the project's install, which runs code from the PR."
     - "For a pull request over 4,000 lines, pr-chunks.mjs adds two commits and one ref per chunk to your clone, built in a temp-directory index so no branch, index or working tree changes."
     - "comment-audit writes a report. With --apply it edits comments and makes one commit in your repository, and it does not push."
+    - "workflow-result.mjs writes report.md and the run record (run.json, or the --record path) where the caller names them, replacing a symlink at that path and refusing a directory."
 faq:
   - q: How does the review plugin relate to investigate?
     a: >-

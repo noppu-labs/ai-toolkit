@@ -92,7 +92,7 @@ security:
   onYourMachine:
     - "The brief script reads the target repository and starts git and, when found on PATH, gitnexus, codegraph, ast-grep, phpantom_lsp and typescript-language-server, with your permissions."
     - "The brief script passes its whole environment to the tools it starts."
-    - "The brief script sends the names of up to 12 imported, non-dev packages to context7.com, with CONTEXT7_API_KEY as a bearer token when set. --no-docs skips the call."
+    - "The brief script sends up to 12 imported package names to context7.com, with CONTEXT7_API_KEY as a bearer token if set. INVESTIGATE_BRIEF_C7_URL replaces the URL and gets the key. --no-docs skips it"
     - "The brief script writes one cache file per package under investigate-brief/context7/ in the temp directory, kept six hours, and the agent redirects the brief to a file in the temp directory."
 faq:
   - q: What does the investigate brief need installed?

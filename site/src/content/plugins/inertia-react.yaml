@@ -88,8 +88,8 @@ requirements:
       CLI.
 security:
   onYourMachine:
-    - "The plugin ships skills, the frontend-developer agent, path-scoped rules and the install-rules command."
     - "/inertia-react:install-rules has the agent copy the rules into the project's .claude/rules/ and report what it did. It leaves an existing file with different content alone."
+    - "The frontend-developer agent's file sets `memory: project`."
     - "The toolkit executes none of the plugin's content. The agent acts on your project within the permissions you gave it."
 faq:
   - q: Which versions do the Inertia and React skills assume?
