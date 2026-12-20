@@ -98,8 +98,8 @@ or Linux, or when you pass `--background`. Manage that server with `astro dev st
 foreground. See Astro's
 [background mode](https://docs.astro.build/en/guides/build-with-ai/#background-mode).
 
-The pages under `/opencode` come from manifests in the plugin repos. The manifest format and
-the sync are in [docs/opencode-pages.md](docs/opencode-pages.md).
+Plugins from other repos get their pages from manifests in those repos. The manifest format and
+the sync are in [docs/plugin-pages.md](docs/plugin-pages.md#plugins-from-other-repos).
 
 ## Dependencies
 

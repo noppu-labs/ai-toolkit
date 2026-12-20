@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Builds on [ADR-012](012-astro-for-the-project-website.md) (the Astro site and its
+Accepted, amended by [ADR-017](017-one-site-for-every-plugin-and-platform.md). Builds on [ADR-012](012-astro-for-the-project-website.md) (the Astro site and its
 content collections) and follows the shape of [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md).
 
 ## Context

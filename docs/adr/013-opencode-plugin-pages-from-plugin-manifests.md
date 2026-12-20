@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Builds on [ADR-012](012-astro-for-the-project-website.md) (the Astro site and its
+Accepted, amended by [ADR-017](017-one-site-for-every-plugin-and-platform.md). Builds on [ADR-012](012-astro-for-the-project-website.md) (the Astro site and its
 content collections) and [ADR-007](007-supply-chain-hardening.md) (workflow hardening).
 
 ## Context
@@ -23,7 +23,7 @@ Pages written in this repo would describe whichever release their author last re
 
 Each plugin repo keeps `docs/toolkit-page.yaml` and the images it names. The manifest holds
 the page's head values, tagline, install commands, highlights, steps, requirements, FAQ and
-links. Its fields, limits and text rules are in [docs/opencode-pages.md](../opencode-pages.md).
+links. Its fields, limits and text rules are in [docs/plugin-pages.md](../plugin-pages.md#plugins-from-other-repos).
 A Zod schema in `site/src/lib/page-manifest.ts` checks every field, rejects unknown keys,
 and caps the length of each text the page shows and the size of each list, so the layout
 only has to fit text and lists up to known sizes.

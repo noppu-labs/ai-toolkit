@@ -1,35 +1,51 @@
 # Plugin pages
 
-Each plugin in this repo gets a page on toolkit.noppu.com at
-`https://toolkit.noppu.com/plugins/<name>`, for example
-`https://toolkit.noppu.com/plugins/review`. The site prerenders it from two sources: the
-catalog, which `site/scripts/build-catalog.ts` reads from the plugin's own files, and one
-authored manifest, `site/src/content/plugins/<name>.yaml`. [ADR-016](adr/016-plugin-pages-with-authored-copy.md)
-explains why the page has copy of its own.
+Every plugin on toolkit.noppu.com has a page at `https://toolkit.noppu.com/plugins/<name>`, for
+example `https://toolkit.noppu.com/plugins/review`. One format, the page manifest, describes
+that page for every plugin. The current version is 2. [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
+records why there is one format, and [ADR-016](adr/016-plugin-pages-with-authored-copy.md) and
+[ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explain the pages it replaced.
 
-## What the page shows
+The schema is `site/src/lib/page-manifest.ts`. It builds one schema for each source:
+
+- A plugin in this repo keeps its manifest as a copy file in `site/src/content/plugins/`. See
+  [Plugins in this repo](#plugins-in-this-repo).
+- A plugin in another repo keeps its manifest in that repo, and this repo copies it. See
+  [Plugins from other repos](#plugins-from-other-repos).
+
+Version 1 manifests from other repos are still accepted. See [Version 1](#version-1).
+
+## What every page shows
 
 From top to bottom: a hero (breadcrumb, chips, the `title` as the page's only `h1`, the tagline,
-an install box with a tab per host, a GitHub button and, when the plugin has an OpenCode
-package, an npm button), highlights, the plugin's skills, how it works, requirements, questions
-and links to the other plugins.
+an install box with a tab per host, a GitHub button and, when the plugin has an npm package, an
+npm button), highlights, what the plugin ships, how it works, requirements, questions and links
+to the other plugins.
 
-The skills section has the id `skills`. The plugin cards on the home page and the OpenCode
-hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of the page.
+The skills section has the id `skills`. The plugin cards on the home page and the OpenCode hub
+link to it, at `/plugins/<name>#skills`, and every other link goes to the top of the page.
 
-## What comes from the catalog
+## Plugins in this repo
 
-These are not in the manifest, so they cannot drift from the plugin:
+The copy for a plugin in this repo is `site/src/content/plugins/<name>.yaml`, loaded as the
+`plugins` content collection. Start the file with two comment lines: the page's URL, and that
+the fields are documented here.
+
+### What comes from the catalog
+
+These are not in the copy file, so they cannot drift from the plugin. A copy file that contains
+`install`, `inside`, `verify` or `image` fails the build with the file's name.
 
 - the plugin's description, version and counts of skills, agents and rules
-- the install commands for each host, and the OpenCode package when the plugin has one
+- the install hosts, each with its platform: Claude Code, the skills CLI and, when the plugin
+  has an OpenCode package, OpenCode
 - the skills, each with its summary and a link to its page
 
-The sitemap date is not in the manifest either. It is the latest commit to the plugin's
-directory or its manifest, which `site/scripts/page-last-modified.ts` reads from git at build
+The sitemap date is not in the copy file either. It is the latest commit to the plugin's
+directory or its copy file, which `site/scripts/page-last-modified.ts` reads from git at build
 time.
 
-## Fields
+### Fields
 
 Every field is required unless the table says optional. Unknown keys are rejected. Text
 fields are trimmed. The limits count characters, and a list's limit counts its items.
@@ -41,6 +57,8 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `seo.title` | 10 to 47 characters. The site appends `· AI Toolkit`, and search results cut a title at roughly 60 characters |
 | `seo.description` | 70 to 160 characters |
 | `tagline` | 20 to 220 characters |
+| `summary` | Optional, 20 to 200 characters |
+| `chips` | Optional, 1 to 4 items of 1 to 24 characters |
 | `highlights.heading` | 3 to 80 characters |
 | `highlights.items` | 3 to 6 items |
 | `highlights.items[].label` | 1 to 16 characters |
@@ -49,6 +67,10 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `howItWorks.heading` | 3 to 80 characters |
 | `howItWorks.steps` | 2 to 6 items of 10 to 260 characters |
 | `requirements.items` | 1 to 8 items of 3 to 200 characters |
+| `insideNotes` | Optional, at most 12 entries |
+| `insideNotes` key | `<kind>:<name>`, where kind is `skill`, `workflow`, `hook`, `agent`, `command` or `rule`, and name is letters, digits and hyphens |
+| `insideNotes` value | 10 to 260 characters |
+| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters |
 | `faq` | 3 to 8 entries |
 | `faq[].q` | 5 to 120 characters |
 | `faq[].a` | 10 to 400 characters |
@@ -58,16 +80,23 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 
 `links` render as buttons at the foot of the Requirements section.
 
-The schema is `site/src/lib/page-manifest.ts`.
+`insideNotes` explains a component that its own description does not. The key names the
+component, for example `workflow:pr-review-stages`. A key for a component the plugin does not
+ship fails the build and names the plugin and the key.
 
-## Titles
+`security.onYourMachine` lists what the plugin does on a user's machine: hooks it installs,
+processes it starts, files it writes and network it uses. It is the only security field a copy
+file can set. The repository link, the scorecard and the verify command are the same for every
+plugin in this repo, so the site supplies them.
+
+### Titles
 
 `title` follows `<name>: <subject>`, with the plugin's name first and the subject in plain
 words, for example `inertia-react: Inertia and React frontend skills`. `seo.title` is the
 title in search results and is written separately. It must not name AI Toolkit, because the
 site adds that.
 
-## Text
+### Text in copy files
 
 Text is literal. The only formatting is inline code between backticks, so `pr-review` renders as
 code. HTML, Markdown links, emphasis and any other markup show up as typed. An unmatched
@@ -76,7 +105,7 @@ the highlight titles and bodies, the steps, the requirements, and the questions 
 `title`, `seo.title`, `seo.description` and the highlight and link labels are plain text, so
 leave backticks out of them. Name a skill in backticks, and only name skills the plugin ships.
 
-## Writing the copy
+### Writing the copy
 
 A page that repeats the home page's text risks being crawled and left out of the index, so
 each manifest says things the site does not already say.
@@ -114,10 +143,271 @@ each manifest says things the site does not already say.
 `site/scripts/plugin-copy.test.ts` checks the sentence overlap, the dashes, `seo.title`, the
 install commands and the counts of skills, rules and agents for every plugin.
 
-## Adding a plugin
+### Adding a plugin to this repo
 
 Write `site/src/content/plugins/<name>.yaml` and register the plugin on the site as listed in
 step 2 of "Adding a new plugin" in [MAINTENANCE.md](MAINTENANCE.md).
 
-A plugin with no manifest, or a manifest with no plugin, fails the build with
+A plugin with no copy file, or a copy file with no plugin, fails the build with
 `plugins collection and the catalog disagree`, and fails `site/scripts/catalog-coverage.test.ts`.
+
+## Plugins from other repos
+
+Each plugin that lives in its own repo gets the same page at `https://toolkit.noppu.com/plugins/<repo-name>`.
+For example, `https://toolkit.noppu.com/plugins/opencode-cache-manager`. The page comes from
+one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
+This repo copies both at each npm release. [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md)
+explains why. The older address `/opencode/<repo-name>` redirects to the page.
+
+### What gets synced
+
+`npm run sync:opencode -w site` reads the `latest` dist-tag of the plugin's npm package and
+fetches the repo at the tag `v<version>`. That tag has to exist, and the `package.json` at
+the tag has to name the same package and carry the same version. The page shows the version
+and license from that `package.json`. A change to the manifest appears on the site after the
+next release of the plugin, and after a maintainer merges the sync pull request.
+
+### Fields
+
+Every field is required unless the table says optional. Unknown keys are rejected. Text
+fields are trimmed, except `requirements.config.code`, which keeps its whitespace. The limits
+count characters, and a list's limit counts its items.
+
+| Field | Limit |
+| --- | --- |
+| `schemaVersion` | The number `2` |
+| `title` | 3 to 60 characters |
+| `seo.title` | 10 to 47 characters. The site appends `· AI Toolkit` |
+| `seo.description` | 70 to 160 characters |
+| `tagline` | 20 to 220 characters |
+| `summary` | 20 to 200 characters |
+| `chips` | 1 to 4 items of 1 to 24 characters |
+| `image.src` | Image path, `.png`, `.jpg` or `.jpeg`, at least 1200 × 600 |
+| `image.alt` | 10 to 250 characters |
+| `install.hosts` | 1 to 3 hosts |
+| `install.hosts[].platform` | `claude-code`, `skills-cli`, `opencode` or `orca` |
+| `install.hosts[].label` | 1 to 24 characters, different for each host |
+| `install.hosts[].commands` | 1 to 3 items of 1 to 200 characters |
+| `install.hosts[].note` | Optional, 1 to 200 characters |
+| `install.note` | Optional, 1 to 200 characters |
+| `inside` | Optional, 1 to 12 items |
+| `inside[].label` | 1 to 16 characters |
+| `inside[].title` | 3 to 60 characters |
+| `inside[].body` | 10 to 260 characters |
+| `security.scorecard` | Optional, `true` or `false`. Whether the repo has an OpenSSF Scorecard |
+| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id |
+| `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters |
+| `security.verify.note` | Optional, 1 to 200 characters |
+| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters |
+| `highlights.heading` | 3 to 80 characters |
+| `highlights.items` | 3 to 6 items |
+| `highlights.items[].label` | 1 to 16 characters |
+| `highlights.items[].title` | 3 to 60 characters |
+| `highlights.items[].body` | 10 to 260 characters |
+| `howItWorks.heading` | 3 to 80 characters |
+| `howItWorks.steps` | 2 to 6 items of 10 to 260 characters |
+| `howItWorks.figure` | Optional |
+| `howItWorks.figure.src` | Image path, `.png`, `.jpg`, `.jpeg` or `.svg` |
+| `howItWorks.figure.alt` | 10 to 250 characters |
+| `howItWorks.figure.caption` | Optional, 1 to 140 characters |
+| `requirements.items` | 1 to 8 items of 3 to 200 characters |
+| `requirements.config` | Optional |
+| `requirements.config.path` | 1 to 120 characters |
+| `requirements.config.language` | `json`, `jsonc` or `sh`. Reserved for syntax highlighting, which the page doesn't do |
+| `requirements.config.code` | Not empty, at most 40 lines |
+| `faq` | Optional, 0 to 8 entries |
+| `faq[].q` | 5 to 120 characters |
+| `faq[].a` | 10 to 400 characters |
+| `links` | Optional, 0 to 8 entries |
+| `links[].label` | 1 to 40 characters |
+| `links[].href` | A URL that starts with `https://` |
+
+Each host is one tab in the install box and names the platform it installs on. Two hosts can
+share a platform, because their labels differ. The platform ids are listed in
+`site/src/lib/platforms.ts`.
+
+`inside` describes what a plugin ships, for plugins whose parts the site cannot read from
+files. It shows in the What's inside section. `security` is what the plugin declares about
+itself. The page shows only what it declares: an absent field shows nothing, and the site never
+fills it in. `security.scorecard` and `security.bestPractices` link to the repo's pages on
+OpenSSF. `security.verify.commands` are shown with a copy button.
+
+### Text
+
+Text is literal. The only formatting is inline code between backticks, so `cacheProfiles`
+renders as code, and only in these fields:
+
+- `tagline` and `summary`
+- `install.note` and `install.hosts[].note`
+- `highlights.heading`, `highlights.items[].title` and `highlights.items[].body`
+- `howItWorks.heading`, `howItWorks.steps` and `howItWorks.figure.caption`
+- `requirements.items`
+- `faq[].q` and `faq[].a`
+
+Every other field shows backticks as typed. HTML, Markdown links, emphasis and any other
+markup show up as typed everywhere. An unmatched backtick shows as a backtick.
+
+### Images
+
+Image paths are relative to `docs/`, the folder that holds the manifest, so
+`images/social-preview.png` means `docs/images/social-preview.png`. A path can contain `..`
+only if it stays inside `docs/`. It can't start with `/`, contain a backslash, or have a
+segment that falls outside `A-Z a-z 0-9 . _ -` or starts with a dot or hyphen. Each file is
+at most 1 MiB.
+
+`image.src` is the page's hero image and its social preview. It takes `.png`, `.jpg` or
+`.jpeg`, and the sync rejects anything under 1200 × 600. Use a 2:1 image, such as
+1200 × 600, because the social image is cropped to 1200 × 600 and any other ratio loses
+its edges.
+
+`howItWorks.figure.src` also takes `.svg`. The sync rejects an SVG that has any of these:
+
+- a `<script>` element, or an event-handler attribute such as `onload`
+- a `javascript:` URL, also with a tab or line break inside it
+- a `<foreignObject>` element
+- an internal DTD subset or an entity declaration
+- UTF-16, bytes that aren't valid UTF-8, or an XML declaration naming another encoding
+- a control character other than tab, line feed and carriage return
+
+Element names match with any namespace prefix, such as `<svg:script>`. The first three checks
+run after character references are decoded, so `&#106;avascript:` counts as `javascript:`.
+
+### Example
+
+Abridged from the Cache Manager's manifest, as it would read at version 2. The comments mark where a real manifest has more
+entries to meet the minimums above.
+
+```yaml
+schemaVersion: 2
+title: OpenCode Cache Manager
+seo:
+  title: 'OpenCode Cache Manager: prompt cache TTL and keepalive'
+  description: >-
+    An OpenCode plugin for Claude and GPT-5.6+ prompt caching: pick a 5m, 1h or hybrid TTL per
+    session, and keep idle caches warm with pings.
+tagline: >-
+  Take control of your prompt cache. Pick a 5m, 1h or hybrid TTL per session, and keep idle
+  caches warm with pings so they don't expire while you're away.
+summary: >-
+  Pick a 5m, 1h or hybrid prompt-cache TTL per session, and keep idle caches warm with keepalive
+  pings. Tuned for Claude and GPT-5.6+.
+chips:
+  - OpenCode V2
+  - keepalive pings
+image:
+  src: images/social-preview.png
+  alt: >-
+    Cache Manager, an OpenCode plugin: after 15 minutes away, the default 5m cache has expired.
+    With keepalive, pings keep it warm.
+install:
+  hosts:
+    - platform: opencode
+      label: OpenCode V2
+      commands:
+        - opencode plugin add @noppu-labs/opencode-cache-manager
+  note: Also published unscoped as `opencode-cache-manager`.
+highlights:
+  heading: Stop paying to rewrite the cache.
+  items:
+    - label: ttl
+      title: A TTL per session
+      body: >-
+        Switch any session to `5m`, `1h` or `hybrid` with `/cache-manager`.
+    # two to five more items
+howItWorks:
+  heading: What happens to each request.
+  steps:
+    - >-
+      OpenCode builds the request. On Claude it marks its own cache breakpoints.
+    # one to five more steps
+  figure:
+    src: images/sidebar.svg
+    alt: >-
+      The Cache section of the OpenCode sidebar: status warm, 92% cached, expires 14:52.
+    caption: The sidebar's Cache section during an idle stretch.
+requirements:
+  items:
+    - OpenCode V2 2.0.22 or later
+  config:
+    path: ~/.config/opencode/opencode.jsonc
+    language: jsonc
+    code: |
+      {
+        "plugins": [{ "package": "@noppu-labs/opencode-cache-manager" }]
+      }
+faq:
+  - q: Do keepalive pings cost money?
+    a: >-
+      Yes. Each ping is a real request that reads the whole context from cache.
+links:
+  - label: Supported providers
+    href: https://github.com/noppu-labs/opencode-cache-manager/blob/main/docs/SUPPORTED_PROVIDERS.md
+```
+
+### Adding a plugin from another repo
+
+1. Publish the plugin to npm, and tag each release `v<version>` in its repo. Name the repo
+   after the plugin: the page's URL and the lock key are the repo name, in lowercase letters,
+   digits and single hyphens.
+2. Put `docs/toolkit-page.yaml` and its images in the plugin repo, and release them.
+3. Add an entry to `site/opencode-lock.json` with only the repo and the package:
+
+   ```json
+   "opencode-example": {
+     "repo": "noppu-labs/opencode-example",
+     "package": "@noppu-labs/opencode-example"
+   }
+   ```
+
+4. Run `npm run sync:opencode -w site`. It fills in the rest of the entry and copies the
+   files. Commit both.
+5. Update the copy that counts or names the plugins, since the sync doesn't touch it: the
+   hub's lede in `site/src/components/opencode/HubHero.tsx`, the hub's meta description
+   (`OPENCODE_HUB_HEAD` in `site/src/lib/pages.ts`) and the home page's OpenCode section in
+   `site/src/components/sections/OpenCodeSection.tsx`.
+
+The sync stops with an error that names the plugin and the field when something is wrong,
+and it writes nothing for that plugin.
+
+### Removing a plugin
+
+Delete the plugin's entry from `site/opencode-lock.json` and its folder under
+`site/src/content/opencode/`. The sync only writes the plugins the lock lists, so it never
+deletes a folder whose entry is gone. Until the folder is deleted, `--check` and the site
+build fail. Then update the same three places as in step 5 of adding one.
+
+### Previewing an unreleased manifest
+
+`--ref <name>=<ref>` syncs one plugin from a tag, branch or commit instead of its npm
+release:
+
+```sh
+npm run sync:opencode -w site -- --ref opencode-cache-manager=docs/toolkit-page
+```
+
+The lock entry then records the ref. Run `npm run dev -w site` to see the page. The sync
+only checks that the tag matches `package.json` when it follows npm, so a branch can carry
+any version. CI fails while an entry is pinned to a ref, so put it back with a plain
+`npm run sync:opencode -w site` before opening the pull request.
+
+`npm run sync:opencode -w site -- --check` runs offline. It lists every copy that differs
+from the lock and every entry that isn't on its release tag.
+
+## Version 1
+
+Version 1 is the format the OpenCode plugin repos use today. The site still accepts it, with
+the same fields and limits as before, and reads it as version 2 through a normaliser in
+`site/src/lib/page-manifest.ts`.
+
+What version 2 changes:
+
+- Every `install.hosts[]` entry names a `platform`. A version 1 manifest has no platform, so
+  the site gives each of its hosts the platform `opencode`.
+- `inside` and `security` are new and optional. A version 1 manifest has neither, so its page
+  has no What's inside items from the manifest and no security details beyond the repo links.
+- `seo.title` is 10 to 47 characters, not 10 to 60.
+
+A repo moves to version 2 when its next release carries these three edits: set
+`schemaVersion: 2`, add `platform` to each host, and shorten `seo.title` to 47 characters or
+fewer. The `inside` and `security` blocks can follow in the same release or a later one.
+Nothing forces the move, but a plugin on version 1 cannot show security details on its page.
