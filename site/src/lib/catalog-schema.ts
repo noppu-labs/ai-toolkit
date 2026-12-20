@@ -10,13 +10,42 @@ const skillSchema = z.object({
   sourceUrl: z.string().min(1),
 });
 
+const insideSchema = z.object({
+  workflows: z.array(
+    z.object({
+      name: z.string().min(1),
+      description: z.string().min(1),
+      path: z.string().min(1),
+    }),
+  ),
+  hooks: z.array(
+    z.object({ event: z.string().min(1), matchers: z.array(z.string()) }),
+  ),
+  agents: z.array(
+    z.object({
+      name: z.string().min(1),
+      summary: z.string().min(1),
+      path: z.string().min(1),
+    }),
+  ),
+  commands: z.array(
+    z.object({
+      name: z.string().min(1),
+      description: z.string().min(1),
+      path: z.string().min(1),
+    }),
+  ),
+  rules: z.array(
+    z.object({ name: z.string().min(1), path: z.string().min(1) }),
+  ),
+});
+
 const pluginSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
   version: z.string().min(1),
-  agentCount: z.number().int().nonnegative(),
-  ruleCount: z.number().int().nonnegative(),
   skills: z.array(skillSchema),
+  inside: insideSchema,
   opencodePackage: z.string().exactOptional(),
 });
 

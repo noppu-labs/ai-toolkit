@@ -22,4 +22,13 @@ describe("catalogSchema", () => {
     skill.name = "";
     expect(() => catalogSchema.parse(broken)).toThrow();
   });
+
+  it("rejects a plugin without inside", () => {
+    const broken: { plugins: Record<string, unknown>[] } = structuredClone(
+      FIXTURE_CATALOG,
+    ) as never;
+    delete broken.plugins[0]?.inside;
+
+    expect(catalogSchema.safeParse(broken).success).toBe(false);
+  });
 });

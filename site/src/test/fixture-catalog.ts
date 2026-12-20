@@ -1,4 +1,27 @@
-import type { Catalog, PluginEntry } from "../catalog-types.ts";
+import type { Catalog, PluginEntry, PluginInside } from "../catalog-types.ts";
+
+export const EMPTY_INSIDE: PluginInside = {
+  workflows: [],
+  hooks: [],
+  agents: [],
+  commands: [],
+  rules: [],
+};
+
+function makeInside(agents: number, rules: number): PluginInside {
+  return {
+    ...EMPTY_INSIDE,
+    agents: Array.from({ length: agents }, (_, i) => ({
+      name: `agent-${i}`,
+      summary: "An agent.",
+      path: `fixture/agents/agent-${i}.md`,
+    })),
+    rules: Array.from({ length: rules }, (_, i) => ({
+      name: `rule-${i}`,
+      path: `fixture/rules/rule-${i}.md`,
+    })),
+  };
+}
 
 export const FIXTURE_CATALOG: Catalog = {
   marketplaceName: "ai-toolkit",
@@ -8,8 +31,24 @@ export const FIXTURE_CATALOG: Catalog = {
       name: "laravel",
       description: "Laravel backend skills",
       version: "0.1.3",
-      agentCount: 1,
-      ruleCount: 4,
+      inside: {
+        ...makeInside(1, 4),
+        workflows: [
+          {
+            name: "pr-review-stages",
+            description: "Review a pull request in stages.",
+            path: "laravel/workflows/pr-review-stages.js",
+          },
+        ],
+        hooks: [{ event: "PreToolUse", matchers: ["Bash"] }],
+        commands: [
+          {
+            name: "install",
+            description: "Install the rules.",
+            path: "laravel/commands/install.md",
+          },
+        ],
+      },
       skills: [
         {
           name: "laravel-dtos",
@@ -31,8 +70,7 @@ export const FIXTURE_CATALOG: Catalog = {
       name: "inertia-react",
       description: "Inertia + React frontend skills",
       version: "0.1.2",
-      agentCount: 1,
-      ruleCount: 2,
+      inside: makeInside(1, 2),
       skills: [
         {
           name: "shadcn",
@@ -51,8 +89,7 @@ export const FIXTURE_REVIEW_PLUGIN: PluginEntry = {
   name: "review",
   description: "Code review skills for any language",
   version: "0.8.1",
-  agentCount: 0,
-  ruleCount: 0,
+  inside: makeInside(0, 0),
   opencodePackage: "@noppu-labs/opencode-review",
   skills: [
     {

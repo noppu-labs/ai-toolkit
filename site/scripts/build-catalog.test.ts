@@ -28,7 +28,10 @@ function makeRepo(): string {
     "---\nname: alpha\ndescription: First skill\n---\n\n# Alpha\n",
   );
   mkdirSync(join(dir, "demo", "agents"), { recursive: true });
-  writeFileSync(join(dir, "demo", "agents", "helper.md"), "# agent\n");
+  writeFileSync(
+    join(dir, "demo", "agents", "helper.md"),
+    "---\nname: helper\ndescription: An agent. More.\n---\n",
+  );
   return dir;
 }
 
@@ -53,8 +56,17 @@ describe("buildCatalog", () => {
       name: "demo",
       description: "Demo plugin",
       version: "1.2.3",
-      agentCount: 1,
-      ruleCount: 0,
+    });
+    expect(plugin).not.toHaveProperty("agentCount");
+    expect(plugin).not.toHaveProperty("ruleCount");
+    expect(plugin?.inside).toEqual({
+      workflows: [],
+      hooks: [],
+      agents: [
+        { name: "helper", summary: "An agent.", path: "demo/agents/helper.md" },
+      ],
+      commands: [],
+      rules: [],
     });
     expect(plugin?.skills).toEqual([
       {

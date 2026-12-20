@@ -17,8 +17,7 @@ function plugin(name: string, skills: string[]): PluginEntry {
     name,
     description: "",
     version: "1.0.0",
-    agentCount: 0,
-    ruleCount: 0,
+    inside: { workflows: [], hooks: [], agents: [], commands: [], rules: [] },
     skills: skills.map((skill) => ({
       name: skill,
       description: `About ${skill}. More detail.`,

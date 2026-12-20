@@ -10,9 +10,8 @@ export interface PluginEntry {
   name: string;
   description: string;
   version: string;
-  agentCount: number;
-  ruleCount: number;
   skills: SkillEntry[];
+  inside: PluginInside;
   /** The npm package of the plugin's OpenCode build, when it has one. */
   opencodePackage?: string;
 }
