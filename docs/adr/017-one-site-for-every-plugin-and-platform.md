@@ -31,7 +31,7 @@ does on a user's machine.
 ### One site structure
 
 Every plugin will have a page at `/plugins/<name>`, whatever repo it comes from, and all pages
-will share one design. Plugin names share one namespace, and the build fails on a duplicate.
+will share one design. Plugin names share one namespace, and the build will fail on a duplicate.
 
 The nav will be Plugins, Skills, Security and GitHub. A platform is a property of a plugin, not a
 nav entry. The site has a fixed, typed list of platforms: `claude-code`, `skills-cli`,
@@ -98,9 +98,9 @@ catalogue, the skills page, the security page, the platform pages and the new ho
 adds the Orca plugin. A plan is written after the one before it merges.
 
 Not built yet: every plugin at `/plugins/<name>`, the navigation, the 301 lines in
-`site/public/_redirects`, the build failure on a platform slug clash, the platform pages, the
-`/plugins` catalogue with its platform chips and filter, the `/skills` catalogue and the
-`/security` page. Later plans build them.
+`site/public/_redirects`, the build failures on a duplicate plugin name and on a platform slug
+clash, the platform pages, the `/plugins` catalogue with its platform chips and filter, the
+`/skills` catalogue and the `/security` page. Later plans build them.
 
 ## Rejected
 
