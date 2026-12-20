@@ -38,16 +38,16 @@ nav entry. The site has a fixed, typed list of platforms: `claude-code`, `skills
 `opencode` and `orca`. A plugin's platforms come from its install hosts and are never stored
 separately. Adding a platform adds an entry to that list and, optionally, a platform page.
 
-A platform page is a guide to getting more from that platform with the toolkit's plugins and
-skills. It lives at a top-level path, `/opencode`, `/claude-code` or `/orca`, and exists only
+A platform page will be a guide to getting more from that platform with the toolkit's plugins and
+skills. It will live at a top-level path, `/opencode`, `/claude-code` or `/orca`, and exist only
 when its copy file exists. A platform slug that matches a top-level page (`plugins`, `skills`,
 `security`, `privacy` or `tools`) will fail the build. The old `/opencode/<name>` URLs will
 redirect with a 301 to `/plugins/<name>`, as explicit lines in `site/public/_redirects`.
 
-A `/plugins` catalogue lists every plugin with a filter chip for each platform. The chips
-filter in place, because a visitor often wants to narrow the list there and then, and they
-write `?platform=<id>` to the address without changing the canonical link. The platform pages
-sit beside it for people who want guidance, not a list.
+A `/plugins` catalogue will list every plugin with a filter chip for each platform. The chips
+will filter in place, because a visitor often wants to narrow the list there and then, and they
+will write `?platform=<id>` to the address without changing the canonical link. The platform pages
+will sit beside it for people who want guidance, not a list.
 
 Pages for standalone projects (`/tools/<name>`) are not built. They arrive with the first
 standalone project that is public.
@@ -73,9 +73,9 @@ versions. One guide, [plugin-pages.md](../plugin-pages.md), replaces the two for
 
 ### Site-wide security, plus evidence on each plugin
 
-`/security` states the standard every listed project is held to: releases built in CI from a
+`/security` will state the standard every listed project is held to: releases built in CI from a
 tagged commit with build provenance, OpenSSF Scorecard and Best Practices, pinned
-dependencies, and how to report a vulnerability. Each plugin page then has a Security and
+dependencies, and how to report a vulnerability. Each plugin page will then have a Security and
 provenance panel that shows only what the plugin's data declares: its repo and `SECURITY.md`,
 a Scorecard link, Best Practices links, the commands that verify a release, and what the plugin
 does on a user's machine. A plugin that declares nothing shows its repo links and a line
@@ -98,7 +98,9 @@ catalogue, the skills page, the security page, the platform pages and the new ho
 adds the Orca plugin. A plan is written after the one before it merges.
 
 Not built yet: every plugin at `/plugins/<name>`, the navigation, the 301 lines in
-`site/public/_redirects` and the build failure on a platform slug clash. Later plans build them.
+`site/public/_redirects`, the build failure on a platform slug clash, the platform pages, the
+`/plugins` catalogue with its platform chips and filter, the `/skills` catalogue and the
+`/security` page. Later plans build them.
 
 ## Rejected
 
