@@ -14,6 +14,7 @@ import {
   rawSyncedManifestSchema,
   syncedManifestSchema,
   syncedManifestV1Schema,
+  syncedManifestV2Schema,
   YAML_OPTIONS,
 } from "./page-manifest.ts";
 
@@ -373,6 +374,62 @@ describe("syncedManifestSchema", () => {
       0,
       "platform",
     ]);
+  });
+
+  it("rejects two version 2 install hosts with the same label", () => {
+    const base = reviewerV2("opencode");
+    const install = base.install as { hosts: Record<string, unknown>[] };
+    const [first, second] = install.hosts;
+    const result = syncedManifestV2Schema(z.string(), z.string()).safeParse({
+      ...base,
+      install: {
+        ...install,
+        hosts: [first, { ...second, label: first?.label }],
+      },
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toContainEqual(
+      expect.objectContaining({
+        path: ["install", "hosts"],
+        message: "each host needs its own label",
+      }),
+    );
+  });
+
+  it("names the version when a version 1 host has a platform", () => {
+    const m = reviewerV1();
+    const [first, ...rest] = m.install.hosts;
+    const result = rawSyncedManifestSchema.safeParse({
+      ...m,
+      install: {
+        ...m.install,
+        hosts: [{ ...first, platform: "opencode" }, ...rest],
+      },
+    });
+
+    expect(result.success).toBe(false);
+    expect(
+      result.error?.issues.some((issue) =>
+        issue.message.includes("platform needs schemaVersion: 2"),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps the usual message for other unknown host keys in version 1", () => {
+    const m = reviewerV1();
+    const [first, ...rest] = m.install.hosts;
+    const result = rawSyncedManifestSchema.safeParse({
+      ...m,
+      install: { ...m.install, hosts: [{ ...first, colour: "red" }, ...rest] },
+    });
+
+    expect(result.success).toBe(false);
+    expect(
+      result.error?.issues.some((issue) =>
+        issue.message.includes("schemaVersion: 2"),
+      ),
+    ).toBe(false);
   });
 
   it("rejects an unknown platform", () => {

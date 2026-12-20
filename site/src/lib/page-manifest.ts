@@ -9,7 +9,6 @@ import {
 } from "./manifest-fields.ts";
 import { PLATFORM_IDS } from "./platforms.ts";
 
-/** Where a plugin repo keeps its manifest. */
 export const MANIFEST_PATH = "docs/toolkit-page.yaml";
 
 /**
@@ -29,22 +28,23 @@ const MAX_INSIDE_NOTES = 12;
 /** Each label is a tab's value, so two hosts can't share one. */
 const UNIQUE_LABELS = "each host needs its own label";
 
-const hostV1Schema = z
-  .object({
+const hostV1Schema = z.strictObject(
+  {
     label: text(1, 24),
     commands: list(text(1, 200), 1, 3),
     note: text(1, 200).optional(),
-  })
-  .strict();
+  },
+  {
+    error: (issue: z.core.$ZodRawIssue): string | undefined =>
+      issue.code === "unrecognized_keys" && issue.keys.includes("platform")
+        ? "platform needs schemaVersion: 2"
+        : undefined,
+  },
+);
 
-const hostV2Schema = z
-  .object({
-    platform: z.enum(PLATFORM_IDS),
-    label: text(1, 24),
-    commands: list(text(1, 200), 1, 3),
-    note: text(1, 200).optional(),
-  })
-  .strict();
+const hostV2Schema = hostV1Schema.extend({ platform: z.enum(PLATFORM_IDS) });
+
+export type ManifestHost = z.output<typeof hostV2Schema>;
 
 function hasUniqueLabels(hosts: { label: string }[]): boolean {
   return new Set(hosts.map((host) => host.label)).size === hosts.length;
@@ -99,6 +99,7 @@ const insideNotesSchema = z
 
 type Strict<T extends z.core.$ZodShape> = z.ZodObject<T, z.core.$strict>;
 
+// Written out by hand because Biome's useExplicitType needs the builders' return types.
 type SyncedBaseShape<H extends z.ZodType, F extends z.ZodType> = {
   title: z.ZodString;
   tagline: z.ZodString;
@@ -128,25 +129,26 @@ type SyncedBaseShape<H extends z.ZodType, F extends z.ZodType> = {
   links: z.ZodOptional<z.ZodArray<typeof linkSchema>>;
 };
 
+type SeoShape = Strict<{ title: z.ZodString; description: z.ZodString }>;
+
+type InstallShape<H extends z.ZodType> = Strict<{
+  hosts: z.ZodArray<H>;
+  note: z.ZodOptional<z.ZodString>;
+}>;
+
 type SyncedV1Schema<H extends z.ZodType, F extends z.ZodType> = Strict<
   {
     schemaVersion: z.ZodLiteral<1>;
-    seo: Strict<{ title: z.ZodString; description: z.ZodString }>;
-    install: Strict<{
-      hosts: z.ZodArray<typeof hostV1Schema>;
-      note: z.ZodOptional<z.ZodString>;
-    }>;
+    seo: SeoShape;
+    install: InstallShape<typeof hostV1Schema>;
   } & SyncedBaseShape<H, F>
 >;
 
 type SyncedV2Schema<H extends z.ZodType, F extends z.ZodType> = Strict<
   {
     schemaVersion: z.ZodLiteral<2>;
-    seo: Strict<{ title: z.ZodString; description: z.ZodString }>;
-    install: Strict<{
-      hosts: z.ZodArray<typeof hostV2Schema>;
-      note: z.ZodOptional<z.ZodString>;
-    }>;
+    seo: SeoShape;
+    install: InstallShape<typeof hostV2Schema>;
     inside: z.ZodOptional<z.ZodArray<typeof highlightSchema>>;
     security: z.ZodOptional<typeof syncedSecuritySchema>;
   } & SyncedBaseShape<H, F>
@@ -159,7 +161,20 @@ type SyncedV2<H extends z.ZodType, F extends z.ZodType> = z.output<
   SyncedV2Schema<H, F>
 >;
 
-/** The fields every synced manifest has, whatever its version. */
+const seoV2Schema = z
+  // The site appends " · AI Toolkit" (13 characters), and search results cut a title at roughly 60.
+  .object({ title: text(10, 47), description: text(70, 160) })
+  .strict();
+
+const highlightsBlockSchema = z
+  .object({ heading: text(3, 80), items: list(highlightSchema, 3, 6) })
+  .strict();
+
+const howItWorksStepsShape = {
+  heading: text(3, 80),
+  steps: list(text(10, 260), 2, 6),
+};
+
 function syncedBaseShape<H extends z.ZodType, F extends z.ZodType>(
   heroImage: H,
   figureImage: F,
@@ -170,13 +185,10 @@ function syncedBaseShape<H extends z.ZodType, F extends z.ZodType>(
     summary: text(20, 200),
     chips: list(text(1, 24), 1, 4),
     image: z.object({ src: heroImage, alt: text(10, 250) }).strict(),
-    highlights: z
-      .object({ heading: text(3, 80), items: list(highlightSchema, 3, 6) })
-      .strict(),
+    highlights: highlightsBlockSchema,
     howItWorks: z
       .object({
-        heading: text(3, 80),
-        steps: list(text(10, 260), 2, 6),
+        ...howItWorksStepsShape,
         figure: z
           .object({
             src: figureImage,
@@ -198,11 +210,7 @@ function syncedBaseShape<H extends z.ZodType, F extends z.ZodType>(
   };
 }
 
-/**
- * Version 1 of the manifest a plugin repo publishes. The image fields take a
- * schema so the sync reads them as paths and the build reads them as Astro
- * images.
- */
+/** The image fields take a schema so the sync reads them as paths and the build reads them as Astro images. */
 export function syncedManifestV1Schema<
   H extends z.ZodType,
   F extends z.ZodType,
@@ -235,10 +243,7 @@ export function syncedManifestV2Schema<
   return z
     .object({
       schemaVersion: z.literal(2),
-      // The site appends " · AI Toolkit" (13 characters), and search results cut a title at roughly 60.
-      seo: z
-        .object({ title: text(10, 47), description: text(70, 160) })
-        .strict(),
+      seo: seoV2Schema,
       install: z
         .object({
           hosts: list(hostV2Schema, 1, 3).refine(
@@ -277,7 +282,6 @@ export function normalizeSyncedManifest<
   };
 }
 
-/** Either version of a synced manifest, read as version 2. */
 export function syncedManifestSchema<H extends z.ZodType, F extends z.ZodType>(
   heroImage: H,
   figureImage: F,
@@ -300,7 +304,6 @@ export const rawSyncedManifestSchema = syncedManifestSchema(
 
 export type RawSyncedManifest = z.infer<typeof rawSyncedManifestSchema>;
 
-/** The image paths a manifest names, with the field each came from. */
 export function manifestImages(
   m: RawSyncedManifest,
 ): { field: "image.src" | "howItWorks.figure.src"; path: string }[] {
@@ -319,24 +322,19 @@ export function manifestImages(
 
 /**
  * The prose of a plugin's page, kept in `src/content/plugins/<name>.yaml`. It
- * has no `image`, `install` or `inside`: the site builds those from the
- * plugin's own files.
+ * has no `image`, `install` or `inside`: the site makes the install hosts from
+ * the catalog.
  */
 export const inRepoPageSchema = z
   .object({
     schemaVersion: z.literal(2),
     title: text(3, 60),
-    // The site appends " · AI Toolkit" (13 characters), and search results cut a title at roughly 60.
-    seo: z.object({ title: text(10, 47), description: text(70, 160) }).strict(),
+    seo: seoV2Schema,
     tagline: text(20, 220),
     summary: text(20, 200).optional(),
     chips: list(text(1, 24), 1, 4).optional(),
-    highlights: z
-      .object({ heading: text(3, 80), items: list(highlightSchema, 3, 6) })
-      .strict(),
-    howItWorks: z
-      .object({ heading: text(3, 80), steps: list(text(10, 260), 2, 6) })
-      .strict(),
+    highlights: highlightsBlockSchema,
+    howItWorks: z.object(howItWorksStepsShape).strict(),
     requirements: z.object({ items: list(text(3, 200), 1, 8) }).strict(),
     insideNotes: insideNotesSchema.optional(),
     security: inRepoSecuritySchema.optional(),
@@ -347,7 +345,6 @@ export const inRepoPageSchema = z
 
 export type InRepoPageCopy = z.infer<typeof inRepoPageSchema>;
 
-/** Every prose string on the page, for checks that read the copy as text. */
 export function copyTexts(copy: InRepoPageCopy): string[] {
   return [
     copy.title,

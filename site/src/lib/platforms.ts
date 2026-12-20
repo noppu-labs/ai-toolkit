@@ -10,7 +10,6 @@ export type PlatformId = (typeof PLATFORM_IDS)[number];
 export interface Platform {
   id: PlatformId;
   label: string;
-  /** The text of the platform tag shown on a plugin or skill. */
   tagLabel: string;
 }
 
