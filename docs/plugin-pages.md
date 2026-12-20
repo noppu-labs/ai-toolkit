@@ -1,8 +1,9 @@
 # Plugin pages
 
-Every plugin on toolkit.noppu.com has a page at `https://toolkit.noppu.com/plugins/<name>`, for
-example `https://toolkit.noppu.com/plugins/review`. One format, the page manifest, describes
-that page for every plugin. The current version is 2. [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
+Each plugin in this repo has a page on toolkit.noppu.com at `https://toolkit.noppu.com/plugins/<name>`,
+for example `https://toolkit.noppu.com/plugins/review`. Each plugin from another repo has one at
+`https://toolkit.noppu.com/opencode/<repo-name>`. One format, the page manifest, describes both.
+The current version is 2. [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
 records why there is one format, and [ADR-016](adr/016-plugin-pages-with-authored-copy.md) and
 [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explain the pages it replaced.
 
@@ -24,6 +25,10 @@ to the other plugins.
 
 The skills section has the id `skills`. The plugin cards on the home page and the OpenCode hub
 link to it, at `/plugins/<name>#skills`, and every other link goes to the top of the page.
+
+Version 2 adds fields the site accepts but does not show yet: `inside`, `insideNotes` and
+`security`. Each is marked in its table below. A page built from a manifest that sets them looks
+the same as one without.
 
 ## Plugins in this repo
 
@@ -67,7 +72,7 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `howItWorks.heading` | 3 to 80 characters |
 | `howItWorks.steps` | 2 to 6 items of 10 to 260 characters |
 | `requirements.items` | 1 to 8 items of 3 to 200 characters |
-| `insideNotes` | Optional, at most 12 entries |
+| `insideNotes` | Optional, at most 12 entries. Accepted, not shown yet |
 | `insideNotes` key | `<kind>:<name>`, where kind is `skill`, `workflow`, `hook`, `agent`, `command` or `rule`, and name is letters, digits and hyphens |
 | `insideNotes` value | 10 to 260 characters |
 | `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters |
@@ -80,13 +85,13 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 
 `links` render as buttons at the foot of the Requirements section.
 
-`insideNotes` explains a component that its own description does not. The key names the
-component, for example `workflow:pr-review-stages`. A key for a component the plugin does not
-ship fails the build and names the plugin and the key.
+`insideNotes` is for a short text beside a component whose own description does not explain
+it. The key names the component, for example `workflow:pr-review-stages`. The site accepts the
+field but does not show it yet, and does not check the keys yet.
 
 `security.onYourMachine` lists what the plugin does on a user's machine: hooks it installs,
-processes it starts, files it writes and network it uses. It is the only security field a copy
-file can set. The repository link, the scorecard and the verify command are the same for every
+processes it starts, files it writes and network it uses. The site accepts it but does not
+show it yet. It is the only security field a copy file can set. The repository link, the scorecard and the verify command are the same for every
 plugin in this repo, so the site supplies them.
 
 ### Titles
@@ -153,11 +158,12 @@ A plugin with no copy file, or a copy file with no plugin, fails the build with
 
 ## Plugins from other repos
 
-Each plugin that lives in its own repo gets the same page at `https://toolkit.noppu.com/plugins/<repo-name>`.
-For example, `https://toolkit.noppu.com/plugins/opencode-cache-manager`. The page comes from
+Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/opencode/<repo-name>`,
+listed on the hub at `https://toolkit.noppu.com/opencode`. For example,
+`https://toolkit.noppu.com/opencode/opencode-cache-manager`. The page comes from
 one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
 This repo copies both at each npm release. [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md)
-explains why. The older address `/opencode/<repo-name>` redirects to the page.
+explains why.
 
 ### What gets synced
 
@@ -190,11 +196,11 @@ count characters, and a list's limit counts its items.
 | `install.hosts[].commands` | 1 to 3 items of 1 to 200 characters |
 | `install.hosts[].note` | Optional, 1 to 200 characters |
 | `install.note` | Optional, 1 to 200 characters |
-| `inside` | Optional, 1 to 12 items |
+| `inside` | Optional, 1 to 12 items. Accepted, not shown yet |
 | `inside[].label` | 1 to 16 characters |
 | `inside[].title` | 3 to 60 characters |
 | `inside[].body` | 10 to 260 characters |
-| `security.scorecard` | Optional, `true` or `false`. Whether the repo has an OpenSSF Scorecard |
+| `security.scorecard` | Optional (`security` is accepted, not shown yet), `true` or `false`. Whether the repo has an OpenSSF Scorecard |
 | `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id |
 | `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters |
 | `security.verify.note` | Optional, 1 to 200 characters |
@@ -227,10 +233,9 @@ share a platform, because their labels differ. The platform ids are listed in
 `site/src/lib/platforms.ts`.
 
 `inside` describes what a plugin ships, for plugins whose parts the site cannot read from
-files. It shows in the What's inside section. `security` is what the plugin declares about
-itself. The page shows only what it declares: an absent field shows nothing, and the site never
-fills it in. `security.scorecard` and `security.bestPractices` link to the repo's pages on
-OpenSSF. `security.verify.commands` are shown with a copy button.
+files. `security` is what the plugin declares about itself. The site accepts both and does not
+show either yet. They are meant to show only what the manifest declares, with nothing filled in
+by the site.
 
 ### Text
 
@@ -281,7 +286,7 @@ entries to meet the minimums above.
 schemaVersion: 2
 title: OpenCode Cache Manager
 seo:
-  title: 'OpenCode Cache Manager: prompt cache TTL and keepalive'
+  title: 'OpenCode Cache Manager: TTL and keepalive'
   description: >-
     An OpenCode plugin for Claude and GPT-5.6+ prompt caching: pick a 5m, 1h or hybrid TTL per
     session, and keep idle caches warm with pings.
@@ -404,10 +409,10 @@ What version 2 changes:
 - Every `install.hosts[]` entry names a `platform`. A version 1 manifest has no platform, so
   the site gives each of its hosts the platform `opencode`.
 - `inside` and `security` are new and optional. A version 1 manifest has neither, so its page
-  has no What's inside items from the manifest and no security details beyond the repo links.
+  has nothing in either.
 - `seo.title` is 10 to 47 characters, not 10 to 60.
 
 A repo moves to version 2 when its next release carries these three edits: set
 `schemaVersion: 2`, add `platform` to each host, and shorten `seo.title` to 47 characters or
 fewer. The `inside` and `security` blocks can follow in the same release or a later one.
-Nothing forces the move, but a plugin on version 1 cannot show security details on its page.
+Nothing forces the move. A plugin on version 1 cannot supply those two blocks.
