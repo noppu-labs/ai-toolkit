@@ -29,14 +29,11 @@ function parseFields(
   return fields;
 }
 
-/**
- * Minimal parser for SKILL.md headers (flat `key: value` pairs between `---` delimiters).
- * Node builtins only, mirroring skills-sync.
- */
-export function splitFrontmatter(
+/** The text between the `---` fences and what follows the closing one. */
+export function frontmatterHeader(
   content: string,
   sourcePath: string,
-): Frontmatter {
+): { header: string; body: string } {
   if (!content.startsWith("---\n")) {
     throw new Error(`${sourcePath}: missing frontmatter opening delimiter`);
   }
@@ -51,9 +48,22 @@ export function splitFrontmatter(
   const end = 3 + closing.index;
 
   return {
-    fields: parseFields(content.slice(4, end), sourcePath),
+    header: content.slice(4, end),
     body: content.slice(end + closing[0].length),
   };
+}
+
+/**
+ * Minimal parser for SKILL.md headers (flat `key: value` pairs between `---` delimiters).
+ * Node builtins only, mirroring skills-sync.
+ */
+export function splitFrontmatter(
+  content: string,
+  sourcePath: string,
+): Frontmatter {
+  const { header, body } = frontmatterHeader(content, sourcePath);
+
+  return { fields: parseFields(header, sourcePath), body };
 }
 
 export function parseFrontmatter(

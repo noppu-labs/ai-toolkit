@@ -261,6 +261,12 @@ describe("inRepoPageSchema", () => {
     expect(parseCopy({ ...FIXTURE_PLUGIN_COPY, inside: [item] })).toBe(false);
   });
 
+  it("rejects a copy without security", () => {
+    const { security: _security, ...rest } = FIXTURE_PLUGIN_COPY;
+
+    expect(parseCopy(rest)).toBe(false);
+  });
+
   it("rejects security.verify", () => {
     expect(
       parseCopy({

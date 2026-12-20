@@ -99,8 +99,8 @@ export function isLanguageAgnostic(name: string): boolean {
 export function pluginChipLabels(plugin: PluginEntry): string[] {
   const counts: [number, string][] = [
     [plugin.skills.length, "skill"],
-    [plugin.agentCount, "agent"],
-    [plugin.ruleCount, "rule"],
+    [plugin.inside.agents.length, "agent"],
+    [plugin.inside.rules.length, "rule"],
   ];
   const labels = counts
     .filter(([count]) => count > 0)
@@ -110,4 +110,18 @@ export function pluginChipLabels(plugin: PluginEntry): string[] {
   }
 
   return labels;
+}
+
+/** One id per component a plugin ships, as `<kind>:<name>`, the keys `insideNotes` may use. */
+export function componentIds(plugin: PluginEntry): Set<string> {
+  const { workflows, hooks, agents, commands, rules } = plugin.inside;
+
+  return new Set([
+    ...plugin.skills.map((skill) => `skill:${skill.name}`),
+    ...workflows.map((workflow) => `workflow:${workflow.name}`),
+    ...hooks.map((hook) => `hook:${hook.event}`),
+    ...agents.map((agent) => `agent:${agent.name}`),
+    ...commands.map((command) => `command:${command.name}`),
+    ...rules.map((rule) => `rule:${rule.name}`),
+  ]);
 }

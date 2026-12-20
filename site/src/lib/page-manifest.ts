@@ -322,8 +322,8 @@ export function manifestImages(
 
 /**
  * The prose of a plugin's page, kept in `src/content/plugins/<name>.yaml`. It
- * has no `image`, `install` or `inside`: the site makes the install hosts from
- * the catalog.
+ * has no `image`, `install` or `inside`: the site makes the install hosts and
+ * the inside lists from the catalog.
  */
 export const inRepoPageSchema = z
   .object({
@@ -337,7 +337,7 @@ export const inRepoPageSchema = z
     howItWorks: z.object(howItWorksStepsShape).strict(),
     requirements: z.object({ items: list(text(3, 200), 1, 8) }).strict(),
     insideNotes: insideNotesSchema.optional(),
-    security: inRepoSecuritySchema.optional(),
+    security: inRepoSecuritySchema,
     faq: list(faqSchema, 3, 8),
     links: list(linkSchema, 0, 8).optional(),
   })
@@ -363,7 +363,7 @@ export function copyTexts(copy: InRepoPageCopy): string[] {
     ...copy.howItWorks.steps,
     ...copy.requirements.items,
     ...Object.values(copy.insideNotes ?? {}),
-    ...(copy.security?.onYourMachine ?? []),
+    ...copy.security.onYourMachine,
     ...copy.faq.flatMap((item) => [item.q, item.a]),
     ...(copy.links ?? []).map((link) => link.label),
   ];

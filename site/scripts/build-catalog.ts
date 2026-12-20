@@ -8,6 +8,7 @@ import { join } from "node:path";
 import type { Catalog, PluginEntry, SkillEntry } from "../src/catalog-types.ts";
 import { REPO_URL } from "../src/lib/repo.ts";
 import { parseFrontmatter } from "./frontmatter.ts";
+import { readPluginInside } from "./plugin-components.ts";
 
 interface MarketplacePlugin {
   name: string;
@@ -42,10 +43,6 @@ function requireSkillName(name: string, relPath: string): string {
     );
   }
   return name;
-}
-
-function countEntries(dir: string): number {
-  return existsSync(dir) ? readdirSync(dir).length : 0;
 }
 
 function readSkills(pluginDir: string, pluginDirName: string): SkillEntry[] {
@@ -129,9 +126,8 @@ function readPlugin(rootDir: string, plugin: MarketplacePlugin): PluginEntry {
       manifest.version,
       `${dirName}/plugin.json "version"`,
     ),
-    agentCount: countEntries(join(pluginDir, "agents")),
-    ruleCount: countEntries(join(pluginDir, "rules")),
     skills: readSkills(pluginDir, dirName),
+    inside: readPluginInside(pluginDir, dirName),
     ...(opencodePackage === undefined ? {} : { opencodePackage }),
   };
 }

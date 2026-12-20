@@ -19,17 +19,19 @@ Version 1 manifests from other repos are still accepted. See [Version 1](#versio
 
 ## What every page shows
 
-From top to bottom: a hero (breadcrumb, chips, the `title` as the page's only `h1`, the tagline,
-an install box with a tab per host, a GitHub button and, when the plugin has an npm package, an
-npm button), highlights, the skills, how it works, requirements, questions and links to the other
-plugins. The page does not yet show the other kinds of component a plugin ships.
+Every page under `/plugins/<name>` shows, from top to bottom: a hero (breadcrumb, chips, the
+`title` as the page's only `h1`, the tagline, an install box with a tab per host, a GitHub button
+and, when the plugin has an npm package, an npm button), highlights, What's inside, how it works,
+requirements, questions and links to the other plugins. The OpenCode pages at `/opencode/<name>`
+are built from a synced manifest and have no What's inside section.
 
-The skills section has the id `skills`. The plugin cards on the home page and the OpenCode hub
-link to it, at `/plugins/<name>#skills`, and every other link goes to the top of the page.
+The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
+the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
+the page.
 
-Version 2 adds fields the site accepts but does not show yet: `inside`, `insideNotes` and
-`security`. Each is marked in its table below. A page built from a manifest that sets them looks
-the same as one without.
+Version 2 adds `inside`, `insideNotes` and `security`. For a plugin in this repository, the page
+shows What's inside, with the `insideNotes` as notes under their rows. A synced manifest's
+`inside` and `security` are accepted but not shown yet, and each is marked in its table below.
 
 ## Plugins in this repo
 
@@ -42,7 +44,8 @@ the fields are documented here.
 These are not in the copy file, so they cannot drift from the plugin. A copy file that contains
 `install`, `inside`, `verify` or `image` fails the build with the file's name.
 
-- the plugin's description, version and counts of skills, agents and rules
+- the plugin's description and version, and the lists of its skills, workflows, hooks, agents,
+  commands and rules
 - the install hosts, each with its platform: Claude Code, the skills CLI and, when the plugin
   has an OpenCode package, OpenCode
 - the skills, each with its summary and a link to its page
@@ -73,10 +76,10 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `howItWorks.heading` | 3 to 80 characters |
 | `howItWorks.steps` | 2 to 6 items of 10 to 260 characters |
 | `requirements.items` | 1 to 8 items of 3 to 200 characters |
-| `insideNotes` | Optional, at most 12 entries. Accepted, not shown yet |
+| `insideNotes` | Optional, at most 12 entries. Shown under the matching row of What's inside |
 | `insideNotes` key | `<kind>:<name>`, where kind is `skill`, `workflow`, `hook`, `agent`, `command` or `rule`, and name is letters, digits and hyphens |
 | `insideNotes` value | 10 to 260 characters |
-| `security.onYourMachine` | Optional. If `security` is set, `onYourMachine` is required. 1 to 6 items of 3 to 200 characters. Accepted, not shown yet |
+| `security.onYourMachine` | 1 to 6 items of 3 to 200 characters |
 | `faq` | 3 to 8 entries |
 | `faq[].q` | 5 to 120 characters |
 | `faq[].a` | 10 to 400 characters |
@@ -87,12 +90,16 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 `links` render as buttons at the foot of the Requirements section.
 
 `insideNotes` is for a short text beside a component whose own description does not explain
-it. The key names the component, for example `workflow:pr-review-stages`. The site accepts the
-field but does not show it yet, and does not check the keys yet.
+it. The key names the component, for example `workflow:pr-review-stages`. The page shows each
+note under its row, and a key that names a component the plugin does not ship fails the build
+with the plugin's name and the key.
 
-`security.onYourMachine` lists what the plugin does on a user's machine: hooks it installs,
-processes it starts, files it writes and network it uses. The site accepts it but does not
-show it yet. It is the only security field a copy file can set. The repository link, the
+`security.onYourMachine` is required for a plugin in this repository. It lists what the plugin
+does on a user's machine: hooks it installs, processes it starts, files it writes and network
+it uses. A plugin that does little gets one or two items. Take each item from
+`docs/SECURITY_ASSESSMENT.md`, `docs/ARCHITECTURE.md` or the plugin's README, state it plainly
+and leave out words that reassure. Nothing on the page shows it yet; a later plan adds the
+security panel. It is the only security field a copy file can set. The repository link, the
 scorecard and the verify command are the same for every plugin in this repo, so the site
 supplies them.
 
@@ -108,7 +115,8 @@ site adds that.
 Text is literal. The only formatting is inline code between backticks, so `pr-review` renders as
 code. HTML, Markdown links, emphasis and any other markup show up as typed. An unmatched
 backtick shows as a backtick. Backticks render as code in the `tagline`, the section headings,
-the highlight titles and bodies, the steps, the requirements, and the questions and answers.
+the highlight titles and bodies, the steps, the requirements, the `insideNotes` and the questions
+and answers.
 `title`, `seo.title`, `seo.description` and the highlight and link labels are plain text, so
 leave backticks out of them. Name a skill in backticks, and only name skills the plugin ships.
 

@@ -8,8 +8,8 @@ import {
   Requirements,
 } from "../../components/opencode/PluginSections.tsx";
 import { PluginLinkList } from "../../components/PluginLinkList.tsx";
+import { PluginInside } from "../../components/plugins/PluginInside.tsx";
 import { PluginPageHero } from "../../components/plugins/PluginPageHero.tsx";
-import { PluginSkills } from "../../components/plugins/PluginSkills.tsx";
 import Base from "../../layouts/Base.astro";
 import { type CatalogSkill, catalogSkills } from "../../lib/catalog.ts";
 import { pluginInstallHosts } from "../../lib/install-methods.ts";
@@ -73,10 +73,10 @@ const skills: CatalogSkill[] = catalogSkills([plugin]);
     heading={copy.highlights.heading}
     items={copy.highlights.items}
   />
-  <PluginSkills
-    eyebrow="02 — Skills"
-    id="skills"
-    plugin={name}
+  <PluginInside
+    eyebrow="02 — What's inside"
+    notes={copy.insideNotes ?? {}}
+    plugin={plugin}
     skills={skills}
   />
   <HowItWorks

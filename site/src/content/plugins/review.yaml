@@ -90,6 +90,14 @@ requirements:
     - >-
       `node` on `PATH`, for `pr-comments` and for the task-output hook, which matches reliably on
       Claude Code 2.1.176 or later.
+security:
+  onYourMachine:
+    - "On Claude Code, a PreToolUse hook on Bash and Read runs node and denies a call that names a symlinked .output file. It reads no environment variable and writes no file."
+    - "pr-review has the agent read the pull request with gh and fetch it into refs/pr-review/<n> in your clone with git fetch. The scripts make no network request of their own, but git can."
+    - "Stage subagents run the project's tests and linters, which is PR code. A setup checks out the head or makes a pr-review-* worktree or clone, logged in your git directory in pr-review-setup.json."
+    - "If your tree is not a clean checkout of the head, the agent makes a scratch worktree outside the repository for the brief, with your git hooks on, and removes it afterwards."
+    - "When code-review is the first pass and a PR passes 4,000 lines, pr-chunks.mjs adds two commits and a ref per chunk to your clone, via a temp-directory index; no branch, index or working tree changes."
+    - "comment-audit writes a report; --apply also edits comments and makes one commit, never pushing. workflow-result.mjs writes report.md and the run record at paths the caller names, replacing a symlink."
 faq:
   - q: How does the review plugin relate to investigate?
     a: >-
@@ -121,6 +129,14 @@ faq:
       It is a `PreToolUse` hook on `Bash` and `Read` that denies a call naming a `.output` file
       when that file is a symlink, as a background subagent's transcript is. Without it, such a read
       stops an unattended run on a permission prompt, and only the Claude Code plugin has it.
+insideNotes:
+  workflow:pr-review-stages: >-
+    On Claude Code, runs the structural brief, the three stage subagents and the consolidation,
+    and checks each stage's return against a schema. A run that stops part way can be relaunched
+    in the same session.
+  hook:PreToolUse: >-
+    On Claude Code, stops a `Bash` or `Read` call on a symlinked `.output` file. Any other call
+    goes ahead.
 links:
   - label: Plugin README on GitHub
     href: https://github.com/noppu-labs/ai-toolkit/blob/main/review/README.md

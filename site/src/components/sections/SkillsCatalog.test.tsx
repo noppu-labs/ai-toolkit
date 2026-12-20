@@ -27,8 +27,7 @@ function plugin(name: string, skills: SkillEntry[]): PluginEntry {
     name,
     description: `${name} plugin`,
     version: "1.0.0",
-    agentCount: 0,
-    ruleCount: 0,
+    inside: { workflows: [], hooks: [], agents: [], commands: [], rules: [] },
     skills,
   };
 }

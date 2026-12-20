@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_CATALOG } from "@/test/fixture-catalog";
 import {
+  componentIds,
   isLanguageAgnostic,
   PLUGIN_ORDER,
   pluginChipLabels,
@@ -136,7 +137,7 @@ describe("isLanguageAgnostic", () => {
 });
 
 describe("pluginChipLabels", () => {
-  it("counts skills, agents and rules", () => {
+  it("counts skills, agents and rules, not workflows, hooks or commands", () => {
     const laravel = FIXTURE_CATALOG.plugins.find(
       (plugin) => plugin.name === "laravel",
     );
@@ -144,6 +145,8 @@ describe("pluginChipLabels", () => {
       throw new Error("the fixture has no laravel plugin");
     }
 
+    expect(laravel.inside.workflows).toHaveLength(1);
+    expect(laravel.inside.hooks).toHaveLength(1);
     expect(pluginChipLabels(laravel)).toEqual([
       "2 skills",
       "1 agent",
@@ -162,10 +165,39 @@ describe("pluginChipLabels", () => {
         name: "review",
         description: "",
         version: "1.0.0",
-        agentCount: 0,
-        ruleCount: 0,
+        inside: {
+          workflows: [],
+          hooks: [],
+          agents: [],
+          commands: [],
+          rules: [],
+        },
         skills: [skill],
       }),
     ).toEqual(["1 skill", "any language"]);
+  });
+});
+
+describe("componentIds", () => {
+  it("names every component with its kind prefix", () => {
+    const laravel = FIXTURE_CATALOG.plugins[0];
+    if (laravel === undefined) {
+      throw new Error("the fixture has no plugin");
+    }
+
+    expect(componentIds(laravel)).toEqual(
+      new Set([
+        "skill:laravel-dtos",
+        "skill:laravel-enums",
+        "workflow:pr-review-stages",
+        "hook:PreToolUse",
+        "agent:agent-0",
+        "command:install",
+        "rule:rule-0",
+        "rule:rule-1",
+        "rule:rule-2",
+        "rule:rule-3",
+      ]),
+    );
   });
 });

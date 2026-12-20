@@ -6,7 +6,7 @@ import { sortPlugins } from "./plugins.ts";
 describe("joinPluginPages", () => {
   const entries = FIXTURE_CATALOG.plugins.map((plugin) => ({
     id: plugin.name,
-    data: plugin.name,
+    data: { insideNotes: {}, label: plugin.name },
   }));
 
   it("pairs each plugin with its copy, in the site's plugin order", () => {
@@ -18,7 +18,9 @@ describe("joinPluginPages", () => {
     expect(pages.map((page) => page.plugin.name)).toEqual(
       sortPlugins(FIXTURE_CATALOG.plugins).map((plugin) => plugin.name),
     );
-    expect(pages.every((page) => page.copy === page.plugin.name)).toBe(true);
+    expect(pages.every((page) => page.copy.label === page.plugin.name)).toBe(
+      true,
+    );
   });
 
   it("throws, naming the plugin, when a plugin has no copy", () => {
@@ -31,9 +33,39 @@ describe("joinPluginPages", () => {
     expect(() =>
       joinPluginPages(FIXTURE_CATALOG.plugins, [
         ...entries,
-        { id: "ghost", data: "ghost" },
+        { id: "ghost", data: { insideNotes: {}, label: "ghost" } },
       ]),
     ).toThrow("plugins collection and the catalog disagree: ghost");
+  });
+
+  const others = FIXTURE_CATALOG.plugins.filter((p) => p.name !== "laravel");
+
+  function join(insideNotes: Record<string, string>): unknown {
+    return joinPluginPages(FIXTURE_CATALOG.plugins, [
+      { id: "laravel", data: { insideNotes } },
+      ...others.map((p) => ({ id: p.name, data: {} })),
+    ]);
+  }
+
+  it("accepts a note for each kind of component the plugin ships", () => {
+    expect(() =>
+      join({
+        "skill:laravel-dtos": "a note about the skill",
+        "workflow:pr-review-stages": "a note about the workflow",
+        "hook:PreToolUse": "a note about the hook",
+        "agent:agent-0": "a note about the agent",
+        "command:install": "a note about the command",
+        "rule:rule-3": "a note about the rule",
+      }),
+    ).not.toThrow();
+  });
+
+  it("throws, naming the plugin and the key, for a component it does not ship", () => {
+    expect(() =>
+      join({ "workflow:pr-reveiw-stages": "a typo in the key" }),
+    ).toThrow(
+      "laravel: insideNotes has workflow:pr-reveiw-stages, which the plugin does not ship",
+    );
   });
 });
 
