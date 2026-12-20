@@ -1,4 +1,5 @@
 import { z } from "astro/zod";
+import type { PluginInside } from "@/catalog-types";
 
 /** The id of the collection's one entry, which holds the whole catalog. */
 export const CATALOG_ID = "ai-toolkit";
@@ -38,7 +39,7 @@ const insideSchema = z.object({
   rules: z.array(
     z.object({ name: z.string().min(1), path: z.string().min(1) }),
   ),
-});
+}) satisfies z.ZodType<PluginInside>;
 
 const pluginSchema = z.object({
   name: z.string().min(1),

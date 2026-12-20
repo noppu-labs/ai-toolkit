@@ -256,6 +256,9 @@ export function readWorkflows(
   return requireUniqueNames(workflows, "workflow");
 }
 
+/** A plain list of tool names; anything else, such as `Bash(git *)`, is one matcher. */
+const TOOL_NAME_LIST = /^[A-Za-z0-9_-]+(\s*\|\s*[A-Za-z0-9_-]+)*$/;
+
 function splitMatcher(
   matcher: unknown,
   event: string,
@@ -265,10 +268,17 @@ function splitMatcher(
     throw new Error(`${relPath}: ${event} matcher must be a string`);
   }
 
-  return matcher
-    .split("|")
-    .map((part) => part.trim())
-    .filter((part) => part !== "");
+  const trimmed = matcher.trim();
+
+  if (trimmed === "" || trimmed === "*") {
+    return [];
+  }
+
+  if (!TOOL_NAME_LIST.test(trimmed)) {
+    return [trimmed];
+  }
+
+  return trimmed.split("|").map((part) => part.trim());
 }
 
 function requireHookEntry(

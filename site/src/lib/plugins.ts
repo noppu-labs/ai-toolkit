@@ -112,7 +112,7 @@ export function pluginChipLabels(plugin: PluginEntry): string[] {
   return labels;
 }
 
-/** One id per component a plugin ships, prefixed by its kind, so copy that names a component can be checked against what exists. */
+/** One id per component a plugin ships, as `<kind>:<name>`, the keys `insideNotes` may use. */
 export function componentIds(plugin: PluginEntry): Set<string> {
   const { workflows, hooks, agents, commands, rules } = plugin.inside;
 

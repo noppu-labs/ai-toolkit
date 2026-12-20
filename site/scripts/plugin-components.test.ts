@@ -216,6 +216,24 @@ describe("readHooks", () => {
   });
 
   it.each([
+    ["Edit|Write", ["Edit", "Write"]],
+    ["mcp__github__create_issue", ["mcp__github__create_issue"]],
+    ["*", []],
+    ["  ", []],
+    ["Bash(git *)", ["Bash(git *)"]],
+    ["Bash(a|b)", ["Bash(a|b)"]],
+  ])("reads the matcher %j as %j", (matcher, expected) => {
+    put(
+      "hooks/hooks.json",
+      JSON.stringify({ hooks: { Stop: [{ matcher, hooks: [] }] } }),
+    );
+
+    expect(readHooks(root, "p")).toEqual([
+      { event: "Stop", matchers: expected },
+    ]);
+  });
+
+  it.each([
     ["an array", "[]", "expected an object"],
     ["hooks as an array", '{"hooks":[]}', "hooks must be an object"],
     [

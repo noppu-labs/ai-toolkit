@@ -60,6 +60,16 @@ describe("PluginInside", () => {
     expect(container.textContent).toContain(EYEBROW);
   });
 
+  it("#skills clears the sticky header", async () => {
+    const container = await renderInside(FULL);
+
+    expect(
+      container
+        .querySelector("#skills")
+        ?.classList.contains("scroll-mt-header"),
+    ).toBe(true);
+  });
+
   it("names a group per kind, in order, and keeps the skills id on the skills group", async () => {
     const container = await renderInside(FULL);
 
