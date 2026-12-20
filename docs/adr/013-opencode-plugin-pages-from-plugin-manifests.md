@@ -24,7 +24,7 @@ Pages written in this repo would describe whichever release their author last re
 Each plugin repo keeps `docs/toolkit-page.yaml` and the images it names. The manifest holds
 the page's head values, tagline, install commands, highlights, steps, requirements, FAQ and
 links. Its fields, limits and text rules are in [docs/opencode-pages.md](../opencode-pages.md).
-A Zod schema in `site/src/lib/opencode-schema.ts` checks every field, rejects unknown keys,
+A Zod schema in `site/src/lib/page-manifest.ts` checks every field, rejects unknown keys,
 and caps the length of each text the page shows and the size of each list, so the layout
 only has to fit text and lists up to known sizes.
 

@@ -1,8 +1,8 @@
-import type { PluginPageCopy } from "../lib/plugin-page-schema.ts";
+import type { InRepoPageCopy } from "../lib/page-manifest.ts";
 
 /** A valid manifest for the fixture catalog's `laravel` plugin. */
-export const FIXTURE_PLUGIN_COPY: PluginPageCopy = {
-  schemaVersion: 1,
+export const FIXTURE_PLUGIN_COPY: InRepoPageCopy = {
+  schemaVersion: 2,
   title: "Laravel conventions for Claude",
   seo: {
     title: "Laravel plugin for Claude Code",

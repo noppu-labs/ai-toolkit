@@ -2,7 +2,7 @@ import type { PluginEntry } from "../catalog-types.ts";
 import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
 import { OPENCODE_PATH, opencodePluginPath } from "./opencode.ts";
-import type { PluginPageCopy } from "./plugin-page-schema.ts";
+import type { InRepoPageCopy } from "./page-manifest.ts";
 import { PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
 import {
   breadcrumbJsonLd,
@@ -81,7 +81,7 @@ export function opencodePluginHead(
 
 type PluginHeadSource = {
   plugin: Pick<PluginEntry, "name">;
-  copy: Pick<PluginPageCopy, "seo">;
+  copy: Pick<InRepoPageCopy, "seo">;
 };
 
 export function pluginHead(page: PluginHeadSource): PageHead {

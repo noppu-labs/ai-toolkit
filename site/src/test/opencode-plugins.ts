@@ -5,9 +5,9 @@ import type { OpenCodePage } from "@/lib/load-opencode";
 import type { OpenCodePlugin } from "@/lib/opencode";
 import {
   type RawManifest,
-  rawManifestSchema,
+  rawSyncedManifestSchema,
   YAML_OPTIONS,
-} from "@/lib/opencode-schema";
+} from "@/lib/page-manifest";
 
 /** What Astro's `image()` gives for a path: the emitted URL and the image's size. */
 function emitted(path: string, width: number, height: number): ImageMetadata {
@@ -22,7 +22,9 @@ function emitted(path: string, width: number, height: number): ImageMetadata {
 
 /** A manifest as the `opencode` collection reads it, with its images resolved. */
 function collectionPage(source: string): OpenCodePage {
-  const raw: RawManifest = rawManifestSchema.parse(parse(source, YAML_OPTIONS));
+  const raw: RawManifest = rawSyncedManifestSchema.parse(
+    parse(source, YAML_OPTIONS),
+  );
   const { figure, ...howItWorks } = raw.howItWorks;
   return {
     ...raw,

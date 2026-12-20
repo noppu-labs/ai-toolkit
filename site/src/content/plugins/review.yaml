@@ -1,6 +1,6 @@
 # The page for this plugin on toolkit.noppu.com: https://toolkit.noppu.com/plugins/review
 # The fields are documented in docs/plugin-pages.md.
-schemaVersion: 1
+schemaVersion: 2
 title: "review: code and PR review skills"
 seo:
   title: Code review skills for Claude Code and OpenCode

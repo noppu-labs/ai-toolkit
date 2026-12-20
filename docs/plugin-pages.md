@@ -36,7 +36,7 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 
 | Field | Limit |
 | --- | --- |
-| `schemaVersion` | The number `1` |
+| `schemaVersion` | The number `2` |
 | `title` | 3 to 60 characters. The page's `h1` |
 | `seo.title` | 10 to 47 characters. The site appends `· AI Toolkit`, and search results cut a title at roughly 60 characters |
 | `seo.description` | 70 to 160 characters |
@@ -58,7 +58,7 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 
 `links` render as buttons at the foot of the Requirements section.
 
-The schema is `site/src/lib/plugin-page-schema.ts`.
+The schema is `site/src/lib/page-manifest.ts`.
 
 ## Titles
 

@@ -212,7 +212,7 @@ describe("readSyncedPlugins", () => {
     });
     const [plugin] = readSyncedPlugins(dir);
     expect(plugin?.name).toBe("opencode-x");
-    expect(plugin?.manifest.schemaVersion).toBe(1);
+    expect(plugin?.manifest.schemaVersion).toBe(2);
     expect(dirname(contentDir(dir, "opencode-x"))).toContain("opencode");
   });
 });

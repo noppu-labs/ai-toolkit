@@ -2,18 +2,18 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { z } from "astro/zod";
 import { parse } from "yaml";
-import { YAML_OPTIONS } from "../src/lib/opencode-schema.ts";
 import {
-  type PluginPageCopy,
-  pluginPageSchema,
-} from "../src/lib/plugin-page-schema.ts";
+  type InRepoPageCopy,
+  inRepoPageSchema,
+  YAML_OPTIONS,
+} from "../src/lib/page-manifest.ts";
 
 export const PLUGIN_COPY_DIR = "src/content/plugins";
 
 /** Sorted by plugin name. */
 export function readPluginCopy(
   siteDir: string,
-): { name: string; copy: PluginPageCopy }[] {
+): { name: string; copy: InRepoPageCopy }[] {
   const dir = join(siteDir, PLUGIN_COPY_DIR);
   if (!existsSync(dir)) {
     return [];
@@ -32,7 +32,7 @@ export function readPluginCopy(
         throw new Error(`${file}: ${message}`, { cause: error });
       }
 
-      const result = pluginPageSchema.safeParse(data);
+      const result = inRepoPageSchema.safeParse(data);
       if (!result.success) {
         throw new Error(`${file}:\n${z.prettifyError(result.error)}`);
       }

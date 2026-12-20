@@ -7,9 +7,9 @@ import type { LockEntry, OpenCodeLock } from "../../src/lib/opencode-lock.ts";
 import {
   MANIFEST_PATH,
   type RawManifest,
-  rawManifestSchema,
+  rawSyncedManifestSchema,
   YAML_OPTIONS,
-} from "../../src/lib/opencode-schema.ts";
+} from "../../src/lib/page-manifest.ts";
 import { readLock } from "./lockfile.ts";
 
 const CONTENT_ROOT = ["src", "content", "opencode"];
@@ -136,7 +136,7 @@ export function readSyncedPlugins(
     return {
       name,
       entry,
-      manifest: rawManifestSchema.parse(parse(text, YAML_OPTIONS)),
+      manifest: rawSyncedManifestSchema.parse(parse(text, YAML_OPTIONS)),
     };
   });
 }
