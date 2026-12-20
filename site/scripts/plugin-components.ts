@@ -160,11 +160,21 @@ export function readWorkflows(
     listFiles(dir, ".js").map((file): WorkflowEntry => {
       const relPath = `${dirName}/workflows/${file}`;
       const source = readFileSync(join(dir, file), "utf8");
-      const ast = parse(source, {
-        sourceType: "module",
-        allowReturnOutsideFunction: true,
-        allowAwaitOutsideFunction: true,
-      });
+      let ast: ReturnType<typeof parse>;
+
+      try {
+        ast = parse(source, {
+          sourceType: "module",
+          allowReturnOutsideFunction: true,
+          allowAwaitOutsideFunction: true,
+        });
+      } catch (error) {
+        throw new Error(
+          `${relPath}: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
+        );
+      }
+
       const meta = findMetaObject(ast.program.body);
 
       if (meta === null) {

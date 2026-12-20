@@ -363,7 +363,7 @@ export function copyTexts(copy: InRepoPageCopy): string[] {
     ...copy.howItWorks.steps,
     ...copy.requirements.items,
     ...Object.values(copy.insideNotes ?? {}),
-    ...(copy.security?.onYourMachine ?? []),
+    ...copy.security.onYourMachine,
     ...copy.faq.flatMap((item) => [item.q, item.a]),
     ...(copy.links ?? []).map((link) => link.label),
   ];

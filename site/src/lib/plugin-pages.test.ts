@@ -6,7 +6,7 @@ import { sortPlugins } from "./plugins.ts";
 describe("joinPluginPages", () => {
   const entries = FIXTURE_CATALOG.plugins.map((plugin) => ({
     id: plugin.name,
-    data: plugin.name,
+    data: { insideNotes: {}, label: plugin.name },
   }));
 
   it("pairs each plugin with its copy, in the site's plugin order", () => {
@@ -18,7 +18,9 @@ describe("joinPluginPages", () => {
     expect(pages.map((page) => page.plugin.name)).toEqual(
       sortPlugins(FIXTURE_CATALOG.plugins).map((plugin) => plugin.name),
     );
-    expect(pages.every((page) => page.copy === page.plugin.name)).toBe(true);
+    expect(pages.every((page) => page.copy.label === page.plugin.name)).toBe(
+      true,
+    );
   });
 
   it("throws, naming the plugin, when a plugin has no copy", () => {
@@ -31,14 +33,11 @@ describe("joinPluginPages", () => {
     expect(() =>
       joinPluginPages(FIXTURE_CATALOG.plugins, [
         ...entries,
-        { id: "ghost", data: "ghost" },
+        { id: "ghost", data: { insideNotes: {}, label: "ghost" } },
       ]),
     ).toThrow("plugins collection and the catalog disagree: ghost");
   });
-});
 
-describe("joinPluginPages, notes on what is inside", () => {
-  const laravel = FIXTURE_CATALOG.plugins.find((p) => p.name === "laravel");
   const others = FIXTURE_CATALOG.plugins.filter((p) => p.name !== "laravel");
 
   function join(insideNotes: Record<string, string>): unknown {
@@ -59,7 +58,6 @@ describe("joinPluginPages, notes on what is inside", () => {
         "rule:rule-3": "a note about the rule",
       }),
     ).not.toThrow();
-    expect(laravel).toBeDefined();
   });
 
   it("throws, naming the plugin and the key, for a component it does not ship", () => {

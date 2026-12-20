@@ -137,25 +137,12 @@ describe("isLanguageAgnostic", () => {
 });
 
 describe("pluginChipLabels", () => {
-  it("counts skills, agents and rules", () => {
+  it("counts skills, agents and rules, not workflows, hooks or commands", () => {
     const laravel = FIXTURE_CATALOG.plugins.find(
       (plugin) => plugin.name === "laravel",
     );
     if (laravel === undefined) {
       throw new Error("the fixture has no laravel plugin");
-    }
-
-    expect(pluginChipLabels(laravel)).toEqual([
-      "2 skills",
-      "1 agent",
-      "4 rules",
-    ]);
-  });
-
-  it("counts agents and rules from inside, not workflows, hooks or commands", () => {
-    const laravel = FIXTURE_CATALOG.plugins[0];
-    if (laravel === undefined) {
-      throw new Error("the fixture has no plugin");
     }
 
     expect(laravel.inside.workflows).toHaveLength(1);

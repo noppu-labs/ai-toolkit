@@ -19,10 +19,11 @@ Version 1 manifests from other repos are still accepted. See [Version 1](#versio
 
 ## What every page shows
 
-From top to bottom: a hero (breadcrumb, chips, the `title` as the page's only `h1`, the tagline,
+Every page under `/plugins/<name>` shows, from top to bottom: a hero (breadcrumb, chips, the `title` as the page's only `h1`, the tagline,
 an install box with a tab per host, a GitHub button and, when the plugin has an npm package, an
-npm button), highlights, the skills, how it works, requirements, questions and links to the other
-plugins. The page does not yet show the other kinds of component a plugin ships.
+npm button), highlights, What's inside, how it works, requirements, questions and links to the
+other plugins. The OpenCode pages at `/opencode/<name>` are built from a synced manifest and have
+no What's inside section.
 
 The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
 the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
@@ -43,7 +44,8 @@ the fields are documented here.
 These are not in the copy file, so they cannot drift from the plugin. A copy file that contains
 `install`, `inside`, `verify` or `image` fails the build with the file's name.
 
-- the plugin's description, version and counts of skills, agents and rules
+- the plugin's description and version, and the lists of its skills, workflows, hooks, agents,
+  commands and rules
 - the install hosts, each with its platform: Claude Code, the skills CLI and, when the plugin
   has an OpenCode package, OpenCode
 - the skills, each with its summary and a link to its page
@@ -113,7 +115,8 @@ site adds that.
 Text is literal. The only formatting is inline code between backticks, so `pr-review` renders as
 code. HTML, Markdown links, emphasis and any other markup show up as typed. An unmatched
 backtick shows as a backtick. Backticks render as code in the `tagline`, the section headings,
-the highlight titles and bodies, the steps, the requirements, and the questions and answers.
+the highlight titles and bodies, the steps, the requirements, the `insideNotes` and the questions
+and answers.
 `title`, `seo.title`, `seo.description` and the highlight and link labels are plain text, so
 leave backticks out of them. Name a skill in backticks, and only name skills the plugin ships.
 

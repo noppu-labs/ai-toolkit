@@ -89,6 +89,20 @@ describe("readWorkflows", () => {
     );
   });
 
+  it("names the file whose source does not parse", () => {
+    put("workflows/w.js", "export const meta = {;\n");
+
+    expect(() => readWorkflows(root, "p")).toThrow(/^p\/workflows\/w\.js: /);
+  });
+
+  it("keeps the parser's error as the cause", () => {
+    put("workflows/w.js", "export const meta = {;\n");
+
+    expect(() => readWorkflows(root, "p")).toThrow(
+      expect.objectContaining({ cause: expect.any(SyntaxError) }),
+    );
+  });
+
   it("rejects a meta that is not an object literal", () => {
     put("workflows/w.js", "export const meta = makeMeta();\n");
 

@@ -117,7 +117,9 @@ describe("readPluginCopy", () => {
       "synced.yaml": { ...FIXTURE_PLUGIN_COPY, install: { hosts: [] } },
     });
 
-    expect(() => readPluginCopy(dir)).toThrow(/^synced\.yaml:\n/);
+    expect(() => readPluginCopy(dir)).toThrow(
+      /^synced\.yaml:\n[\s\S]*\binstall\b/,
+    );
   });
 
   it("names the file that is not valid YAML", () => {
