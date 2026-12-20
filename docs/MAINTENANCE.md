@@ -73,9 +73,9 @@ run `seed <plugin>/<name>`), and finish with `verify`.
 
 The pages of plugins from other repos are copies of each plugin's `docs/toolkit-page.yaml` and
 images, taken at its latest npm release. `.github/workflows/opencode-sync.yml` runs the sync
-every day and opens a pull request from `chore/opencode-sync` when a copy changed. The format and the
-CLI are in [plugin-pages.md](plugin-pages.md#plugins-from-other-repos), and the reasons are in
-[ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md).
+every day and opens a pull request from `chore/opencode-sync` when a copy changed. The format
+and the CLI are in [plugin-pages.md](plugin-pages.md#plugins-from-other-repos), and the reasons
+are in [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md).
 
 - The workflow needs the repository setting "Allow GitHub Actions to create and approve pull
   requests" (Settings, Actions, General). With it off, the run fails when it tries to open

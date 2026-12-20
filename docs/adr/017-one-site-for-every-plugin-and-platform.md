@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
+Accepted, implemented in part. Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
 format and the `/opencode/<name>` pages) and [ADR-016](016-plugin-pages-with-authored-copy.md)
 (the second page schema). Builds on [ADR-012](012-astro-for-the-project-website.md).
 
@@ -30,10 +30,10 @@ does on a user's machine.
 
 ### One site structure
 
-Every plugin has a page at `/plugins/<name>`, whatever repo it comes from, and all pages share
-one design. Plugin names share one namespace, and the build fails on a duplicate.
+Every plugin will have a page at `/plugins/<name>`, whatever repo it comes from, and all pages
+will share one design. Plugin names share one namespace, and the build fails on a duplicate.
 
-The nav is Plugins, Skills, Security and GitHub. A platform is a property of a plugin, not a
+The nav will be Plugins, Skills, Security and GitHub. A platform is a property of a plugin, not a
 nav entry. The site has a fixed, typed list of platforms: `claude-code`, `skills-cli`,
 `opencode` and `orca`. A plugin's platforms come from its install hosts and are never stored
 separately. Adding a platform adds an entry to that list and, optionally, a platform page.
@@ -41,8 +41,8 @@ separately. Adding a platform adds an entry to that list and, optionally, a plat
 A platform page is a guide to getting more from that platform with the toolkit's plugins and
 skills. It lives at a top-level path, `/opencode`, `/claude-code` or `/orca`, and exists only
 when its copy file exists. A platform slug that matches a top-level page (`plugins`, `skills`,
-`security`, `privacy` or `tools`) fails the build. The old `/opencode/<name>` URLs redirect with
-a 301 to `/plugins/<name>`, as explicit lines in `site/public/_redirects`.
+`security`, `privacy` or `tools`) will fail the build. The old `/opencode/<name>` URLs will
+redirect with a 301 to `/plugins/<name>`, as explicit lines in `site/public/_redirects`.
 
 A `/plugins` catalogue lists every plugin with a filter chip for each platform. The chips
 filter in place, because a visitor often wants to narrow the list there and then, and they
@@ -96,6 +96,9 @@ platform list, the catalog's reading of every component kind and the What's insi
 the existing plugin pages. The second moves every plugin to one page template and adds the
 catalogue, the skills page, the security page, the platform pages and the new home. The third
 adds the Orca plugin. A plan is written after the one before it merges.
+
+Not built yet: every plugin at `/plugins/<name>`, the navigation, the 301 lines in
+`site/public/_redirects` and the build failure on a platform slug clash. Later plans build them.
 
 ## Rejected
 

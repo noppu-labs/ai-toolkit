@@ -1,9 +1,9 @@
 # Plugin pages
 
-Each plugin in this repo has a page on toolkit.noppu.com at `https://toolkit.noppu.com/plugins/<name>`,
-for example `https://toolkit.noppu.com/plugins/review`. Each plugin from another repo has one at
-`https://toolkit.noppu.com/opencode/<repo-name>`. One format, the page manifest, describes both.
-The current version is 2. [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
+Each plugin in this repo has a page on toolkit.noppu.com at
+`https://toolkit.noppu.com/plugins/<name>`, for example `https://toolkit.noppu.com/plugins/review`.
+Each plugin from another repo has one at `https://toolkit.noppu.com/opencode/<repo-name>`. One
+format, the page manifest, describes both. The current version is 2. [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
 records why there is one format, and [ADR-016](adr/016-plugin-pages-with-authored-copy.md) and
 [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explain the pages it replaced.
 
@@ -20,8 +20,8 @@ Version 1 manifests from other repos are still accepted. See [Version 1](#versio
 
 From top to bottom: a hero (breadcrumb, chips, the `title` as the page's only `h1`, the tagline,
 an install box with a tab per host, a GitHub button and, when the plugin has an npm package, an
-npm button), highlights, what the plugin ships, how it works, requirements, questions and links
-to the other plugins.
+npm button), highlights, the skills, how it works, requirements, questions and links to the other
+plugins. The page does not yet show the other kinds of component a plugin ships.
 
 The skills section has the id `skills`. The plugin cards on the home page and the OpenCode hub
 link to it, at `/plugins/<name>#skills`, and every other link goes to the top of the page.
@@ -75,7 +75,7 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `insideNotes` | Optional, at most 12 entries. Accepted, not shown yet |
 | `insideNotes` key | `<kind>:<name>`, where kind is `skill`, `workflow`, `hook`, `agent`, `command` or `rule`, and name is letters, digits and hyphens |
 | `insideNotes` value | 10 to 260 characters |
-| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters |
+| `security.onYourMachine` | Optional. If `security` is set, `onYourMachine` is required. 1 to 6 items of 3 to 200 characters. Accepted, not shown yet |
 | `faq` | 3 to 8 entries |
 | `faq[].q` | 5 to 120 characters |
 | `faq[].a` | 10 to 400 characters |
@@ -91,8 +91,9 @@ field but does not show it yet, and does not check the keys yet.
 
 `security.onYourMachine` lists what the plugin does on a user's machine: hooks it installs,
 processes it starts, files it writes and network it uses. The site accepts it but does not
-show it yet. It is the only security field a copy file can set. The repository link, the scorecard and the verify command are the same for every
-plugin in this repo, so the site supplies them.
+show it yet. It is the only security field a copy file can set. The repository link, the
+scorecard and the verify command are the same for every plugin in this repo, so the site
+supplies them.
 
 ### Titles
 
@@ -201,10 +202,10 @@ count characters, and a list's limit counts its items.
 | `inside[].title` | 3 to 60 characters |
 | `inside[].body` | 10 to 260 characters |
 | `security.scorecard` | Optional (`security` is accepted, not shown yet), `true` or `false`. Whether the repo has an OpenSSF Scorecard |
-| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id |
-| `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters |
-| `security.verify.note` | Optional, 1 to 200 characters |
-| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters |
+| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id. Accepted, not shown yet |
+| `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters. Accepted, not shown yet |
+| `security.verify.note` | Optional, 1 to 200 characters. Accepted, not shown yet |
+| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters. Accepted, not shown yet |
 | `highlights.heading` | 3 to 80 characters |
 | `highlights.items` | 3 to 6 items |
 | `highlights.items[].label` | 1 to 16 characters |
