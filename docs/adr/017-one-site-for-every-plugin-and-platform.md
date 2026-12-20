@@ -76,9 +76,9 @@ versions. One guide, [plugin-pages.md](../plugin-pages.md), replaces the two for
 `/security` will state the standard every listed project is held to: releases built in CI from a
 tagged commit with build provenance, OpenSSF Scorecard and Best Practices, pinned
 dependencies, and how to report a vulnerability. Each plugin page will then have a Security and
-provenance panel that shows only what the plugin's data declares: its repo and `SECURITY.md`,
+provenance panel that will show only what the plugin's data declares: its repo and `SECURITY.md`,
 a Scorecard link, Best Practices links, the commands that verify a release, and what the plugin
-does on a user's machine. A plugin that declares nothing shows its repo links and a line
+does on a user's machine. A plugin that declares nothing will show its repo links and a line
 saying the project has not published details for this page. The panel never claims more than
 the data holds.
 
