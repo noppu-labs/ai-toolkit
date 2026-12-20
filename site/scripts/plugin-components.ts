@@ -271,15 +271,13 @@ export function readHooks(pluginDir: string, dirName: string): HookEntry[] {
     throw new Error(`${relPath}: hooks must be an object`);
   }
 
-  return Object.keys(parsed.hooks)
-    .sort()
+  const hooks = parsed.hooks;
+
+  return Object.keys(hooks)
+    .sort((a, b) => a.localeCompare(b, "en"))
     .map((event) => ({
       event,
-      matchers: readMatchers(
-        (parsed.hooks as Record<string, unknown>)[event],
-        event,
-        relPath,
-      ),
+      matchers: readMatchers(hooks[event], event, relPath),
     }));
 }
 
