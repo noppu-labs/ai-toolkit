@@ -5,6 +5,7 @@ import {
   FIGURE_PATH,
   figureSvg,
   fixtureManifest,
+  fixtureManifestV2,
   HERO_PATH,
   newWorld,
   pluginFiles,
@@ -135,6 +136,30 @@ describe("fetchPlugin", () => {
       ),
     });
     await expect(run(world)).rejects.toThrow(`${NAME}: seo.title:`);
+  });
+
+  it("fetches and locks a version 2 manifest like a version 1 one", async () => {
+    const manifest = fixtureManifestV2();
+    const { entry, files } = await run(
+      released({ "docs/toolkit-page.yaml": manifest }),
+    );
+    expect(entry.files["docs/toolkit-page.yaml"]).toBe(
+      sha256(new TextEncoder().encode(manifest)),
+    );
+    expect([...files.keys()]).toEqual([
+      "docs/toolkit-page.yaml",
+      HERO_PATH,
+      FIGURE_PATH,
+    ]);
+  });
+
+  it("names the field of a version 2 host without a platform", async () => {
+    const world = released({
+      "docs/toolkit-page.yaml": fixtureManifestV2({ platform: false }),
+    });
+    await expect(run(world)).rejects.toThrow(
+      `${NAME}: install.hosts.0.platform:`,
+    );
   });
 
   it("names the path of a missing image", async () => {
