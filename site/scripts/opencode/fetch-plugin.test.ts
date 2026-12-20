@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+import {
+  rawSyncedManifestSchema,
+  YAML_OPTIONS,
+} from "../../src/lib/page-manifest.ts";
 import { fetchPlugin } from "./fetch-plugin.ts";
 import {
   commitOf,
@@ -207,5 +212,25 @@ describe("fetchPlugin", () => {
     const big = released({ [HERO_PATH]: new Uint8Array(1_048_577) });
     await expect(run(big)).rejects.toThrow(`${NAME}: image.src: `);
     await expect(run(big)).rejects.toThrow("is over 1 MiB");
+  });
+});
+
+describe("fixtureManifestV2", () => {
+  it("parses as a version 2 manifest whose hosts are all OpenCode", () => {
+    const manifest = rawSyncedManifestSchema.parse(
+      parse(fixtureManifestV2(), YAML_OPTIONS),
+    );
+    expect(manifest.install.hosts.length).toBeGreaterThan(0);
+    expect(manifest.install.hosts.map((host) => host.platform)).toEqual(
+      manifest.install.hosts.map(() => "opencode"),
+    );
+  });
+
+  it("leaves the hosts untagged, so the schema rejects it, without platform", () => {
+    expect(
+      rawSyncedManifestSchema.safeParse(
+        parse(fixtureManifestV2({ platform: false }), YAML_OPTIONS),
+      ).success,
+    ).toBe(false);
   });
 });

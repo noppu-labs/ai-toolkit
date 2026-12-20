@@ -1,6 +1,7 @@
 import type { InstallMethod } from "@/stores/usePreferencesStore";
 import type { PluginEntry } from "../catalog-types.ts";
-import type { PlatformId } from "./platforms.ts";
+import type { ManifestHost } from "./page-manifest.ts";
+import { PLATFORMS } from "./platforms.ts";
 import { REPO_SLUG } from "./repo.ts";
 
 /** The `name` in `.claude-plugin/marketplace.json`, which `/plugin install` takes after the `@`. */
@@ -17,8 +18,14 @@ interface InstallMethodLabel {
 export const INSTALL_METHOD_LABELS: Readonly<
   Record<InstallMethod, InstallMethodLabel>
 > = {
-  "claude-code": { short: "Claude Code", long: "Claude Code marketplace" },
-  "skills-cli": { short: "skills CLI", long: "Vercel skills CLI" },
+  "claude-code": {
+    short: PLATFORMS["claude-code"].label,
+    long: "Claude Code marketplace",
+  },
+  "skills-cli": {
+    short: PLATFORMS["skills-cli"].label,
+    long: "Vercel skills CLI",
+  },
 };
 
 export const MARKETPLACE_ADD_COMMAND = `/plugin marketplace add ${REPO_SLUG}`;
@@ -43,12 +50,7 @@ export function opencodeInstallCommand(pkg: string): string {
   return `opencode plugin add ${pkg}`;
 }
 
-export interface InstallHost {
-  platform: PlatformId;
-  label: string;
-  commands: string[];
-  note?: string | undefined;
-}
+export type InstallHost = ManifestHost;
 
 /** Claude Code and the skills CLI for every plugin, OpenCode when the plugin has a package. */
 export function pluginInstallHosts(
@@ -57,7 +59,7 @@ export function pluginInstallHosts(
   const hosts: InstallHost[] = [
     {
       platform: "claude-code",
-      label: INSTALL_METHOD_LABELS["claude-code"].short,
+      label: PLATFORMS["claude-code"].label,
       commands: [
         MARKETPLACE_ADD_COMMAND,
         pluginInstallCommand(plugin.name, "claude-code"),
@@ -65,14 +67,14 @@ export function pluginInstallHosts(
     },
     {
       platform: "skills-cli",
-      label: INSTALL_METHOD_LABELS["skills-cli"].short,
+      label: PLATFORMS["skills-cli"].label,
       commands: [pluginInstallCommand(plugin.name, "skills-cli")],
     },
   ];
   if (plugin.opencodePackage !== undefined) {
     hosts.push({
       platform: "opencode",
-      label: "OpenCode",
+      label: PLATFORMS.opencode.label,
       commands: [opencodeInstallCommand(plugin.opencodePackage)],
     });
   }

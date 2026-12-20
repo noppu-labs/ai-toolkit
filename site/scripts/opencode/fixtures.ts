@@ -66,14 +66,14 @@ export function fixtureManifest(
   );
 }
 
-/** The fixture rewritten as a version 2 manifest; `platform: false` leaves the hosts untagged. */
+/** The fixture as a version 2 manifest, with a shorter seo.title and a security block; `platform: false` leaves the hosts untagged. */
 export function fixtureManifestV2({
   platform = true,
 }: {
   platform?: boolean;
 } = {}): string {
   const tag = platform ? "\n      platform: opencode" : "";
-  return fixtureManifest()
+  const manifest = fixtureManifest()
     .replace("schemaVersion: 1", "schemaVersion: 2")
     .replace(/^ {2}title: .*$/m, "  title: OpenCode Permission Reviewer")
     .replace(/^ {4}- label: (OpenCode V[12])$/gm, `    - label: $1${tag}`)
@@ -89,6 +89,19 @@ export function fixtureManifestV2({
         "highlights:",
       ].join("\n"),
     );
+  const missing = [
+    ["schemaVersion: 2", "schemaVersion: 2"],
+    ["title: OpenCode Permission Reviewer", "the shorter title"],
+    ["security:", "the security block"],
+  ].find(([needle]) => !manifest.includes(needle as string));
+  if (missing !== undefined) {
+    throw new Error(`fixtureManifestV2: ${missing[1]} missing`);
+  }
+  if (platform && manifest.split("platform: opencode").length - 1 !== 2) {
+    throw new Error("fixtureManifestV2: the two platform tags missing");
+  }
+
+  return manifest;
 }
 
 export const FIGURE_PATH = "docs/images/result-attribution.svg";

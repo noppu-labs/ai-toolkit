@@ -4,6 +4,7 @@ import {
   MARKETPLACE_ADD_COMMAND,
   pluginInstallHosts,
 } from "./install-methods.ts";
+import { PLATFORMS } from "./platforms.ts";
 
 describe("pluginInstallHosts", () => {
   it("gives Claude Code, the skills CLI and OpenCode for a plugin with a package", () => {
@@ -32,6 +33,17 @@ describe("pluginInstallHosts", () => {
         commands: ["opencode plugin add @noppu-labs/opencode-review"],
       },
     ]);
+  });
+
+  it("labels every host with its platform's label", () => {
+    const hosts = pluginInstallHosts({
+      name: "review",
+      opencodePackage: "@noppu-labs/opencode-review",
+    });
+    expect(hosts).toHaveLength(3);
+    for (const host of hosts) {
+      expect(host.label).toBe(PLATFORMS[host.platform].label);
+    }
   });
 
   it("leaves OpenCode out for a plugin without a package", () => {
