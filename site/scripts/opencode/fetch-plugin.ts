@@ -9,7 +9,7 @@ import {
 import {
   MANIFEST_PATH,
   manifestImages,
-  type RawManifest,
+  type RawSyncedManifest,
   rawSyncedManifestSchema,
   YAML_OPTIONS,
 } from "../../src/lib/page-manifest.ts";
@@ -86,7 +86,7 @@ function readPackageJson(
   return pkg;
 }
 
-function readManifest(name: string, bytes: Uint8Array): RawManifest {
+function readManifest(name: string, bytes: Uint8Array): RawSyncedManifest {
   const result = rawSyncedManifestSchema.safeParse(
     parse(decoder.decode(bytes), YAML_OPTIONS),
   );
@@ -112,7 +112,7 @@ function anchoredPath(
 
 function fetchImages(
   name: string,
-  manifest: RawManifest,
+  manifest: RawSyncedManifest,
   read: (path: string) => Promise<Uint8Array>,
 ): Promise<FetchedImage[]> {
   return Promise.all(

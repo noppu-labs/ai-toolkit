@@ -4,7 +4,7 @@ import reviewerYaml from "@/lib/__fixtures__/opencode-permission-reviewer.toolki
 import type { OpenCodePage } from "@/lib/load-opencode";
 import type { OpenCodePlugin } from "@/lib/opencode";
 import {
-  type RawManifest,
+  type RawSyncedManifest,
   rawSyncedManifestSchema,
   YAML_OPTIONS,
 } from "@/lib/page-manifest";
@@ -22,7 +22,7 @@ function emitted(path: string, width: number, height: number): ImageMetadata {
 
 /** A manifest as the `opencode` collection reads it, with its images resolved. */
 function collectionPage(source: string): OpenCodePage {
-  const raw: RawManifest = rawSyncedManifestSchema.parse(
+  const raw: RawSyncedManifest = rawSyncedManifestSchema.parse(
     parse(source, YAML_OPTIONS),
   );
   const { figure, ...howItWorks } = raw.howItWorks;

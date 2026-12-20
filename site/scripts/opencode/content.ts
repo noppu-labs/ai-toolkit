@@ -6,7 +6,7 @@ import { parse } from "yaml";
 import type { LockEntry, OpenCodeLock } from "../../src/lib/opencode-lock.ts";
 import {
   MANIFEST_PATH,
-  type RawManifest,
+  type RawSyncedManifest,
   rawSyncedManifestSchema,
   YAML_OPTIONS,
 } from "../../src/lib/page-manifest.ts";
@@ -127,7 +127,7 @@ export function checkReleased(lock: OpenCodeLock): string[] {
 /** Each locked plugin with its synced manifest parsed. */
 export function readSyncedPlugins(
   siteDir: string,
-): { name: string; entry: LockEntry; manifest: RawManifest }[] {
+): { name: string; entry: LockEntry; manifest: RawSyncedManifest }[] {
   return Object.entries(readLock(siteDir).plugins).map(([name, entry]) => {
     const text = readFileSync(
       join(contentDir(siteDir, name), MANIFEST_PATH),

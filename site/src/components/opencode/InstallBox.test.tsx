@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import type { InstallHost } from "../../lib/install-methods.ts";
 import { InstallBox } from "./InstallBox.tsx";
 
 const PLUGIN = "opencode-permission-reviewer";
@@ -9,9 +10,10 @@ const V2_COMMAND =
 const V1_COMMAND =
   "bunx @noppu-labs/opencode-permission-reviewer init --host auto --npm --tui --yes";
 
-const TWO_HOSTS: { label: string; commands: string[]; note?: string }[] = [
-  { label: "OpenCode V2", commands: [V2_COMMAND] },
+const TWO_HOSTS: InstallHost[] = [
+  { platform: "opencode", label: "OpenCode V2", commands: [V2_COMMAND] },
   {
+    platform: "opencode",
     label: "OpenCode V1",
     commands: [V1_COMMAND],
     note: "On V1, `opencode plugin` misses the TUI overlay.",
@@ -35,7 +37,13 @@ describe("InstallBox", () => {
     const { container } = await render(
       <InstallBox
         accentClass={ACCENT}
-        hosts={[{ label: "OpenCode V2", commands: [V2_COMMAND] }]}
+        hosts={[
+          {
+            platform: "opencode",
+            label: "OpenCode V2",
+            commands: [V2_COMMAND],
+          },
+        ]}
         plugin={PLUGIN}
       />,
     );
@@ -115,7 +123,13 @@ describe("InstallBox", () => {
     await render(
       <InstallBox
         accentClass={ACCENT}
-        hosts={[{ label: "OpenCode V2", commands: ["first", "second"] }]}
+        hosts={[
+          {
+            platform: "opencode",
+            label: "OpenCode V2",
+            commands: ["first", "second"],
+          },
+        ]}
         plugin={PLUGIN}
       />,
     );
