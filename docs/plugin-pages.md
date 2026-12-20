@@ -77,7 +77,7 @@ fields are trimmed. The limits count characters, and a list's limit counts its i
 | `insideNotes` | Optional, at most 12 entries. Shown under the matching row of What's inside |
 | `insideNotes` key | `<kind>:<name>`, where kind is `skill`, `workflow`, `hook`, `agent`, `command` or `rule`, and name is letters, digits and hyphens |
 | `insideNotes` value | 10 to 260 characters |
-| `security.onYourMachine` | Optional. If `security` is set, `onYourMachine` is required. 1 to 6 items of 3 to 200 characters. Accepted, not shown yet |
+| `security.onYourMachine` | 1 to 6 items of 3 to 200 characters |
 | `faq` | 3 to 8 entries |
 | `faq[].q` | 5 to 120 characters |
 | `faq[].a` | 10 to 400 characters |
@@ -92,9 +92,12 @@ it. The key names the component, for example `workflow:pr-review-stages`. The pa
 note under its row, and a key that names a component the plugin does not ship fails the build
 with the plugin's name and the key.
 
-`security.onYourMachine` lists what the plugin does on a user's machine: hooks it installs,
-processes it starts, files it writes and network it uses. The site accepts it but does not
-show it yet. It is the only security field a copy file can set. The repository link, the
+`security.onYourMachine` is required for a plugin in this repository. It lists what the plugin
+does on a user's machine: hooks it installs, processes it starts, files it writes and network
+it uses. A plugin that does little gets one or two items. Take each item from
+`docs/SECURITY_ASSESSMENT.md`, `docs/ARCHITECTURE.md` or the plugin's README, state it plainly
+and leave out words that reassure. Nothing on the page shows it yet; a later plan adds the
+security panel. It is the only security field a copy file can set. The repository link, the
 scorecard and the verify command are the same for every plugin in this repo, so the site
 supplies them.
 

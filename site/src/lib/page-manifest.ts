@@ -337,7 +337,7 @@ export const inRepoPageSchema = z
     howItWorks: z.object(howItWorksStepsShape).strict(),
     requirements: z.object({ items: list(text(3, 200), 1, 8) }).strict(),
     insideNotes: insideNotesSchema.optional(),
-    security: inRepoSecuritySchema.optional(),
+    security: inRepoSecuritySchema,
     faq: list(faqSchema, 3, 8),
     links: list(linkSchema, 0, 8).optional(),
   })

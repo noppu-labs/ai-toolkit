@@ -90,6 +90,13 @@ requirements:
     - >-
       `node` on `PATH`, for `pr-comments` and for the task-output hook, which matches reliably on
       Claude Code 2.1.176 or later.
+security:
+  onYourMachine:
+    - "On Claude Code, a PreToolUse hook on Bash and Read runs node and denies a call that names a symlinked .output file. It reads no environment variable and writes no file."
+    - "pr-review has the agent read the pull request with gh and fetch it into refs/pr-review/<n> in your clone with git fetch. The scripts make no network request of their own, but git can."
+    - "If a setup is chosen, head-setup.mjs checks out the PR head in your tree or makes a scratch worktree or clone, and the agent then runs the project's install, which runs code from the PR."
+    - "For a pull request over 4,000 lines, pr-chunks.mjs adds two commits and one ref per chunk to your clone, built in a temp-directory index so no branch, index or working tree changes."
+    - "comment-audit writes a report. With --apply it edits comments and makes one commit in your repository, and it does not push."
 faq:
   - q: How does the review plugin relate to investigate?
     a: >-
