@@ -11,7 +11,7 @@ const skillSchema = z.object({
   sourceUrl: z.string().min(1),
 });
 
-const insideSchema = z.object({
+const insideSchema: z.ZodType<PluginInside> = z.object({
   workflows: z.array(
     z.object({
       name: z.string().min(1),
@@ -39,7 +39,7 @@ const insideSchema = z.object({
   rules: z.array(
     z.object({ name: z.string().min(1), path: z.string().min(1) }),
   ),
-}) satisfies z.ZodType<PluginInside>;
+});
 
 const pluginSchema = z.object({
   name: z.string().min(1),
