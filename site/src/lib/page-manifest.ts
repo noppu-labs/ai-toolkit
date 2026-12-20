@@ -322,8 +322,8 @@ export function manifestImages(
 
 /**
  * The prose of a plugin's page, kept in `src/content/plugins/<name>.yaml`. It
- * has no `image`, `install` or `inside`: the site makes the install hosts from
- * the catalog.
+ * has no `image`, `install` or `inside`: the site makes the install hosts and
+ * the inside lists from the catalog.
  */
 export const inRepoPageSchema = z
   .object({

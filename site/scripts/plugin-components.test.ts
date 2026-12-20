@@ -195,6 +195,24 @@ describe("readHooks", () => {
     ]);
   });
 
+  it("reads an event as firing on every tool when any entry has a wildcard matcher", () => {
+    put(
+      "hooks/hooks.json",
+      JSON.stringify({
+        hooks: {
+          PreToolUse: [
+            { matcher: "*", hooks: [] },
+            { matcher: "Bash", hooks: [] },
+          ],
+        },
+      }),
+    );
+
+    expect(readHooks(root, "p")).toEqual([
+      { event: "PreToolUse", matchers: [] },
+    ]);
+  });
+
   it("splits on pipes, trims and deduplicates, and sorts by event", () => {
     put(
       "hooks/hooks.json",

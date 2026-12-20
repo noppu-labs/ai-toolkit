@@ -307,18 +307,23 @@ function readMatchers(
   }
 
   const matchers = new Set<string>();
+  let firesOnEveryTool = false;
 
   for (const raw of entries as unknown[]) {
     const entry = requireHookEntry(raw, event, relPath);
 
     if (entry.matcher !== undefined) {
-      for (const matcher of splitMatcher(entry.matcher, event, relPath)) {
+      const parts = splitMatcher(entry.matcher, event, relPath);
+
+      firesOnEveryTool ||= parts.length === 0;
+
+      for (const matcher of parts) {
         matchers.add(matcher);
       }
     }
   }
 
-  return [...matchers];
+  return firesOnEveryTool ? [] : [...matchers];
 }
 
 export function readHooks(pluginDir: string, dirName: string): HookEntry[] {
