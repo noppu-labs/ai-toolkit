@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, implemented except the Orca plugin and its platform pages, which a later change adds.
+Accepted, implemented.
 Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
 format and the `/opencode/<name>` pages) and [ADR-016](016-plugin-pages-with-authored-copy.md)
 (the second page schema). Builds on [ADR-012](012-astro-for-the-project-website.md).
@@ -96,7 +96,7 @@ The work ships in three plans. The first, the foundation, adds the shared manife
 platform list, the catalog's reading of every component kind and the What's inside section on
 the existing plugin pages. The second moves every plugin to one page template and adds the
 catalogue, the skills page, the security page, the platform pages and the new home. The third
-adds the Orca plugin. A plan is written after the one before it merges.
+added the Orca plugin. A plan is written after the one before it merges.
 
 The platform pages are built: `/opencode` is made from
 `site/src/content/platforms/opencode.yaml` and the plugin model, the footer's Platforms column

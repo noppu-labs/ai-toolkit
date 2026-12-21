@@ -491,7 +491,7 @@ from the lock and every entry that isn't on its release tag.
 
 ## Platform pages
 
-A platform that has its own page, `/opencode` today, gets it from one file:
+A platform that has its own page (`/opencode`, `/orca` and `/claude-code` today) gets it from one file:
 `site/src/content/platforms/<id>.yaml`, where `<id>` is a platform id from
 `site/src/lib/platforms.ts`. `site/src/pages/[platform].astro` builds a page for each file.
 The cards on the page come from the plugin model, so the file holds only the words around
@@ -525,12 +525,26 @@ out, with the numbering closing up:
 To add a platform page:
 
 1. Give the platform a `pagePath` of `/<id>` in `site/src/lib/platforms.ts`. The footer's
-   Platforms column and the plugin pages' "More for <label>" links follow from it.
-2. Write `site/src/content/platforms/<id>.yaml`.
+   Platforms column and the plugin pages' "More for <label>" links follow from it. Its `logo`
+   is optional.
+2. Write `site/src/content/platforms/<id>.yaml`. Do this in the same change as step 1: the
+   build fails when one exists without the other.
 3. Build. The build fails, naming the id, when the file has no registry `pagePath` or the
    registry has a `pagePath` and no file, when the `pagePath` is not `/<id>`, and when `<id>`
    is a path another page or the Worker owns: `api`, `plugins`, `privacy`, `security`,
    `skills` or `tools` (`RESERVED_PATHS`).
+
+### Logos
+
+Each platform's `logo` is drawn as its owner publishes it, with only a `<title>` added:
+
+- `site/public/platforms/claude-code.svg` is the Claude mark from `https://claude.ai/favicon.svg`.
+- `site/public/platforms/orca.svg` is Orca's mark from `https://orca.dev/logo.svg`. It is white,
+  so it sits on a `#0a0a0a` rounded square, the way Orca's app icon shows it.
+- `site/public/platforms/opencode.svg` is OpenCode's mark, added with the OpenCode page.
+
+The marks belong to their owners and are shown to name the platform, not to suggest an
+endorsement. Take a logo down, and drop the platform's `logo`, if its owner asks.
 
 ## Version 1
 
