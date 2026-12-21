@@ -103,7 +103,7 @@ graph TB
 | `fuzz` workflow | Same triggers, plus a weekly run | The property tests at 1,000 runs each, 10,000 on the weekly run |
 | `release` workflow | Runs on a push to `main` that changes a `plugin.json` or a `packages/*/package.json`, and by hand for one existing tag | Creates tags and GitHub releases, signs attestations, publishes to npm |
 | `backfill-release-assets` workflow | Run by hand | Builds and attests a tarball for a release that has none |
-| `plugin-sync` workflow | Daily, and by hand | Copies the plugin pages from other repositories and opens a pull request with them. It reads each plugin's version from the npm registry, or from the redirect of `github.com/<repo>/releases/latest` when the plugin has no npm package; it also reads files from raw.githubusercontent.com and a manifest's Best Practices project from `www.bestpractices.dev` |
+| `plugin-sync` workflow | Daily, and by hand | Copies the plugin pages from other repositories and opens a pull request with them. It reads versions from npm or the `releases/latest` redirect on github.com, files from raw.githubusercontent.com, and Best Practices projects from `www.bestpractices.dev` |
 | `preview-checks` workflow | Runs when Cloudflare's check on a pull request completes | Tests the Cloudflare preview and posts a commit status |
 | `scorecard` workflow | Weekly, on pushes to `main`, and when branch protection changes | Runs OpenSSF Scorecard and uploads the result to code scanning |
 | CodeQL | GitHub's default setup, for Actions, JavaScript/TypeScript and Python | Posts a check on pull requests and alerts in code scanning |
