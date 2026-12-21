@@ -122,10 +122,8 @@ async function assertBestPractices(
     actual = await bestPracticesRepoUrl(id, fetcher);
   } catch (error) {
     throw new Error(
-      `${name}: security.bestPractices: ${(error as Error).message}`,
-      {
-        cause: error,
-      },
+      `${name}: security.bestPractices: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
   if (normalizeRepoUrl(actual) !== normalizeRepoUrl(expected)) {

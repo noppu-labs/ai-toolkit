@@ -250,7 +250,7 @@ export function releaseWithoutNpm(
 /** A fetcher that fails the test when the sync asks npm for anything. */
 export function withoutNpm(world: World): typeof fetch {
   return ((input: string | URL | Request): Promise<Response> => {
-    if (String(input).startsWith("https://registry.npmjs.org")) {
+    if (new URL(String(input)).hostname === "registry.npmjs.org") {
       return Promise.reject(new Error(`npm was asked for ${String(input)}`));
     }
     return world.fetcher(input);

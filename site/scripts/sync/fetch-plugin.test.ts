@@ -252,10 +252,6 @@ describe("fetchPlugin without an npm package", () => {
     expect("package" in entry).toBe(false);
   });
 
-  it("never asks npm", async () => {
-    await expect(run(shipped())).resolves.toBeDefined();
-  });
-
   it("rejects a package.json with another name", async () => {
     const world = shipped({
       "package.json": JSON.stringify({

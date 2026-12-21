@@ -70,9 +70,30 @@ describe("latestReleaseTag", () => {
     expect(calls).toEqual([[url, { redirect: "manual" }]]);
   });
 
+  const tagUrl = (tag: string): string =>
+    `https://github.com/${repo}/releases/tag/${tag}`;
+
   it.each([
-    ["a 404", { body: "", status: 404 }, 404],
-    ["a 200", { body: "page", status: 200 }, 200],
+    [
+      "a 404",
+      { body: "", status: 404 },
+      `${repo}: no published GitHub release (404)`,
+    ],
+    [
+      "a 200",
+      { body: "page", status: 200 },
+      `${repo}: no published GitHub release (200)`,
+    ],
+    [
+      "a 301",
+      { body: "", status: 301 },
+      `${repo}: github.com answered 301; has the repo moved?`,
+    ],
+    [
+      "a 308",
+      { body: "", status: 308 },
+      `${repo}: github.com answered 308; has the repo moved?`,
+    ],
     [
       "a redirect to the releases list",
       {
@@ -80,25 +101,54 @@ describe("latestReleaseTag", () => {
         status: 302,
         headers: { location: `https://github.com/${repo}/releases` },
       },
-      302,
+      `${repo}: latest release redirected to https://github.com/${repo}/releases`,
     ],
     [
       "a redirect to a tag that is not a version",
+      { body: "", status: 302, headers: { location: tagUrl("nightly") } },
+      `${repo}: latest release tag nightly is not vX.Y.Z`,
+    ],
+    [
+      "a redirect for another repo",
       {
         body: "",
         status: 302,
         headers: {
-          location: `https://github.com/${repo}/releases/tag/nightly`,
+          location: "https://github.com/other/repo/releases/tag/v1.0.0",
         },
       },
-      302,
+      `${repo}: latest release redirected to https://github.com/other/repo/releases/tag/v1.0.0`,
     ],
-    ["a redirect with no location", { body: "", status: 302 }, 302],
-  ])("throws for %s", async (_label, reply, status) => {
+    [
+      "a redirect to another host",
+      {
+        body: "",
+        status: 302,
+        headers: {
+          location: `https://example.com/${repo}/releases/tag/v1.0.0`,
+        },
+      },
+      `${repo}: latest release redirected to https://example.com/${repo}/releases/tag/v1.0.0`,
+    ],
+    [
+      "a tag that contains the tag path",
+      {
+        body: "",
+        status: 302,
+        headers: { location: tagUrl("x/releases/tag/v1.0.0") },
+      },
+      `${repo}: latest release tag x/releases/tag/v1.0.0 is not vX.Y.Z`,
+    ],
+    [
+      "a redirect with no location",
+      { body: "", status: 302 },
+      `${repo}: latest release redirected to no location`,
+    ],
+  ])("throws for %s", async (_label, reply, message) => {
     const world = newWorld();
     world.routes.set(url, reply);
     await expect(latestReleaseTag(repo, world.fetcher)).rejects.toThrow(
-      `${repo}: no published GitHub release (${status})`,
+      message,
     );
   });
 });
@@ -196,7 +246,17 @@ describe("bestPracticesRepoUrl", () => {
     const world = newWorld();
     setBestPractices(world, 17318, undefined);
     await expect(bestPracticesRepoUrl(17318, world.fetcher)).rejects.toThrow(
-      "repo_url",
+      "Best Practices project 17318 has no repo_url",
+    );
+  });
+
+  it("throws when repo_url is not a string", async () => {
+    const world = newWorld();
+    world.routes.set("https://www.bestpractices.dev/projects/17318.json", {
+      body: JSON.stringify({ repo_url: 7 }),
+    });
+    await expect(bestPracticesRepoUrl(17318, world.fetcher)).rejects.toThrow(
+      "Best Practices project 17318 has no repo_url",
     );
   });
 });

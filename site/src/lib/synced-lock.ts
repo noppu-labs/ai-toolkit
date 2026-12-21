@@ -10,11 +10,6 @@ const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const repo = z.string().regex(REPO_PATTERN);
 const packageName = z.string().min(1);
 
-/** What the sync reads for each plugin: where it lives and, when npm publishes it, its package. */
-export const lockSourceSchema = z
-  .object({ repo, package: packageName.optional() })
-  .loose();
-
 export const lockEntrySchema = z
   .object({
     repo,
@@ -26,6 +21,16 @@ export const lockEntrySchema = z
     ref: z.string().min(1).optional(),
     files: z.record(z.string().min(1), z.string().regex(SHA256_PATTERN)),
   })
+  .strict();
+
+/**
+ * What the sync reads for each plugin: where it lives and, when npm publishes it, its package.
+ * A synced lock is read through the same schema, so the fields of a full entry are allowed too;
+ * unknown keys are not, so a misspelled `package` fails instead of dropping the npm source.
+ */
+export const lockSourceSchema = lockEntrySchema
+  .partial()
+  .required({ repo: true })
   .strict();
 
 function lockOf<E extends z.ZodType>(

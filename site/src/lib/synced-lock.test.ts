@@ -66,4 +66,26 @@ describe("lockSourcesSchema", () => {
     };
     expect(lockSourcesSchema.parse(sources)).toEqual(sources);
   });
+
+  it("accepts a repo alone, for a plugin released on GitHub only", () => {
+    const sources = {
+      lockfileVersion: 1,
+      plugins: { "orca-x": { repo: "noppu-labs/orca-x" } },
+    };
+    expect(lockSourcesSchema.parse(sources)).toEqual(sources);
+  });
+
+  it("rejects a misspelled key instead of dropping the package", () => {
+    expect(() =>
+      lockSourcesSchema.parse({
+        lockfileVersion: 1,
+        plugins: {
+          "opencode-x": {
+            repo: "noppu-labs/opencode-x",
+            pakage: "@noppu-labs/opencode-x",
+          },
+        },
+      }),
+    ).toThrow();
+  });
 });
