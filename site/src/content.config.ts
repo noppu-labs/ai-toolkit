@@ -8,11 +8,7 @@ import { buildCatalog } from "../scripts/build-catalog.ts";
 import { splitFrontmatter } from "../scripts/frontmatter.ts";
 import { CATALOG_ID, catalogSchema } from "./lib/catalog-schema.ts";
 import { inRepoPageSchema, syncedManifestSchema } from "./lib/page-manifest.ts";
-import {
-  checkPlatformPages,
-  type PlatformPageCopy,
-  platformPageSchema,
-} from "./lib/platform-page.ts";
+import { checkedLoader, platformPageSchema } from "./lib/platform-page.ts";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -94,22 +90,10 @@ const plugins = defineCollection({
  * Each platform's page copy, keyed by the platform id (`opencode`). The loader checks the ids and
  * copies against the platform registry once the files are read, so a bad file fails the build.
  */
-const platformsGlob = glob({
-  pattern: "*.yaml",
-  base: "./src/content/platforms",
-});
 const platforms = defineCollection({
-  loader: {
-    name: "platform-pages",
-    load: async (context: LoaderContext): Promise<void> => {
-      await platformsGlob.load(context);
-      const copies: Record<string, PlatformPageCopy> = {};
-      for (const [id, entry] of context.store.entries()) {
-        copies[id] = platformPageSchema.parse(entry.data);
-      }
-      checkPlatformPages(Object.keys(copies), copies);
-    },
-  },
+  loader: checkedLoader(
+    glob({ pattern: "*.yaml", base: "./src/content/platforms" }),
+  ),
   schema: platformPageSchema,
 });
 

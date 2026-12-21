@@ -1,7 +1,9 @@
+import type { Loader, LoaderContext } from "astro/loaders";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import opencodeYaml from "../content/platforms/opencode.yaml?raw";
 import {
+  checkedLoader,
   checkPlatformPages,
   type PlatformPageCopy,
   platformPageSchema,
@@ -77,7 +79,7 @@ describe("checkPlatformPages", () => {
         orca: copy,
         opencode: OPENCODE,
       }),
-    ).toThrow(/"orca".*does not load skills/);
+    ).toThrow(/"orca": has a skills block, but Orca does not load skills/);
   });
 });
 
@@ -86,5 +88,49 @@ describe("RESERVED_PATHS", () => {
     for (const id of PLATFORM_IDS) {
       expect(RESERVED_PATHS.map(String)).not.toContain(id);
     }
+  });
+});
+
+describe("checkedLoader", () => {
+  function contextWith(entries: Record<string, unknown>): LoaderContext {
+    return {
+      store: {
+        entries: () =>
+          Object.entries(entries).map(([id, data]) => [id, { data }]),
+      },
+    } as unknown as LoaderContext;
+  }
+
+  function innerLoader(onLoad: () => Promise<void>): Loader {
+    return { name: "inner", load: onLoad };
+  }
+
+  it("resolves for a valid store", async () => {
+    const loader = checkedLoader(innerLoader(async () => {}));
+
+    await expect(
+      loader.load(contextWith({ opencode: OPENCODE })),
+    ).resolves.toBeUndefined();
+  });
+
+  it("rejects naming a reserved id", async () => {
+    const loader = checkedLoader(innerLoader(async () => {}));
+
+    await expect(
+      loader.load(contextWith({ opencode: OPENCODE, plugins: OPENCODE })),
+    ).rejects.toThrow(/"plugins"/);
+  });
+
+  it("awaits the inner loader before checking", async () => {
+    const entries: Record<string, unknown> = {};
+    const loader = checkedLoader(
+      innerLoader(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+        entries.opencode = OPENCODE;
+      }),
+    );
+
+    await expect(loader.load(contextWith(entries))).resolves.toBeUndefined();
   });
 });

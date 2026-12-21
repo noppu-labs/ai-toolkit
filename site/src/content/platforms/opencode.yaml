@@ -8,7 +8,7 @@ seo:
     toolkit's review and investigate skills.
 chip: OpenCode plugins · noppu-labs
 tagline: >-
-  Two plugins built for OpenCode: a reviewer that answers permission prompts, so runs go on
+  Plugins built for OpenCode: a reviewer that answers permission prompts, so runs go on
   without you, and a prompt-cache manager that makes long sessions cheaper. The toolkit's review
   and investigate skills come along too. Each one installs with `opencode plugin add`.
 card: >-

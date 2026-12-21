@@ -1,3 +1,4 @@
+import type { Loader, LoaderContext } from "astro/loaders";
 import { z } from "astro/zod";
 import { list, text } from "./manifest-fields.ts";
 import { seoV2Schema } from "./page-manifest.ts";
@@ -105,4 +106,19 @@ export function checkPlatformPages(
   if (problems.length > 0) {
     throw new Error(problems.join("; "));
   }
+}
+
+/** Runs `inner`, then checks what it stored, so a bad platform file fails the build. */
+export function checkedLoader(inner: Loader): Loader {
+  return {
+    name: "platform-pages",
+    load: async (context: LoaderContext): Promise<void> => {
+      await inner.load(context);
+      const copies: Record<string, PlatformPageCopy> = {};
+      for (const [id, entry] of context.store.entries()) {
+        copies[id] = platformPageSchema.parse(entry.data);
+      }
+      checkPlatformPages(Object.keys(copies), copies);
+    },
+  };
 }
