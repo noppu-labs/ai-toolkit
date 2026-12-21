@@ -3,7 +3,7 @@ import { githubRepoUrl, npmPackageUrl } from "./opencode.ts";
 import type { SitePluginBase } from "./site-plugins.ts";
 
 /** The organization node noppu.com publishes, referenced by its `@id` so both sites describe one entity. */
-const NOPPU_LABS = {
+export const NOPPU_LABS = {
   "@type": "Organization",
   "@id": "https://noppu.com/#organization",
   name: "Noppu Labs",

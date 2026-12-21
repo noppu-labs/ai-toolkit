@@ -24,7 +24,10 @@ import type {
   SitePlugin,
   SyncedSitePlugin,
 } from "../../src/lib/site-plugins.ts";
-import { softwareApplicationJsonLd } from "../../src/lib/structured-data.ts";
+import {
+  NOPPU_LABS,
+  softwareApplicationJsonLd,
+} from "../../src/lib/structured-data.ts";
 import { type OpenedPage, openPage, settle } from "./browser.ts";
 import { CATALOG, distSitePlugins } from "./site-model.ts";
 
@@ -39,14 +42,6 @@ const IN_REPO: InRepoSitePlugin[] = PLUGINS.filter(
 const SYNCED: SyncedSitePlugin<RawSyncedManifest>[] = PLUGINS.filter(
   (plugin) => plugin.source === "synced",
 );
-const NOPPU_LABS = {
-  "@type": "Organization",
-  "@id": "https://noppu.com/#organization",
-  name: "Noppu Labs",
-  url: "https://noppu.com/",
-  sameAs: ["https://github.com/noppu-labs"],
-};
-
 /** The file name an island loads its component from, without the build's hash. */
 function componentName(url: string | null): string | undefined {
   return url?.split("/").at(-1)?.split(".")[0];
@@ -227,7 +222,12 @@ describe.each(PLUGINS)(
       expect(
         await section.getByText("has not published provenance details").count(),
       ).toBe(security.declared ? 0 : 1);
-      expect(security.declared || links.length === 2).toBe(true);
+      const expectedLinks =
+        2 +
+        (security.scorecardUrl === undefined ? 0 : 1) +
+        (security.bestPractices === undefined ? 0 : 2);
+
+      expect(links).toHaveLength(expectedLinks);
     });
 
     it("has every host's commands in the install box, only the first host's shown", async () => {

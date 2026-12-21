@@ -4,6 +4,7 @@ import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
+  NOPPU_LABS,
   softwareApplicationJsonLd,
   websiteJsonLd,
 } from "./structured-data.ts";
@@ -67,14 +68,6 @@ describe("breadcrumbJsonLd", () => {
     expect(listItems(text)[0]?.name).toBe(name);
   });
 });
-
-const NOPPU_LABS = {
-  "@type": "Organization",
-  "@id": "https://noppu.com/#organization",
-  name: "Noppu Labs",
-  url: "https://noppu.com/",
-  sameAs: ["https://github.com/noppu-labs"],
-};
 
 function pluginNamed(name: string): SitePlugin {
   const found = FIXTURE_SITE_PLUGINS.find((plugin) => plugin.name === name);
