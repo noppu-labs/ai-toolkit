@@ -8,21 +8,20 @@ import {
   Requirements,
 } from "../../components/opencode/PluginSections.tsx";
 import { PluginLinkList } from "../../components/PluginLinkList.tsx";
+import { PluginHero } from "../../components/plugins/PluginHero.tsx";
 import { PluginInside } from "../../components/plugins/PluginInside.tsx";
-import { PluginPageHero } from "../../components/plugins/PluginPageHero.tsx";
 import Base from "../../layouts/Base.astro";
 import { type CatalogSkill, catalogSkills } from "../../lib/catalog.ts";
 import { pluginInstallHosts } from "../../lib/install-methods.ts";
 import { loadCatalog } from "../../lib/load-catalog.ts";
 import { loadPluginPages } from "../../lib/load-plugin-pages.ts";
-import { npmPackageUrl } from "../../lib/opencode.ts";
+import { loadSitePlugins } from "../../lib/load-site-plugins.ts";
 import type { InRepoPageCopy } from "../../lib/page-manifest.ts";
 import { pluginHead } from "../../lib/pages.ts";
 import { morePluginRows, type PluginPage } from "../../lib/plugin-pages.ts";
 import { pluginColorClass } from "../../lib/plugins.ts";
-import { pluginSourceUrl } from "../../lib/repo.ts";
 import { PLUGINS_PATH } from "../../lib/site.ts";
-import { entryChips } from "../../lib/site-plugins.ts";
+import type { SitePlugin } from "../../lib/site-plugins.ts";
 
 interface Props {
   page: PluginPage<InRepoPageCopy>;
@@ -47,28 +46,23 @@ const name: string = plugin.name;
 const accentClass: string = pluginColorClass(name);
 const { plugins }: Catalog = await loadCatalog();
 const skills: CatalogSkill[] = catalogSkills([plugin]);
+const sitePlugin: SitePlugin | undefined = (await loadSitePlugins()).find(
+  (candidate) => candidate.name === name,
+);
+if (sitePlugin === undefined) {
+  throw new Error(`no site plugin named ${name}`);
+}
 ---
 
 <Base head={pluginHead(page)} sectionBase="/">
-  <PluginPageHero
-    accentClass={accentClass}
-    chips={entryChips(plugin)}
-    name={name}
-    packageUrl={plugin.opencodePackage === undefined
-      ? undefined
-      : npmPackageUrl(plugin.opencodePackage)}
-    sourceUrl={pluginSourceUrl(name)}
-    tagline={copy.tagline}
-    title={copy.title}
-    version={plugin.version}
-  >
+  <PluginHero plugin={sitePlugin} tagline={copy.tagline}>
     <InstallBox
       client:idle
       accentClass={accentClass}
       hosts={pluginInstallHosts(plugin)}
       plugin={name}
     />
-  </PluginPageHero>
+  </PluginHero>
   <Highlights
     accentClass={accentClass}
     eyebrow="01 — What it does"

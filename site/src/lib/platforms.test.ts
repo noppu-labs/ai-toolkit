@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isPlatformId, PLATFORM_IDS, PLATFORMS } from "./platforms.ts";
+import {
+  isPlatformId,
+  PLATFORM_IDS,
+  PLATFORMS,
+  platformsWithPages,
+} from "./platforms.ts";
 
 describe("PLATFORMS", () => {
   it("has an entry for every id, keyed by its own id", () => {
@@ -22,5 +27,24 @@ describe("isPlatformId", () => {
 
   it.each(["OpenCode", "", undefined, 1])("rejects %j", (value) => {
     expect(isPlatformId(value)).toBe(false);
+  });
+});
+
+describe("platformsWithPages", () => {
+  it("gives the platforms that have a page, in registry order", () => {
+    expect(platformsWithPages().map((platform) => platform.id)).toEqual([
+      "opencode",
+    ]);
+  });
+
+  it("keeps only those among the given ids", () => {
+    expect(platformsWithPages(["claude-code", "opencode"])).toEqual([
+      PLATFORMS.opencode,
+    ]);
+    expect(platformsWithPages(["claude-code", "orca"])).toEqual([]);
+  });
+
+  it("follows the registry's order, not the given one", () => {
+    expect(platformsWithPages(["opencode", "opencode"])).toHaveLength(1);
   });
 });

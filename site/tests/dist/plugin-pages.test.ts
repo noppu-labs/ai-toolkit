@@ -218,6 +218,7 @@ describe.each(PAGES)(
 
     it("links the plugin list from its breadcrumb", async () => {
       expect(await hrefsOf('nav[aria-label="Breadcrumb"] a')).toEqual([
+        "/",
         PLUGINS_PATH,
       ]);
     });

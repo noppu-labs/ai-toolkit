@@ -99,16 +99,57 @@ function Group({
   );
 }
 
-export function PluginInside({
-  eyebrow,
+interface SyncedItem {
+  label: string;
+  title: string;
+  body: string;
+}
+
+type PluginInsideProps =
+  | {
+      eyebrow: string;
+      plugin: PluginEntry;
+      skills: readonly CatalogSkill[];
+      /** Notes by component id, such as `workflow:pr-review-stages`. */
+      notes: Readonly<Record<string, string>>;
+      items?: undefined;
+    }
+  | {
+      eyebrow: string;
+      /** A synced plugin's own list; it replaces the component groups. */
+      items: readonly SyncedItem[];
+    };
+
+function SyncedRows({ items }: { items: readonly SyncedItem[] }): ReactElement {
+  return (
+    <ul className={cn("mt-6 md:mt-8", ROW_LIST_CLASS)}>
+      {items.map((item) => (
+        <li
+          className="flex flex-col gap-0.75 border-edge px-3 py-2.5 not-last:border-b-2 md:gap-1 md:px-4 md:py-3"
+          key={item.title}
+        >
+          <span className="font-mono text-xs font-bold tracking-[0.08em] uppercase">
+            {item.label}
+          </span>
+          <span className={ROW_NAME_CLASS}>
+            <InlineText text={item.title} />
+          </span>
+          <span className={`${ROW_TEXT_CLASS} [&_code]:font-bold`}>
+            <InlineText text={item.body} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ComponentGroups({
   plugin,
   skills,
   notes,
 }: {
-  eyebrow: string;
   plugin: PluginEntry;
   skills: readonly CatalogSkill[];
-  /** Notes by component id, such as `workflow:pr-review-stages`. */
   notes: Readonly<Record<string, string>>;
 }): ReactElement {
   const skillNotes = Object.fromEntries(
@@ -120,12 +161,7 @@ export function PluginInside({
   );
 
   return (
-    <PluginSection
-      className="scroll-mt-header"
-      eyebrow={eyebrow}
-      heading="What's inside"
-      id={INSIDE_ID}
-    >
+    <>
       <Group heading="Skills" id={SKILLS_ID}>
         <SkillRows className="mt-3" notes={skillNotes} skills={skills} />
       </Group>
@@ -154,6 +190,28 @@ export function PluginInside({
           </ul>
         </Group>
       ))}
+    </>
+  );
+}
+
+/** What a plugin ships: component groups for an in-repo plugin, the manifest's rows for a synced one. */
+export function PluginInside(props: PluginInsideProps): ReactElement {
+  return (
+    <PluginSection
+      className="scroll-mt-header"
+      eyebrow={props.eyebrow}
+      heading="What's inside"
+      id={INSIDE_ID}
+    >
+      {props.items === undefined ? (
+        <ComponentGroups
+          notes={props.notes}
+          plugin={props.plugin}
+          skills={props.skills}
+        />
+      ) : (
+        <SyncedRows items={props.items} />
+      )}
     </PluginSection>
   );
 }

@@ -11,6 +11,8 @@ export interface Platform {
   id: PlatformId;
   label: string;
   tagLabel: string;
+  /** The platform's own page, when it has one. */
+  pagePath?: string;
 }
 
 export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
@@ -24,10 +26,22 @@ export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
     label: "skills CLI",
     tagLabel: "Other agents (skills CLI)",
   },
-  opencode: { id: "opencode", label: "OpenCode", tagLabel: "OpenCode" },
+  opencode: {
+    id: "opencode",
+    label: "OpenCode",
+    tagLabel: "OpenCode",
+    pagePath: "/opencode",
+  },
   orca: { id: "orca", label: "Orca", tagLabel: "Orca" },
 };
 
 export function isPlatformId(value: unknown): value is PlatformId {
   return PLATFORM_IDS.some((id) => id === value);
+}
+
+/** The platforms that have a page, in registry order; with `ids`, only those among them. */
+export function platformsWithPages(ids?: readonly PlatformId[]): Platform[] {
+  return PLATFORM_IDS.filter((id) => ids === undefined || ids.includes(id))
+    .map((id) => PLATFORMS[id])
+    .filter((platform) => platform.pagePath !== undefined);
 }
