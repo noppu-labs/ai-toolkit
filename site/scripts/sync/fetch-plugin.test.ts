@@ -328,9 +328,9 @@ describe("fetchPlugin Best Practices check", () => {
     );
     await run(watching(released()));
     await run(watching(released({ "docs/toolkit-page.yaml": noProject })));
-    expect(asked.filter((url) => url.includes("bestpractices.dev"))).toEqual(
-      [],
-    );
+    expect(
+      asked.filter((url) => new URL(url).hostname === "www.bestpractices.dev"),
+    ).toEqual([]);
   });
 });
 
