@@ -121,6 +121,7 @@ describe("pageHead", () => {
         jsonLd: [
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
+            { name: "Skills", path: "/skills" },
             { name: "laravel", path: "/plugins/laravel" },
             { name: "laravel-dtos", path: "/skills/laravel-dtos" },
           ]),

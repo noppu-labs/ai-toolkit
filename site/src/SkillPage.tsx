@@ -78,6 +78,7 @@ export function SkillPage({
     <div className="mx-auto max-w-200 px-4 pt-8 pb-14 sm:px-6 md:pt-14 md:pb-22">
       <Breadcrumb
         crumbs={[
+          { label: "Home", href: "/" },
           { label: "Skills", href: SKILLS_PATH },
           { label: skill.plugin, href: pluginPath(skill.plugin) },
           { label: skill.name },

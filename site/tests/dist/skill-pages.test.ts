@@ -187,12 +187,12 @@ describe.each(PAGES)(
       expect(canonical).not.toMatch(/\.html$/);
     });
 
-    it("links back to the catalog and to the plugin's skills", async () => {
+    it("links back to home, the catalog and the plugin's skills", async () => {
       const hrefs = await opened.page
         .locator('nav[aria-label="Breadcrumb"] a')
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-      expect(hrefs).toEqual([SKILLS_PATH, pluginPath(skill.plugin)]);
+      expect(hrefs).toEqual(["/", SKILLS_PATH, pluginPath(skill.plugin)]);
     });
 
     it("links the plugin's other skills, in catalog order", async () => {

@@ -137,6 +137,7 @@ export function pageHead(page: SitePage): PageHead {
     jsonLd: [
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
+        { name: "Skills", path: SKILLS_PATH },
         {
           name: skill.plugin,
           path: pluginPath(skill.plugin),
