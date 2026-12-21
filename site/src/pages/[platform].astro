@@ -1,0 +1,112 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import {
+  AuthoredSections,
+  PlatformCards,
+  PlatformOutro,
+  PlatformSkills,
+} from "../components/platforms/PlatformBlocks.tsx";
+import { PlatformHero } from "../components/platforms/PlatformHero.tsx";
+import type { PluginCardProps } from "../components/plugins/PluginCard.tsx";
+import Base from "../layouts/Base.astro";
+import type { CatalogSkill } from "../lib/catalog.ts";
+import type { OpenCodePage } from "../lib/load-opencode.ts";
+import { loadSitePlugins } from "../lib/load-site-plugins.ts";
+import { platformHead } from "../lib/pages.ts";
+import {
+  alsoOn,
+  builtFor,
+  platformCommand,
+  skillsOn,
+  type VisibleBlock,
+  visibleBlocks,
+} from "../lib/platform-pages.ts";
+import {
+  isPlatformId,
+  PLATFORMS,
+  type Platform,
+  type PlatformId,
+} from "../lib/platforms.ts";
+import { pluginCardProps } from "../lib/plugin-card.ts";
+import type { SitePlugin } from "../lib/site-plugins.ts";
+
+interface Props {
+  id: PlatformId;
+  copy: CollectionEntry<"platforms">["data"];
+}
+
+// The collection's loader has already checked each id against the platform registry
+// and the reserved top-level paths, so a bad file fails the build before this runs.
+export async function getStaticPaths(): Promise<
+  { params: { platform: string }; props: Props }[]
+> {
+  const entries = await getCollection("platforms");
+
+  return entries.map((entry) => {
+    if (!isPlatformId(entry.id)) {
+      throw new Error(`platform page "${entry.id}" is not a platform id`);
+    }
+
+    return {
+      params: { platform: entry.id },
+      props: { id: entry.id, copy: entry.data },
+    };
+  });
+}
+
+const { id, copy }: Props = Astro.props;
+const platform: Platform = PLATFORMS[id];
+const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
+const builtForCards: PluginCardProps[] = builtFor(plugins, id).map(
+  (plugin) => ({
+    ...pluginCardProps(plugin),
+    command: platformCommand(plugin, id),
+  }),
+);
+const alsoOnCards: PluginCardProps[] = alsoOn(plugins, id).map(pluginCardProps);
+const skills: CatalogSkill[] = skillsOn(plugins, id);
+const blocks: VisibleBlock[] = visibleBlocks(copy.blocks, platform.label, {
+  "built-for": builtForCards.length,
+  "also-on": alsoOnCards.length,
+  skills: skills.length,
+});
+---
+
+<Base head={platformHead(id, copy)} sectionBase="/">
+  <PlatformHero
+    accentClass={builtForCards[0]?.accentClass ?? "bg-main"}
+    chip={copy.chip}
+    label={platform.label}
+    tagline={copy.tagline}
+    title={copy.title}
+  />
+  <AuthoredSections sections={copy.sections ?? []} />
+  {blocks.map((block) =>
+    block.kind === "built-for" ? (
+      <PlatformCards
+        client:idle
+        cards={builtForCards}
+        eyebrow={block.eyebrow}
+        heading={block.heading}
+        lede={block.lede}
+      />
+    ) : block.kind === "also-on" ? (
+      <PlatformCards
+        cards={alsoOnCards}
+        eyebrow={block.eyebrow}
+        heading={block.heading}
+        lede={block.lede}
+      />
+    ) : (
+      <PlatformSkills
+        eyebrow={block.eyebrow}
+        heading={block.heading}
+        lede={block.lede}
+        skills={skills}
+      />
+    ),
+  )}
+  {copy.outro === undefined ? null : (
+    <PlatformOutro linkLabel={copy.outro.linkLabel} text={copy.outro.text} />
+  )}
+</Base>

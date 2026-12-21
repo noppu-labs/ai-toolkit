@@ -15,11 +15,6 @@ const CURRENT_PAGE_CASES: readonly {
   not: readonly string[];
 }[] = [
   {
-    label: "OpenCode",
-    current: ["/opencode", "/opencode/x"],
-    not: ["/", "/opencodes", "/skills/deep"],
-  },
-  {
     label: "Plugins",
     current: ["/plugins", "/plugins/review"],
     not: ["/pluginsx", "/"],
@@ -146,20 +141,17 @@ describe("SiteHeader on wide screens", () => {
     expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/security"]);
   });
 
-  it.each(["", "/"] as const)(
-    "links the OpenCode hub with the section base %j",
-    async (sectionBase) => {
-      renderHeader({ sectionBase });
+  it("has no OpenCode link: the footer lists the platform pages", async () => {
+    renderHeader();
 
-      await expect
-        .element(
-          page
-            .getByRole("navigation", { name: "Main" })
-            .getByRole("link", OPENCODE_LINK),
-        )
-        .toHaveAttribute("href", "/opencode");
-    },
-  );
+    await expect
+      .element(
+        page
+          .getByRole("navigation", { name: "Main" })
+          .getByRole("link", OPENCODE_LINK),
+      )
+      .not.toBeInTheDocument();
+  });
 
   it.each(
     CURRENT_PAGE_CASES.flatMap(({ label, current, not }) => [
@@ -248,7 +240,7 @@ describe("SiteHeader on wide screens", () => {
         .element(
           page
             .getByRole("navigation", { name: "Main" })
-            .getByRole("link", OPENCODE_LINK),
+            .getByRole("link", { name: "Security", exact: true }),
         )
         .toBeVisible();
 
@@ -269,7 +261,7 @@ describe("SiteHeader on wide screens", () => {
       page.getByRole("button", { name: "Switch to dark theme" }).element(),
       page.getByRole("link", { name: "GitHub" }).element(),
     ];
-    expect(controls).toHaveLength(7);
+    expect(controls).toHaveLength(6);
     for (const control of controls) {
       expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     }
@@ -328,9 +320,8 @@ describe("SiteHeader on phones", () => {
     ).toEqual([
       ["01Install", "#install"],
       ["02Plugins", "/plugins"],
-      ["03OpenCode", "/opencode"],
-      ["04Skills", "/skills"],
-      ["05Security", "/security"],
+      ["03Skills", "/skills"],
+      ["04Security", "/security"],
     ]);
     for (const link of links) {
       expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(56);

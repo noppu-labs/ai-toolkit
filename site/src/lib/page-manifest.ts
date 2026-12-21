@@ -163,7 +163,7 @@ type SyncedV2<H extends z.ZodType, F extends z.ZodType> = z.output<
   SyncedV2Schema<H, F>
 >;
 
-const seoV2Schema = z
+export const seoV2Schema = z
   // The site appends " · AI Toolkit" (13 characters), and search results cut a title at roughly 60.
   .object({ title: text(10, 47), description: text(70, 160) })
   .strict();

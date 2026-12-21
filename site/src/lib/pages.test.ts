@@ -6,12 +6,14 @@ import type { SocialImage } from "./head.ts";
 import {
   HOME_HEAD,
   pageHead,
+  platformHead,
   pluginHead,
   SECURITY_HEAD,
   SKILLS_HEAD,
   skillPages,
   skillsLede,
 } from "./pages.ts";
+import type { PlatformPageCopy } from "./platform-page.ts";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
@@ -206,5 +208,41 @@ describe("pluginHead", () => {
         [plugin.name, `https://toolkit.noppu.com/plugins/${plugin.name}`],
       ]);
     }
+  });
+});
+
+describe("platformHead", () => {
+  const copy: PlatformPageCopy = {
+    title: "Plugins for OpenCode.",
+    seo: {
+      title: "Plugins for OpenCode",
+      description:
+        "Plugins from Noppu Labs for OpenCode: a permission reviewer, a prompt-cache manager, and the toolkit's skills.",
+    },
+    chip: "OpenCode plugins",
+    tagline: "Plugins built for OpenCode, installed with one command.",
+    card: "Unattended runs and cheaper sessions on OpenCode.",
+    blocks: [{ kind: "built-for", heading: "Fewer prompts." }],
+  };
+
+  it("takes the title and description from the page's seo", () => {
+    const head = platformHead("opencode", copy);
+
+    expect(head.title).toBe("Plugins for OpenCode · AI Toolkit");
+    expect(head.description).toBe(copy.seo.description);
+  });
+
+  it("is the page at /<id>, with a Home > label breadcrumb", () => {
+    const head = platformHead("opencode", copy);
+
+    expect(head.path).toBe("/opencode");
+    expect(head.jsonLd?.map((text) => JSON.parse(text))).toEqual([
+      JSON.parse(
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "OpenCode", path: "/opencode" },
+        ]),
+      ),
+    ]);
   });
 });

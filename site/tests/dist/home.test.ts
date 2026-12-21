@@ -28,10 +28,10 @@ describe("the home page, before any script runs", () => {
 
   it("lays the sections out in the header's order", async () => {
     const ids = await opened.page
-      .locator("#install, #plugins, #opencode, #security")
+      .locator("#install, #plugins, #security")
       .evaluateAll((sections) => sections.map((section) => section.id));
 
-    expect(ids).toEqual(["install", "plugins", "opencode", "security"]);
+    expect(ids).toEqual(["install", "plugins", "security"]);
   });
 
   it("hydrates the interactive sections only, leaving the hero static", async () => {
@@ -46,7 +46,6 @@ describe("the home page, before any script runs", () => {
       "HeaderIsland",
       "InstallSection",
       "PluginCards",
-      "OpenCodeSection",
       "SecuritySection",
       "Footer",
     ]);

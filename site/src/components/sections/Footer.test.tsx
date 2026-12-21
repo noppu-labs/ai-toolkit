@@ -31,7 +31,10 @@ describe("Footer", () => {
       .elements()
       .map((link) => [link.textContent, link.getAttribute("href")]);
     expect(links).toEqual([
-      ["OpenCode plugins", "/opencode"],
+      ["Plugins", "/plugins"],
+      ["Skills", "/skills"],
+      ["Security", "/security"],
+      ["OpenCode", "/opencode"],
       ["GitHub", "https://github.com/noppu-labs/ai-toolkit"],
       ["License", "https://github.com/noppu-labs/ai-toolkit/blob/main/LICENSE"],
       [
@@ -77,7 +80,7 @@ describe("Footer", () => {
   it("opens only the external links in a new tab", async () => {
     render(<Footer />);
 
-    const opencode = page.getByRole("link", { name: "OpenCode plugins" });
+    const opencode = page.getByRole("link", { name: "OpenCode" });
     await expect.element(opencode).toBeVisible();
     expect(opencode.element()).not.toHaveAttribute("target");
     expect(opencode.element()).not.toHaveAttribute("rel");
@@ -86,26 +89,62 @@ describe("Footer", () => {
       .toHaveAttribute("target", "_blank");
   });
 
-  it("sets the OpenCode link on the first row on phones, over a 2×3 grid of the other items", async () => {
+  it("groups the links under Browse, Platforms and Project", async () => {
+    render(<Footer />);
+    await expect
+      .element(page.getByText("Browse", { exact: true }))
+      .toBeVisible();
+
+    const groups = page
+      .getByRole("contentinfo")
+      .getByRole("list")
+      .elements()
+      .map((list) => [
+        list.getAttribute("aria-labelledby"),
+        [...list.querySelectorAll("a, button")].map((item) => item.textContent),
+      ]);
+    expect(groups).toEqual([
+      ["footer-browse", ["Plugins", "Skills", "Security"]],
+      ["footer-platforms", ["OpenCode"]],
+      [
+        "footer-project",
+        [
+          "GitHub",
+          "License",
+          "Contributing",
+          "Releases",
+          "Privacy",
+          "Cookie settings",
+        ],
+      ],
+    ]);
+    expect(
+      page
+        .getByRole("contentinfo")
+        .getByText(/^(Browse|Platforms|Project)$/)
+        .elements()
+        .map((heading) => heading.textContent),
+    ).toEqual(["Browse", "Platforms", "Project"]);
+  });
+
+  it("gives every link and button a touch target of at least 44px on phones", async () => {
     await page.viewport(390, 844);
     render(<Footer />);
+    await expect
+      .element(page.getByText("Browse", { exact: true }))
+      .toBeVisible();
 
-    const items = page.getByRole("contentinfo").getByRole("listitem");
-    await expect.element(items.first()).toBeVisible();
-    const [first, ...others] = items
+    const items = page
+      .getByRole("contentinfo")
+      .getByRole("listitem")
       .elements()
       .map((item) => item.firstElementChild?.getBoundingClientRect());
-    const columns = new Set(others.map((box) => Math.round(box?.left ?? 0)));
-    const rows = new Set(others.map((box) => Math.round(box?.top ?? 0)));
-    expect(others).toHaveLength(6);
-    expect(columns.size).toBe(2);
-    expect(rows.size).toBe(3);
-    expect(first?.bottom ?? Number.NaN).toBeLessThanOrEqual(
-      Math.min(...others.map((box) => box?.top ?? 0)),
-    );
-    expect(first?.width ?? 0).toBeGreaterThan((others[0]?.width ?? 0) * 1.5);
-    for (const box of [first, ...others]) {
+    expect(items).toHaveLength(10);
+    for (const box of items) {
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    for (const box of items) {
+      expect(box?.right ?? 0).toBeLessThanOrEqual(390);
     }
   });
 
