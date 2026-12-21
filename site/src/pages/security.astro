@@ -1,0 +1,24 @@
+---
+import { PageIntro } from "../components/PageIntro.tsx";
+import { SecurityProjects } from "../components/security/SecurityProjects.tsx";
+import { SecurityStandard } from "../components/security/SecurityStandard.tsx";
+import Base from "../layouts/Base.astro";
+import type { OpenCodePage } from "../lib/load-opencode.ts";
+import { loadSitePlugins } from "../lib/load-site-plugins.ts";
+import { SECURITY_HEAD } from "../lib/pages.ts";
+import { type SecurityRow, securityRows } from "../lib/security.ts";
+import type { SitePlugin } from "../lib/site-plugins.ts";
+
+const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
+const rows: SecurityRow[] = securityRows(plugins);
+---
+
+<Base head={SECURITY_HEAD} sectionBase="/">
+  <PageIntro
+    crumbs={[{ label: "Home", href: "/" }, { label: "Security" }]}
+    lede="Each plugin lives in a public repo. This page states the standard a project is held to; each plugin's page shows the evidence its project publishes."
+    title="The standard every project is held to."
+  />
+  <SecurityStandard client:idle />
+  <SecurityProjects rows={rows} />
+</Base>

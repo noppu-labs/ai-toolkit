@@ -16,6 +16,7 @@ import { pluginHead } from "../../src/lib/pages.ts";
 import {
   PLUGINS_PATH,
   pluginPath,
+  SECURITY_PATH,
   SITE_URL,
   SKILLS_PATH,
   skillPath,
@@ -231,6 +232,17 @@ describe.each(PLUGINS)(
       expect(links).toHaveLength(expectedLinks);
     });
 
+    it("links the standard on the security page from its security section", async () => {
+      const link = opened().page.locator(
+        `main section[id="security"] a[href="${SECURITY_PATH}"]`,
+      );
+
+      expect(await link.count()).toBe(1);
+      expect(await link.textContent()).toContain(
+        "The standard every project is held to",
+      );
+    });
+
     it("has every host's commands in the install box, only the first host's shown", async () => {
       const [first, ...rest] = plugin.hosts;
       const inBox = (command: string): Locator =>
@@ -300,9 +312,9 @@ describe.each(PLUGINS)(
     });
 
     it("sends the header's section links to the home page and the Plugins and Skills links to their pages", async () => {
-      expect(await hrefsOf('header a[href*="#"]')).toEqual([
-        "/#install",
-        "/#security",
+      expect(await hrefsOf('header a[href*="#"]')).toEqual(["/#install"]);
+      expect(await hrefsOf('header nav a[href="/security"]')).toEqual([
+        SECURITY_PATH,
       ]);
       expect(await hrefsOf('header nav a[href="/plugins"]')).toEqual([
         PLUGINS_PATH,

@@ -29,6 +29,11 @@ const CURRENT_PAGE_CASES: readonly {
     current: ["/skills", "/skills/deep"],
     not: ["/skillsx", "/"],
   },
+  {
+    label: "Security",
+    current: ["/security", "/security/"],
+    not: ["/securityx", "/"],
+  },
 ];
 
 const OPENCODE_LINK = { name: "OpenCode", exact: true } as const;
@@ -121,7 +126,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "#security"]);
+    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "/security"]);
     await expect.element(menuButton).not.toBeInTheDocument();
   });
 
@@ -138,7 +143,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/#security"]);
+    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/security"]);
   });
 
   it.each(["", "/"] as const)(
@@ -325,7 +330,7 @@ describe("SiteHeader on phones", () => {
       ["02Plugins", "/plugins"],
       ["03OpenCode", "/opencode"],
       ["04Skills", "/skills"],
-      ["05Security", "#security"],
+      ["05Security", "/security"],
     ]);
     for (const link of links) {
       expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(56);
@@ -366,18 +371,18 @@ describe("SiteHeader on phones", () => {
     render(
       <>
         <SiteHeader />
-        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the security section. */}
-        <section id="security">
+        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the install section. */}
+        <section id="install">
           <button type="button">In the section</button>
         </section>
       </>,
     );
 
     await menuButton.click();
-    await menu.getByRole("link", { name: /Security/ }).click();
+    await menu.getByRole("link", { name: /Install/ }).click();
 
     await expect.element(menu).not.toBeInTheDocument();
-    expect(window.location.hash).toBe("#security");
+    expect(window.location.hash).toBe("#install");
     await expect.element(menuButton).not.toHaveFocus();
     await userEvent.tab();
     await expect

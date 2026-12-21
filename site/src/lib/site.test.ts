@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   pluginPath,
+  pluginSecurityPath,
   pluginSkillsPath,
   skillPath,
   skillShareUrl,
@@ -19,6 +20,20 @@ describe("pluginPath", () => {
 
         expect(path.startsWith("/plugins/")).toBe(true);
         expect(path.slice("/plugins/".length)).not.toContain("/");
+      }),
+    );
+  });
+});
+
+describe("pluginSecurityPath", () => {
+  it("is the security panel of the plugin's page", () => {
+    expect(pluginSecurityPath("review")).toBe("/plugins/review#security");
+  });
+
+  it("is the plugin's page plus the security fragment, whatever the name", () => {
+    fc.assert(
+      fc.property(fc.string({ minLength: 1 }), (name) => {
+        expect(pluginSecurityPath(name)).toBe(`${pluginPath(name)}#security`);
       }),
     );
   });

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { PluginSecurity } from "@/lib/security";
-import { CardCommand } from "../opencode/CardParts.tsx";
+import { SECURITY_PATH } from "@/lib/site";
+import { CardCommand, CardLink } from "../opencode/CardParts.tsx";
 import { CHIP } from "../opencode/hero-classes.ts";
 import { InlineText } from "../opencode/InlineText.tsx";
 import { PluginSection } from "../opencode/PluginSections.tsx";
@@ -100,6 +101,11 @@ export function SecurityPanel({
             )}
           </div>
         )}
+      </div>
+      <div className="mt-8 md:max-w-sm">
+        <CardLink href={SECURITY_PATH}>
+          The standard every project is held to
+        </CardLink>
       </div>
     </PluginSection>
   );

@@ -1,9 +1,10 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { Breadcrumb } from "./components/Breadcrumb.tsx";
+import { CardLink } from "./components/opencode/CardParts.tsx";
 import { SkillRows } from "./components/SkillRows.tsx";
 import type { CatalogSkill } from "./lib/catalog.ts";
 import { pluginColorClass } from "./lib/plugins.ts";
-import { pluginPath, SKILLS_PATH } from "./lib/site.ts";
+import { pluginPath, pluginSecurityPath, SKILLS_PATH } from "./lib/site.ts";
 import { cn } from "./lib/utils.ts";
 
 interface SkillPageProps {
@@ -106,6 +107,11 @@ export function SkillPage({
           {children}
         </div>
       </article>
+      <div className="mt-4 md:mt-5 md:max-w-xs">
+        <CardLink href={pluginSecurityPath(skill.plugin)}>
+          Security &amp; provenance
+        </CardLink>
+      </div>
       {body === undefined ? null : <SkillBody body={body} name={skill.name} />}
       {siblings.length > 0 ? (
         <MoreSkills plugin={skill.plugin} skills={siblings} />

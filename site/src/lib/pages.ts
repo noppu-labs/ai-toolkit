@@ -6,6 +6,7 @@ import {
   PLUGINS_PATH,
   PRIVACY_PATH,
   pluginPath,
+  SECURITY_PATH,
   SKILLS_PATH,
   skillPath,
 } from "./site.ts";
@@ -78,6 +79,19 @@ export const SKILLS_HEAD: PageHead = {
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Skills", path: SKILLS_PATH },
+    ]),
+  ],
+};
+
+export const SECURITY_HEAD: PageHead = {
+  title: "Security and provenance · AI Toolkit",
+  description:
+    "The standard a plugin's project is held to: attested builds, OpenSSF checks, pinned dependencies and private reporting, with each plugin's evidence linked.",
+  path: SECURITY_PATH,
+  jsonLd: [
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Security", path: SECURITY_PATH },
     ]),
   ],
 };

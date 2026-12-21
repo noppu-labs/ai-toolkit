@@ -9,6 +9,9 @@ export const PRIVACY_PATH = "/privacy";
 /** The catalogue of every plugin. */
 export const PLUGINS_PATH = "/plugins";
 
+/** What the toolkit holds its projects to, and where each plugin's evidence lives. */
+export const SECURITY_PATH = "/security";
+
 /** The catalogue of every skill. */
 export const SKILLS_PATH = "/skills";
 
@@ -24,6 +27,11 @@ export function pluginPath(plugin: string): string {
 
 export function pluginSkillsPath(plugin: string): string {
   return `${pluginPath(plugin)}#skills`;
+}
+
+/** The security panel on a plugin's page. */
+export function pluginSecurityPath(plugin: string): string {
+  return `${pluginPath(plugin)}#security`;
 }
 
 /**
