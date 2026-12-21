@@ -20,6 +20,11 @@ const SKILL_NAMES: string[] = catalogSkills(CATALOG.plugins).map(
 const SYNCED_PLUGIN_NAMES: string[] = SYNCED_PLUGINS.map(
   (plugin) => plugin.name,
 );
+/** The synced plugins that had a page at `/opencode/<name>` before every plugin moved to `/plugins/<name>`. */
+const LEGACY_OPENCODE_PLUGINS: string[] = [
+  "opencode-permission-reviewer",
+  "opencode-cache-manager",
+];
 
 function built(file: string): string {
   return readFileSync(new URL(file, DIST), "utf8");
@@ -97,10 +102,14 @@ describe("the built site's files", () => {
     ]);
   });
 
-  it("redirects the old sitemap URL to the index", () => {
-    expect(built("_redirects").trim()).toBe(
+  it("redirects the old sitemap URL to the index, then each legacy OpenCode plugin URL, with and without a trailing slash, to its /plugins page", () => {
+    expect(built("_redirects").trim().split("\n")).toEqual([
       "/sitemap.xml /sitemap-index.xml 301",
-    );
+      ...LEGACY_OPENCODE_PLUGINS.flatMap((name) => [
+        `/opencode/${name} ${pluginPath(name)} 301`,
+        `/opencode/${name}/ ${pluginPath(name)} 301`,
+      ]),
+    ]);
   });
 
   it("has the 404 page, which Cloudflare serves for unknown paths", () => {
