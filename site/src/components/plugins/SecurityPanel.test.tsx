@@ -39,7 +39,9 @@ describe("SecurityPanel", () => {
 
     await expect
       .element(
-        page.getByRole("link", { name: "The standard every project meets" }),
+        page.getByRole("link", {
+          name: "The standard every project is held to",
+        }),
       )
       .toHaveAttribute("href", "/security");
   });

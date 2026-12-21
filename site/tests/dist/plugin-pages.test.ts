@@ -239,7 +239,7 @@ describe.each(PLUGINS)(
 
       expect(await link.count()).toBe(1);
       expect(await link.textContent()).toContain(
-        "The standard every project meets",
+        "The standard every project is held to",
       );
     });
 

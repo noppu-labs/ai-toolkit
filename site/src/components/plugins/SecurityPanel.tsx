@@ -104,7 +104,7 @@ export function SecurityPanel({
       </div>
       <div className="mt-8 md:max-w-sm">
         <CardLink href={SECURITY_PATH}>
-          The standard every project meets
+          The standard every project is held to
         </CardLink>
       </div>
     </PluginSection>

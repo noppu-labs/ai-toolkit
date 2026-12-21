@@ -1,6 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
 import type { SecurityRow } from "@/lib/security";
+import { pluginSecurityPath } from "@/lib/site";
 import { PluginSection } from "../opencode/PluginSections.tsx";
+
+type SecurityPlugin = SecurityRow["plugins"][number];
 
 const CAPTION = "Where each plugin's evidence lives";
 
@@ -23,17 +26,37 @@ function External({
   );
 }
 
-function LinkList({
-  links,
+function PluginLinks({
+  plugins,
+  render,
 }: {
-  links: readonly { key: string; node: ReactNode }[];
+  plugins: readonly SecurityPlugin[];
+  render: (plugin: SecurityPlugin) => ReactNode;
 }): ReactElement {
   return (
     <ul className="flex flex-col gap-1.5">
-      {links.map(({ key, node }) => (
-        <li key={key}>{node}</li>
+      {plugins.map((plugin) => (
+        <li key={plugin.name}>{render(plugin)}</li>
       ))}
     </ul>
+  );
+}
+
+function pluginLink(plugin: SecurityPlugin): ReactElement {
+  return (
+    <a className={LINK} href={plugin.path}>
+      {plugin.name}
+    </a>
+  );
+}
+
+function panelLink(plugin: SecurityPlugin): ReactElement {
+  return (
+    <a className={LINK} href={pluginSecurityPath(plugin.name)}>
+      {plugin.name}
+      <span className="sr-only"> security panel</span>{" "}
+      <span aria-hidden="true">→</span>
+    </a>
   );
 }
 
@@ -50,16 +73,7 @@ function Row({ row }: { row: SecurityRow }): ReactElement {
         <External href={row.repoUrl}>{row.repo}</External>
       </th>
       <td className={CELL}>
-        <LinkList
-          links={row.plugins.map((plugin) => ({
-            key: plugin.name,
-            node: (
-              <a className={LINK} href={plugin.path}>
-                {plugin.name}
-              </a>
-            ),
-          }))}
-        />
+        <PluginLinks plugins={row.plugins} render={pluginLink} />
       </td>
       <td className={CELL}>
         {scorecardUrl === undefined ? (
@@ -84,18 +98,7 @@ function Row({ row }: { row: SecurityRow }): ReactElement {
         )}
       </td>
       <td className={CELL}>
-        <LinkList
-          links={row.plugins.map((plugin) => ({
-            key: plugin.name,
-            node: (
-              <a className={LINK} href={`${plugin.path}#security`}>
-                {plugin.name}
-                <span className="sr-only"> security panel</span>{" "}
-                <span aria-hidden="true">→</span>
-              </a>
-            ),
-          }))}
-        />
+        <PluginLinks plugins={row.plugins} render={panelLink} />
       </td>
     </tr>
   );

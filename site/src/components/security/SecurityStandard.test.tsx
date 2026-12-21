@@ -31,16 +31,24 @@ describe("SecurityStandard", () => {
     expect(container.textContent).toContain("01 — The standard");
   });
 
-  it("phrases each card as a standard, never as a claim about every listed project", async () => {
+  it("words each of the five standards as what a project should do, with no em dash past the eyebrow", async () => {
     const { container } = await render(<SecurityStandard />);
-    const text = [...container.querySelectorAll("li")]
-      .map((card) => card.textContent)
-      .join(" ");
+    const cards = [...container.querySelectorAll("li")];
+    const bodies = cards
+      .slice(0, 5)
+      .map((card) => card.querySelector("p:last-child")?.textContent ?? "");
 
-    expect(text).toContain("OpenSSF Scorecard");
-    expect(text).toContain("Best Practices");
-    expect(text).not.toContain("\u2014");
-    expect(text).not.toMatch(/\bevery\b/i);
+    expect(cards).toHaveLength(6);
+    expect(bodies).toEqual([
+      "A release should be built by the repo's CI from a tagged commit and carry a GitHub build provenance attestation you can verify.",
+      "The repo should run the OpenSSF Scorecard and work toward an OpenSSF Best Practices badge, at the Baseline level it can meet.",
+      "Lockfiles should be committed and CI actions pinned to a commit, so a release can be rebuilt from what the tag names.",
+      "A plugin's page should list what it does locally: hooks it installs, processes it starts, files it writes.",
+      "The repo should have a SECURITY.md and accept reports through GitHub private vulnerability reporting.",
+    ]);
+    for (const element of container.querySelectorAll("h2, h3, li")) {
+      expect(element.textContent).not.toContain("\u2014");
+    }
   });
 
   it("shows the generic verify command with a copy button", async () => {

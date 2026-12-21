@@ -13,27 +13,27 @@ const STANDARDS: readonly Standard[] = [
   {
     label: "provenance",
     title: "Built in CI, attested",
-    body: "A release is built by the repo's CI from a tagged commit and carries a GitHub build provenance attestation you can verify.",
+    body: "A release should be built by the repo's CI from a tagged commit and carry a GitHub build provenance attestation you can verify.",
   },
   {
     label: "scorecard",
     title: "Scored by OpenSSF",
-    body: "The repo runs the OpenSSF Scorecard and holds an OpenSSF Best Practices badge, with the Baseline level it meets.",
+    body: "The repo should run the OpenSSF Scorecard and work toward an OpenSSF Best Practices badge, at the Baseline level it can meet.",
   },
   {
     label: "pinned",
     title: "Pinned dependencies",
-    body: "Lockfiles are committed and CI actions are pinned to a commit, so a release can be rebuilt from what the tag names.",
+    body: "Lockfiles should be committed and CI actions pinned to a commit, so a release can be rebuilt from what the tag names.",
   },
   {
     label: "on your machine",
     title: "Said up front",
-    body: "A plugin's page lists what it does locally: hooks it installs, processes it starts, files it writes.",
+    body: "A plugin's page should list what it does locally: hooks it installs, processes it starts, files it writes.",
   },
   {
     label: "reporting",
     title: "Report privately",
-    body: "The repo has a SECURITY.md and accepts reports through GitHub private vulnerability reporting.",
+    body: "The repo should have a SECURITY.md and accept reports through GitHub private vulnerability reporting.",
   },
 ];
 

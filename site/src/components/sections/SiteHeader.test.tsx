@@ -29,6 +29,11 @@ const CURRENT_PAGE_CASES: readonly {
     current: ["/skills", "/skills/deep"],
     not: ["/skillsx", "/"],
   },
+  {
+    label: "Security",
+    current: ["/security", "/security/"],
+    not: ["/securityx", "/"],
+  },
 ];
 
 const OPENCODE_LINK = { name: "OpenCode", exact: true } as const;
@@ -177,24 +182,6 @@ describe("SiteHeader on wide screens", () => {
       const link = page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: label, exact: true });
-      await expect.element(link).toBeVisible();
-      expect(link.element().getAttribute("aria-current")).toBe(expected);
-    },
-  );
-
-  it.each([
-    ["/security", "page"],
-    ["/security/", "page"],
-    ["/securityx", null],
-    ["/", null],
-  ])(
-    "sets aria-current on the Security link at %s: %s",
-    async (currentPath, expected) => {
-      renderHeader({ currentPath });
-
-      const link = page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "Security", exact: true });
       await expect.element(link).toBeVisible();
       expect(link.element().getAttribute("aria-current")).toBe(expected);
     },

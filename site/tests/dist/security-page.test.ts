@@ -43,7 +43,7 @@ describe("/security before any script runs", () => {
       .allTextContents();
 
     expect(await page.locator("h1").allTextContents()).toEqual([
-      "The standard every project meets.",
+      "The standard every project is held to.",
     ]);
     expect(scripts).toHaveLength(1);
     expect(JSON.parse(scripts[0] ?? "").itemListElement).toMatchObject([
