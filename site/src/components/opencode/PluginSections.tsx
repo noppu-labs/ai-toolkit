@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
+import { SECTION_FRAME } from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 
 // Code in manifest text reads as a term, as in the mockups.
@@ -23,10 +24,7 @@ export function PluginSection({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn(
-        "mx-auto max-w-300 px-4 pt-6 pb-10 sm:px-6 md:pt-8 md:pb-16",
-        className,
-      )}
+      className={cn(SECTION_FRAME, className)}
       id={id}
     >
       <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">

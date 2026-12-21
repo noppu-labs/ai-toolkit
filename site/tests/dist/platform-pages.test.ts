@@ -108,6 +108,22 @@ describe("the OpenCode platform page", () => {
     for (const plugin of ALSO_ON) {
       expect(hrefs).toContain(pluginPath(plugin.name));
     }
+    const tags = await Promise.all(
+      ALSO_ON.map((plugin) =>
+        page
+          .locator("main article", {
+            has: page.locator(`h3 a[href="${pluginPath(plugin.name)}"]`),
+          })
+          .locator('ul[aria-label="Installs on"] li')
+          .allTextContents(),
+      ),
+    );
+
+    expect(tags).toEqual(
+      ALSO_ON.map((plugin) =>
+        plugin.platforms.map((id) => PLATFORMS[id].tagLabel),
+      ),
+    );
     expect(await page.locator("main article").count()).toBe(
       BUILT_FOR.length + ALSO_ON.length,
     );

@@ -477,7 +477,7 @@ them. The schema is `platformPageSchema` in `site/src/lib/platform-page.ts`.
 | `seo.title`, `seo.description` | 10 to 47 and 70 to 160 characters | The `<title>` (the site adds " · AI Toolkit") and the meta description |
 | `chip` | 3 to 40 characters | The chip above the `h1` |
 | `tagline` | 20 to 400 characters | The paragraph under the `h1` |
-| `card` | 20 to 160 characters | The platform's line on the home page |
+| `card` | 20 to 160 characters | The line for this platform on the home page's platform card (the new home page lands in the next pull request of the stack) |
 | `sections` | 0 to 4 entries of `body` (20 to 600) and an optional `heading` (3 to 80) | Paragraphs between the hero and the blocks |
 | `blocks` | 1 to 3 entries, each kind once: `kind`, `heading` (3 to 80), optional `lede` (10 to 220) | The numbered blocks, in the file's order |
 | `outro` | `text` (10 to 200) and `linkLabel` (3 to 40) | The band at the bottom, which links `/plugins` |

@@ -42,16 +42,16 @@ export async function getStaticPaths(): Promise<
 > {
   const entries = await getCollection("platforms");
 
-  return entries.flatMap((entry) =>
-    isPlatformId(entry.id)
-      ? [
-          {
-            params: { platform: entry.id },
-            props: { id: entry.id, copy: entry.data },
-          },
-        ]
-      : [],
-  );
+  return entries.map((entry) => {
+    if (!isPlatformId(entry.id)) {
+      throw new Error(`platform page "${entry.id}" is not a platform id`);
+    }
+
+    return {
+      params: { platform: entry.id },
+      props: { id: entry.id, copy: entry.data },
+    };
+  });
 }
 
 const { id, copy }: Props = Astro.props;

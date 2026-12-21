@@ -7,3 +7,7 @@ export const CHIP =
 // Full-width and stacked on phones; side by side from `sm`.
 export const CTA_CLASSES =
   "h-12 w-full px-5.5 font-heading text-base focus-visible:ring-offset-background sm:h-13 sm:w-auto sm:text-[17px]";
+
+/** The frame of a page section: centred, with the page's side padding. */
+export const SECTION_FRAME =
+  "mx-auto max-w-300 px-4 pt-6 pb-10 sm:px-6 md:pt-8 md:pb-16";

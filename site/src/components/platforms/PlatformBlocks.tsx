@@ -3,10 +3,9 @@ import { type ReactElement, type ReactNode, useId } from "react";
 import { pluginColorClass } from "@/lib/plugins";
 import { PLUGINS_PATH, skillPath } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { SECTION_FRAME } from "../opencode/hero-classes.ts";
 import { InlineText } from "../opencode/InlineText.tsx";
 import { PluginCard, type PluginCardProps } from "../plugins/PluginCard.tsx";
-
-const SECTION = "mx-auto max-w-300 px-4 pt-6 pb-10 sm:px-6 md:pt-8 md:pb-16";
 
 const H2 =
   "mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]";
@@ -26,7 +25,7 @@ function Block({
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className={SECTION}>
+    <section aria-labelledby={headingId} className={SECTION_FRAME}>
       <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">
         {eyebrow}
       </p>
@@ -124,7 +123,7 @@ export function AuthoredSections({
   }
 
   return (
-    <div className={cn(SECTION, "flex flex-col gap-8")}>
+    <div className={cn(SECTION_FRAME, "flex flex-col gap-8")}>
       {sections.map((section) => (
         <div key={section.heading ?? section.body}>
           {section.heading === undefined ? null : (

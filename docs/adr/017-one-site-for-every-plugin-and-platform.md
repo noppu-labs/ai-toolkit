@@ -102,8 +102,8 @@ replaces it. The platform pages are built: `/opencode` is made from
 `site/src/content/platforms/opencode.yaml` and the plugin model, the footer's Platforms column
 links each platform that has a page (the navigation no longer has an OpenCode entry), and the
 build fails, naming the id, when a platform page's id is a reserved top-level path or disagrees
-with the platform registry. The `/security` page is built: it states the standard a project is held to
-and lists, per repo, the Scorecard and Best Practices evidence its plugins declare. The
+with the platform registry. The `/security` page is built: it states the standard a project is
+held to and lists, per repo, the Scorecard and Best Practices evidence its plugins declare. The
 navigation's Security entry points at it, and the home page keeps its own security section
 until the new home replaces it. The `/skills` catalogue is built: it moved off the
 home page, and a small script on the home page sends an old `/?skill=`, `/?plugin=` or `/?q=`

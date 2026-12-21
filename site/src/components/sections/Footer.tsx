@@ -24,6 +24,8 @@ interface FooterLink {
 interface FooterColumn {
   heading: string;
   links: FooterLink[];
+  /** The Cookie settings button follows the links. */
+  cookieSettings?: true;
 }
 
 const BROWSE_LINKS: FooterLink[] = [
@@ -60,7 +62,7 @@ const PROJECT_LINKS: FooterLink[] = [
 const COLUMNS: FooterColumn[] = [
   { heading: "Browse", links: BROWSE_LINKS },
   { heading: "Platforms", links: PLATFORM_LINKS },
-  { heading: "Project", links: PROJECT_LINKS },
+  { heading: "Project", links: PROJECT_LINKS, cookieSettings: true },
 ];
 
 /** The skip link's target, `<main id="main">` in `SiteFrame.tsx`. */
@@ -81,7 +83,6 @@ const FOOTER_ITEM = `flex min-h-11 items-center gap-2 rounded-base border-2 bord
 
 function FooterColumnList({ column }: { column: FooterColumn }): ReactElement {
   const headingId = `footer-${column.heading.toLowerCase()}`;
-  const isProject = column.heading === "Project";
 
   return (
     <div>
@@ -106,7 +107,7 @@ function FooterColumnList({ column }: { column: FooterColumn }): ReactElement {
             </a>
           </li>
         ))}
-        {isProject ? (
+        {column.cookieSettings === true ? (
           <li>
             <button
               className={`${FOOTER_ITEM} w-full cursor-pointer`}
