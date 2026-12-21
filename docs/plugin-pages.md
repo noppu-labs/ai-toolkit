@@ -29,6 +29,12 @@ The skills group inside What's inside has the id `skills`. The plugin cards on t
 the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
 the page.
 
+The `/plugins` catalogue lists every plugin, in-repo and synced, as a card that links to its
+page. It has a filter chip for each platform at least one plugin installs on, and the chips
+filter in place and write `?platform=<id>` to the address. An id no plugin has shows every card.
+`tests/dist/links.test.ts` checks that every internal link in the built site, fragments
+included, reaches a built page, a file or a redirect.
+
 Version 2 adds `inside`, `insideNotes` and `security`. For a plugin in this repository, the page
 shows What's inside, with the `insideNotes` as notes under their rows. A synced manifest's
 `inside` and `security` are accepted but not shown yet, and each is marked in its table below.
