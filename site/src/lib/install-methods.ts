@@ -25,7 +25,7 @@ interface InstallMethodLabel {
   long: string;
 }
 
-/** Keyed by every method, so adding one to the store fails to compile until it is labelled. */
+/** Keyed by every method, so adding one to `INSTALL_METHODS` fails to compile until it is labelled. */
 export const INSTALL_METHOD_LABELS: Readonly<
   Record<InstallMethod, InstallMethodLabel>
 > = {

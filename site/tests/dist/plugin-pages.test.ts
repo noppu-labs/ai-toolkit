@@ -261,9 +261,12 @@ describe("a plugin page with scripts", () => {
   /** Opens `path` of the built site and has `afterEach` close it. */
   async function open(
     path: string,
-    { settled = true }: { settled?: boolean } = {},
+    {
+      settled = true,
+      storage,
+    }: { settled?: boolean; storage?: Record<string, string> } = {},
   ): Promise<OpenedPage> {
-    const page = await openPage(path);
+    const page = await openPage(path, storage === undefined ? {} : { storage });
     opened.push(page);
     // Fail on a missing element well before the test's own timeout.
     page.page.setDefaultTimeout(5000);
@@ -309,6 +312,31 @@ describe("a plugin page with scripts", () => {
       .toBe(false);
     expect(errors).toEqual([]);
   });
+
+  it.each([
+    ["opencode", "OpenCode"],
+    ["orca", "Claude Code"],
+  ])(
+    "hydrates /plugins/review with %s stored and selects the %s tab",
+    async (stored, label) => {
+      const { page, errors } = await open(pluginPath("review"), {
+        storage: {
+          "ai-toolkit-preferences": JSON.stringify({
+            state: { installMethod: stored },
+            version: 1,
+          }),
+        },
+      });
+
+      expect(await page.locator("astro-island[ssr]").count()).toBe(0);
+      expect(
+        await page
+          .getByRole("tab", { name: label, exact: true })
+          .getAttribute("aria-selected"),
+      ).toBe("true");
+      expect(errors).toEqual([]);
+    },
+  );
 
   it("shows the pr-review-stages workflow with its note on /plugins/review", async () => {
     const { page } = await open(pluginPath("review"));
