@@ -12,7 +12,6 @@ import { GitHubMark } from "@/components/GitHubMark";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { OPENCODE_PATH } from "@/lib/opencode";
 import { REPO_URL } from "@/lib/repo";
 import { PLUGINS_PATH, SECURITY_PATH, SKILLS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -27,7 +26,6 @@ interface NavLink {
 const NAV_LINKS: readonly NavLink[] = [
   { label: "Install", href: "#install", kind: "section" },
   { label: "Plugins", href: PLUGINS_PATH, kind: "page" },
-  { label: "OpenCode", href: OPENCODE_PATH, kind: "page" },
   { label: "Skills", href: SKILLS_PATH, kind: "page" },
   { label: "Security", href: SECURITY_PATH, kind: "page" },
 ];

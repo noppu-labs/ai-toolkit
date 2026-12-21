@@ -7,6 +7,7 @@ import {
   platformCommand,
   skillsOn,
 } from "../../src/lib/platform-pages.ts";
+import { PLATFORMS, platformsWithPages } from "../../src/lib/platforms.ts";
 import { PLUGINS_PATH, pluginPath, skillPath } from "../../src/lib/site.ts";
 import { openPage, pastTheRightEdge, settle, trackPages } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
@@ -169,6 +170,42 @@ describe("the OpenCode platform page", () => {
     expect(await page.locator("astro-island[ssr]").count()).toBe(0);
     expect(errors).toEqual([]);
   });
+});
+
+describe("the footer on every page", () => {
+  it.each([
+    "/",
+    "/skills/deep",
+    OPENCODE_PATH,
+    pluginPath(REVIEWER),
+    pluginPath("review"),
+  ])("links each platform page under Platforms on %s", async (path) => {
+    const { page } = track(await openPage(path, { javaScript: false }));
+    const hrefs = await page
+      .locator("footer")
+      .getByRole("link", { name: "OpenCode", exact: true })
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(platformsWithPages().map(({ pagePath }) => pagePath)).toContain(
+      OPENCODE_PATH,
+    );
+    expect(hrefs).toEqual([OPENCODE_PATH]);
+    expect(PLATFORMS.opencode.label).toBe("OpenCode");
+  });
+
+  it.each(["/", OPENCODE_PATH, pluginPath(REVIEWER)])(
+    "has no OpenCode link in the header of %s",
+    async (path) => {
+      const { page } = track(await openPage(path, { javaScript: false }));
+
+      expect(
+        await page
+          .locator("header nav")
+          .getByRole("link", { name: "OpenCode", exact: true })
+          .count(),
+      ).toBe(0);
+    },
+  );
 });
 
 describe("every page type", () => {

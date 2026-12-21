@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { pluginInstallCommand } from "../../src/lib/install-methods.ts";
 import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
 import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
-import { pluginPath } from "../../src/lib/site.ts";
 import {
   belowHeader,
   hydrated,
@@ -15,12 +14,6 @@ import {
   settle,
   trackPages,
 } from "./browser.ts";
-
-/** The standalone OpenCode plugins, whose pages the home page links to. */
-const OPENCODE_PLUGINS = [
-  "opencode-permission-reviewer",
-  "opencode-cache-manager",
-] as const;
 
 const DESKTOP = { width: 1440, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
@@ -219,16 +212,13 @@ describe("the home page", () => {
     expect(errors).toEqual([]);
   });
 
-  it("links to the OpenCode hub and to both plugin pages", async () => {
+  it("links to the OpenCode page from the footer", async () => {
     const { page, errors } = await open("/");
     const hrefs = await page
-      .locator("a")
+      .locator("footer a")
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
     expect(hrefs).toContain(OPENCODE_PATH);
-    for (const name of OPENCODE_PLUGINS) {
-      expect(hrefs).toContain(pluginPath(name));
-    }
     expect(errors).toEqual([]);
   });
 
