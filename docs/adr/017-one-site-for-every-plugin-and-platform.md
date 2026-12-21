@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted, implemented in part. Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
+Accepted, implemented except the Orca plugin and its platform pages, which Plan 3 adds.
+Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
 format and the `/opencode/<name>` pages) and [ADR-016](016-plugin-pages-with-authored-copy.md)
 (the second page schema). Builds on [ADR-012](012-astro-for-the-project-website.md).
 
@@ -97,20 +98,20 @@ the existing plugin pages. The second moves every plugin to one page template an
 catalogue, the skills page, the security page, the platform pages and the new home. The third
 adds the Orca plugin. A plan is written after the one before it merges.
 
-Not built yet: the navigation's Install entry still points at a home-page section. A later plan
-replaces it. The platform pages are built: `/opencode` is made from
+The platform pages are built: `/opencode` is made from
 `site/src/content/platforms/opencode.yaml` and the plugin model, the footer's Platforms column
 links each platform that has a page (the navigation no longer has an OpenCode entry), and the
 build fails, naming the id, when a platform page's id is a reserved top-level path or disagrees
 with the platform registry. The `/security` page is built: it states the standard a project is
 held to and lists, per repo, the Scorecard and Best Practices evidence its plugins declare. The
-navigation's Security entry points at it, and the home page keeps its own security section
-until the new home replaces it. The `/skills` catalogue is built: it moved off the
+navigation's Security entry points at it. The `/skills` catalogue is built: it moved off the
 home page, and a small script on the home page sends an old `/?skill=`, `/?plugin=` or `/?q=`
 link to `/skills` with the same parameters. The `/plugins` catalogue with its platform chips and
 filter is built, and so is every plugin at `/plugins/<name>`, with the 301 lines in
 `site/public/_redirects` for the two old `/opencode/` addresses and the build failure on a
-duplicate plugin name.
+duplicate plugin name. The new home page is built: it introduces the toolkit across platforms
+and links to the catalogue, the skills page, the platform pages and the security page, and the
+navigation reads Plugins, Skills, Security and GitHub.
 
 ## Rejected
 

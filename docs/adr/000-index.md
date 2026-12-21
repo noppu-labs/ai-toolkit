@@ -26,7 +26,7 @@ describe the repo as it is, so if the code and an ADR disagree, fix one of them.
 | [014](014-site-analytics-behind-consent.md)               | Site analytics behind consent                       | Accepted                      |
 | [015](015-opt-out-analytics-outside-europe.md)            | Opt-out analytics outside Europe                    | Accepted                      |
 | [016](016-plugin-pages-with-authored-copy.md)             | Plugin pages with authored copy                     | Accepted, amended by ADR-017  |
-| [017](017-one-site-for-every-plugin-and-platform.md)      | One site for every plugin and platform              | Accepted, implemented in part |
+| [017](017-one-site-for-every-plugin-and-platform.md)      | One site for every plugin and platform              | Accepted, Orca is Plan 3      |
 
 ## How the pieces fit together
 
