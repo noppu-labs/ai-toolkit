@@ -3,7 +3,8 @@ import { GitHubMark } from "@/components/GitHubMark";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { OPENCODE_PATH } from "@/lib/opencode";
 import { cn } from "@/lib/utils";
-import { CHIP, CRUMB_LINK, CTA_CLASSES } from "./hero-classes.ts";
+import { Breadcrumb } from "../Breadcrumb.tsx";
+import { CHIP, CTA_CLASSES } from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 
 interface PluginHeroProps {
@@ -20,24 +21,6 @@ interface PluginHeroProps {
   accentClass: string;
   /** The install box, an island. */
   children: ReactNode;
-}
-
-function Breadcrumb({ name }: { name: string }): ReactElement {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] font-bold md:text-sm">
-        <li>
-          <a className={CRUMB_LINK} href={OPENCODE_PATH}>
-            OpenCode
-          </a>
-        </li>
-        <li aria-hidden="true">/</li>
-        <li className="min-w-0 break-words">
-          <span aria-current="page">{name}</span>
-        </li>
-      </ol>
-    </nav>
-  );
 }
 
 /** The top of a plugin's page: breadcrumb, chips, title, tagline, install box, links and the plugin's image. */
@@ -60,7 +43,9 @@ export function PluginHero({
       aria-labelledby={titleId}
       className="mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16"
     >
-      <Breadcrumb name={name} />
+      <Breadcrumb
+        crumbs={[{ label: "OpenCode", href: OPENCODE_PATH }, { label: name }]}
+      />
       <div className="mt-5 flex flex-wrap items-center gap-9 md:mt-12 md:gap-12">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col items-start">
           <ul className="flex flex-wrap gap-2">

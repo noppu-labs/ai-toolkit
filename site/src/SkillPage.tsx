@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode, useId } from "react";
-import { CRUMB_LINK } from "./components/opencode/hero-classes.ts";
+import { Breadcrumb } from "./components/Breadcrumb.tsx";
 import { SkillRows } from "./components/SkillRows.tsx";
 import type { CatalogSkill } from "./lib/catalog.ts";
 import { pluginColorClass } from "./lib/plugins.ts";
@@ -14,30 +14,6 @@ interface SkillPageProps {
   children: ReactNode;
   /** The skill's rendered SKILL.md, shown below the article. */
   body?: ReactNode;
-}
-
-function Breadcrumb({ skill }: { skill: CatalogSkill }): ReactElement {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] font-bold md:text-sm">
-        <li>
-          <a className={CRUMB_LINK} href="/#skills">
-            Skills
-          </a>
-        </li>
-        <li aria-hidden="true">/</li>
-        <li>
-          <a className={CRUMB_LINK} href={pluginPath(skill.plugin)}>
-            {skill.plugin}
-          </a>
-        </li>
-        <li aria-hidden="true">/</li>
-        <li className="min-w-0 break-words">
-          <span aria-current="page">{skill.name}</span>
-        </li>
-      </ol>
-    </nav>
-  );
 }
 
 function MoreSkills({
@@ -100,7 +76,13 @@ export function SkillPage({
 
   return (
     <div className="mx-auto max-w-200 px-4 pt-8 pb-14 sm:px-6 md:pt-14 md:pb-22">
-      <Breadcrumb skill={skill} />
+      <Breadcrumb
+        crumbs={[
+          { label: "Skills", href: "/#skills" },
+          { label: skill.plugin, href: pluginPath(skill.plugin) },
+          { label: skill.name },
+        ]}
+      />
       <article
         aria-labelledby={titleId}
         className="mt-4 overflow-hidden rounded-[12px] border-3 border-edge bg-background shadow-shadow-xl md:mt-5"
