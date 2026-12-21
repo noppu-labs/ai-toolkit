@@ -113,7 +113,13 @@ export function SecurityProjects({
   return (
     <PluginSection eyebrow="02 — Per project" heading={`${CAPTION}.`}>
       <div className="mt-6 md:mt-8">
-        <div className="rounded-xl border-3 border-edge bg-secondary-background shadow-[5px_5px_0_0_var(--shadow-color)] md:shadow-shadow-lg">
+        {/* A keyboard user scrolls a wide table only when its region takes focus. */}
+        <section
+          aria-label={CAPTION}
+          className="relative overflow-x-auto rounded-xl border-3 border-edge bg-secondary-background shadow-[5px_5px_0_0_var(--shadow-color)] md:shadow-shadow-lg"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must take focus so the keyboard can scroll it
+          tabIndex={0}
+        >
           <table className="w-full border-collapse text-left text-sm break-words md:text-[15px]">
             <caption className="sr-only">{CAPTION}</caption>
             <thead>
@@ -141,7 +147,7 @@ export function SecurityProjects({
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
     </PluginSection>
   );

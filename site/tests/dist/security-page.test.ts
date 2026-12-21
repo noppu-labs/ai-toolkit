@@ -6,7 +6,7 @@ import {
   securityRows,
 } from "../../src/lib/security.ts";
 import { pluginSecurityPath, SECURITY_PATH } from "../../src/lib/site.ts";
-import { openPage, trackPages } from "./browser.ts";
+import { openPage, pastTheRightEdge, trackPages } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 
 const PLUGINS = distSitePlugins();
@@ -138,6 +138,21 @@ describe("/security hydrating", () => {
         .getByRole("button", { name: "Copy verify command" })
         .isVisible(),
     ).toBe(true);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe("/security on a phone", () => {
+  it("never scrolls sideways at 390px", async () => {
+    const { page, errors } = await open(SECURITY_PATH, {
+      width: 390,
+      height: 844,
+    });
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+    expect(await pastTheRightEdge(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 });
