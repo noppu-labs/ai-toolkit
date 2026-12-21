@@ -37,9 +37,9 @@ redirect line.
 its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`. Only
 OpenCode does today.
 
-The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
-the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
-the page.
+The skills group inside What's inside has the id `skills`. No page links to it now, and every
+link to a plugin goes to the top of its page. The id stays so that older links to
+`/plugins/<name>#skills` still land on the group.
 
 The `/plugins` catalogue lists every plugin, in-repo and synced, as a card that links to its
 page. It has a filter chip for each platform at least one plugin installs on, and the chips
@@ -435,6 +435,9 @@ links:
    no edit. Only authored text can go stale: a `tagline`, `card` or `heading` in
    `site/src/content/platforms/<id>.yaml` that counts or names the plugins, and the
    `description` in `PLUGINS_HEAD` in `site/src/lib/pages.ts`.
+6. Revisit the two home strings written by hand: the lede in `site/src/lib/home.ts`, which says
+   what the plugins do, and `HOME_DESCRIPTION` in `site/src/lib/pages.ts`, which lists the
+   platforms.
 
 The sync stops with an error that names the plugin and the field when something is wrong,
 and it writes nothing for that plugin.

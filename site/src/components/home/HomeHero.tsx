@@ -58,7 +58,8 @@ export function HomeHero({
             className={cn(buttonVariants({ variant: "default" }), CTA_CLASSES)}
             href={PLUGINS_PATH}
           >
-            Browse {pluralize(pluginCount, "plugin")} →
+            Browse {pluralize(pluginCount, "plugin")}{" "}
+            <span aria-hidden="true">→</span>
           </a>
           <a
             className={cn(buttonVariants({ variant: "neutral" }), CTA_CLASSES)}

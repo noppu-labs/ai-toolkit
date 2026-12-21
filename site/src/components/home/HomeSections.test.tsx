@@ -88,7 +88,7 @@ describe("HomeSections", () => {
       .element(page.getByRole("link", { name: "investigate", exact: true }))
       .toHaveAttribute("href", "/plugins/investigate");
     await expect
-      .element(page.getByRole("link", { name: "All 7 plugins →" }))
+      .element(page.getByRole("link", { name: "All 7 plugins" }))
       .toHaveAttribute("href", "/plugins");
   });
 
@@ -112,7 +112,7 @@ describe("HomeSections", () => {
       "investigate",
     ]);
     await expect
-      .element(page.getByRole("link", { name: "Browse skills →" }))
+      .element(page.getByRole("link", { name: "Browse skills" }))
       .toHaveAttribute("href", "/skills");
   });
 
@@ -131,14 +131,14 @@ describe("HomeSections", () => {
       .toBeVisible();
     const orca = page.getByRole("link", { name: /^Orca/ });
     expect(orca.element().querySelector("img")).toBeNull();
-    await expect.element(page.getByText("Guide →").first()).toBeVisible();
+    await expect.element(page.getByText("Guide").first()).toBeVisible();
   });
 
   it("ends with the security strip, in generic words, linking /security", async () => {
     renderSections();
 
     const strip = page.getByRole("link", {
-      name: /Every project is reviewed, tested and scanned before it ships\./,
+      name: /Every project is held to one standard: reviewed, tested and scanned before it ships\./,
     });
     await expect.element(strip).toHaveAttribute("href", "/security");
     const text: string = strip.element().textContent;

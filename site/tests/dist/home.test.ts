@@ -50,13 +50,25 @@ describe("the home page, before any script runs", () => {
     expect(hero).not.toMatch(/attest|provenance|OpenSSF|Sonar/i);
   });
 
+  it("states the security strip as one standard, with no provenance or blanket claim", async () => {
+    const strip = await opened.page
+      .locator(`main a[href="${SECURITY_PATH}"]`)
+      .last()
+      .textContent();
+
+    expect(strip).toContain(
+      "Every project is held to one standard: reviewed, tested and scanned before it ships.",
+    );
+    expect(strip).not.toMatch(/attest|provenance|OpenSSF|Sonar|Scorecard/i);
+  });
+
   it("counts the plugins and skills from the data", async () => {
     const hrefs = opened.page.locator("main");
 
     expect(
       await hrefs
         .getByRole("link", {
-          name: `Browse ${pluralize(PLUGINS.length, "plugin")} →`,
+          name: `Browse ${pluralize(PLUGINS.length, "plugin")}`,
         })
         .getAttribute("href"),
     ).toBe(PLUGINS_PATH);

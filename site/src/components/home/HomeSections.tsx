@@ -26,7 +26,7 @@ function PluginsSection({
     <PluginSection
       action={
         <a className={HOME_LINK_BUTTON} href={PLUGINS_PATH}>
-          All {pluralize(count, "plugin")} →
+          All {pluralize(count, "plugin")} <span aria-hidden="true">→</span>
         </a>
       }
       eyebrow="01 — Plugins"
@@ -67,7 +67,7 @@ function SkillsSection({
             className={cn(HOME_LINK_BUTTON, "mt-6 bg-main")}
             href={SKILLS_PATH}
           >
-            Browse skills →
+            Browse skills <span aria-hidden="true">→</span>
           </a>
         </div>
         <ul
@@ -124,12 +124,14 @@ function PlatformCard({
       className="flex flex-col gap-3 rounded-xl border-3 border-edge bg-secondary-background p-5 text-foreground no-underline shadow-[5px_5px_0_0_var(--shadow-color)] hover:translate-x-1 hover:translate-y-1 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden md:shadow-shadow-lg"
       href={href}
     >
-      <span className="flex items-center gap-3">
+      <div className="flex items-center gap-3">
         {logo === undefined ? null : <PlatformLogo src={logo} />}
         <h3 className="text-2xl">{label}</h3>
-      </span>
+      </div>
       <span className="leading-normal text-muted-foreground">{line}</span>
-      <span className="mt-auto font-heading">Guide →</span>
+      <span className="mt-auto font-heading">
+        Guide <span aria-hidden="true">→</span>
+      </span>
     </a>
   );
 }
@@ -173,11 +175,12 @@ function SecurityStrip(): ReactElement {
             Security
           </span>
           <span className="text-lg font-heading md:text-xl">
-            Every project is reviewed, tested and scanned before it ships.
+            Every project is held to one standard: reviewed, tested and scanned
+            before it ships.
           </span>
         </span>
         <span className="rounded-base border-2 border-border bg-white px-4 py-2.5 font-heading shadow-[3px_3px_0_0_var(--color-border)]">
-          How we check our work →
+          How we check our work <span aria-hidden="true">→</span>
         </span>
       </a>
     </section>

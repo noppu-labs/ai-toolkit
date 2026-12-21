@@ -56,7 +56,7 @@ describe("HomeHero", () => {
     render(<HomeHero {...HERO} />);
 
     await expect
-      .element(page.getByRole("link", { name: "Browse 7 plugins →" }))
+      .element(page.getByRole("link", { name: "Browse 7 plugins" }))
       .toHaveAttribute("href", "/plugins");
     await expect
       .element(page.getByRole("link", { name: "Browse 31 skills" }))
@@ -83,7 +83,7 @@ describe("HomeHero", () => {
     );
 
     await expect
-      .element(page.getByRole("link", { name: "Browse 1 plugin →" }))
+      .element(page.getByRole("link", { name: "Browse 1 plugin" }))
       .toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Browse 1 skill" }))
