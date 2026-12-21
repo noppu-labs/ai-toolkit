@@ -590,6 +590,31 @@ describe("a plugin page with scripts", () => {
     },
   );
 
+  it("hydrates /plugins/laravel with opencode stored, which it has no host for, and selects its first host", async () => {
+    const laravel = IN_REPO.find(({ name }) => name === "laravel");
+    const first = laravel?.hosts[0]?.label;
+    if (first === undefined) {
+      throw new Error("no host for laravel");
+    }
+
+    const { page, errors } = await open(pluginPath("laravel"), {
+      storage: {
+        "ai-toolkit-preferences": JSON.stringify({
+          state: { installMethod: "opencode" },
+          version: 1,
+        }),
+      },
+    });
+
+    expect(await page.locator("astro-island[ssr]").count()).toBe(0);
+    expect(
+      await page
+        .getByRole("tab", { name: first, exact: true })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(errors).toEqual([]);
+  });
+
   it("shows the pr-review-stages workflow with its note on /plugins/review", async () => {
     const { page } = await open(pluginPath("review"));
     const row = page.locator('[data-group="workflows"] li');

@@ -11,8 +11,8 @@ import {
 
 const CRUMBS = [
   { name: "Home", path: "/" },
-  { name: "OpenCode", path: "/opencode" },
-  { name: "OpenCode Cache Manager", path: "/opencode/opencode-cache-manager" },
+  { name: "Plugins", path: "/plugins" },
+  { name: "OpenCode Cache Manager", path: "/plugins/opencode-cache-manager" },
 ] as const;
 
 interface ListItem {
@@ -45,14 +45,14 @@ describe("breadcrumbJsonLd", () => {
       {
         "@type": "ListItem",
         position: 2,
-        name: "OpenCode",
-        item: "https://toolkit.noppu.com/opencode",
+        name: "Plugins",
+        item: "https://toolkit.noppu.com/plugins",
       },
       {
         "@type": "ListItem",
         position: 3,
         name: "OpenCode Cache Manager",
-        item: "https://toolkit.noppu.com/opencode/opencode-cache-manager",
+        item: "https://toolkit.noppu.com/plugins/opencode-cache-manager",
       },
     ]);
   });
