@@ -81,6 +81,8 @@ const syncedSecuritySchema = z
   })
   .strict();
 
+export type SyncedSecurity = z.output<typeof syncedSecuritySchema>;
+
 const inRepoSecuritySchema = z
   .object({ onYourMachine: onYourMachineSchema })
   .strict();

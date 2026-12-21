@@ -8,12 +8,16 @@ import { cn } from "@/lib/utils";
 /** A card's frame: an accent header with the mono name and a badge, then the body. */
 export function CardFrame({
   name,
+  href,
   badge,
   accentClass,
   children,
 }: {
   name: string;
-  badge: string;
+  /** Makes the name a link to the card's page. */
+  href?: string;
+  /** Left out when the card has nothing to badge. */
+  badge?: string;
   /** A `bg-*` class. */
   accentClass: string;
   children: ReactNode;
@@ -27,11 +31,22 @@ export function CardFrame({
         )}
       >
         <h3 className="min-w-0 font-mono text-[19px] break-words md:text-[24px]">
-          {name}
+          {href === undefined ? (
+            name
+          ) : (
+            <a
+              className="rounded-sm text-black no-underline hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+              href={href}
+            >
+              {name}
+            </a>
+          )}
         </h3>
-        <Badge className="shrink-0 bg-white px-2 py-0.5 font-mono text-xs font-bold text-black md:px-2.5 md:py-1 md:text-[13px]">
-          {badge}
-        </Badge>
+        {badge === undefined ? null : (
+          <Badge className="shrink-0 bg-white px-2 py-0.5 font-mono text-xs font-bold text-black md:px-2.5 md:py-1 md:text-[13px]">
+            {badge}
+          </Badge>
+        )}
       </div>
       {children}
     </article>
@@ -41,11 +56,14 @@ export function CardFrame({
 /** The pill list under a card's text. */
 export function CardChips({
   chips,
+  label = "Contents",
 }: {
   chips: readonly string[];
+  /** Names the list for assistive tech. */
+  label?: string;
 }): ReactElement {
   return (
-    <ul aria-label="Contents" className="flex flex-wrap gap-1.5 md:gap-2">
+    <ul aria-label={label} className="flex flex-wrap gap-1.5 md:gap-2">
       {chips.map((chip) => (
         <li
           className="rounded-full border-2 border-edge bg-background px-2.5 py-0.75 text-[13px] font-bold md:px-3 md:py-1.25 md:text-sm"

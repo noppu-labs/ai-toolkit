@@ -14,6 +14,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { OPENCODE_PATH } from "@/lib/opencode";
 import { REPO_URL } from "@/lib/repo";
+import { PLUGINS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 interface NavLink {
@@ -25,7 +26,7 @@ interface NavLink {
 
 const NAV_LINKS: readonly NavLink[] = [
   { label: "Install", href: "#install", kind: "section" },
-  { label: "Plugins", href: "#plugins", kind: "section" },
+  { label: "Plugins", href: PLUGINS_PATH, kind: "page" },
   { label: "OpenCode", href: OPENCODE_PATH, kind: "page" },
   { label: "Skills", href: "#skills", kind: "section" },
   { label: "Security", href: "#security", kind: "section" },
@@ -35,12 +36,11 @@ function linkHref(link: NavLink, sectionBase: SectionBase): string {
   return link.kind === "section" ? `${sectionBase}${link.href}` : link.href;
 }
 
-/** `"page"` on the OpenCode hub and its plugin pages, for the OpenCode link only. */
+/** `"page"` on a page link's own page and the pages under it; section links are never current. */
 function ariaCurrent(link: NavLink, currentPath: string): "page" | undefined {
-  const onOpenCode =
-    currentPath === OPENCODE_PATH ||
-    currentPath.startsWith(`${OPENCODE_PATH}/`);
-  return link.href === OPENCODE_PATH && onOpenCode ? "page" : undefined;
+  const onPage =
+    currentPath === link.href || currentPath.startsWith(`${link.href}/`);
+  return link.kind === "page" && onPage ? "page" : undefined;
 }
 
 /** `""` on the home page, whose sections are in the document; `"/"` on the other pages. */

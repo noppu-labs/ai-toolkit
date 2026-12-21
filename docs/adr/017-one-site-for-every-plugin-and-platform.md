@@ -99,8 +99,8 @@ adds the Orca plugin. A plan is written after the one before it merges.
 
 Not built yet: every plugin at `/plugins/<name>`, the navigation, the 301 lines in
 `site/public/_redirects`, the build failures on a duplicate plugin name and on a platform slug
-clash, the platform pages, the `/plugins` catalogue with its platform chips and filter, the
-`/skills` catalogue and the `/security` page. Later plans build them.
+clash, the platform pages, the `/skills` catalogue and the `/security` page. Later plans build
+them. The `/plugins` catalogue with its platform chips and filter is built.
 
 ## Rejected
 

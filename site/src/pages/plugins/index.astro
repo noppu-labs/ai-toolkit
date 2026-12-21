@@ -1,0 +1,25 @@
+---
+import { PageIntro } from "../../components/PageIntro.tsx";
+import {
+  type CatalogueCard,
+  PluginCatalogue,
+} from "../../components/plugins/PluginCatalogue.tsx";
+import Base from "../../layouts/Base.astro";
+import type { OpenCodePage } from "../../lib/load-opencode.ts";
+import { loadSitePlugins } from "../../lib/load-site-plugins.ts";
+import { PLUGINS_HEAD } from "../../lib/pages.ts";
+import { pluginCardProps } from "../../lib/plugin-card.ts";
+import type { SitePlugin } from "../../lib/site-plugins.ts";
+
+const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
+const cards: CatalogueCard[] = plugins.map(pluginCardProps);
+---
+
+<Base head={PLUGINS_HEAD} sectionBase="/">
+  <PageIntro
+    crumbs={[{ label: "Home", href: "/" }, { label: "Plugins" }]}
+    lede="Every plugin we publish, whichever repo it lives in. The tags say where each one installs; filter to the agent you use."
+    title="Plugins"
+  />
+  <PluginCatalogue client:load cards={cards} />
+</Base>

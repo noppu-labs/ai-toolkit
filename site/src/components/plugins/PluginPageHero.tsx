@@ -1,7 +1,9 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { PLUGINS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { CHIP, CRUMB_LINK, CTA_CLASSES } from "../opencode/hero-classes.ts";
+import { Breadcrumb } from "../Breadcrumb.tsx";
+import { CHIP, CTA_CLASSES } from "../opencode/hero-classes.ts";
 import { InlineText } from "../opencode/InlineText.tsx";
 
 interface PluginPageHeroProps {
@@ -18,24 +20,6 @@ interface PluginPageHeroProps {
   packageUrl?: string | undefined;
   /** The install box, an island. */
   children: ReactNode;
-}
-
-function Breadcrumb({ name }: { name: string }): ReactElement {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] font-bold md:text-sm">
-        <li>
-          <a className={CRUMB_LINK} href="/#plugins">
-            Plugins
-          </a>
-        </li>
-        <li aria-hidden="true">/</li>
-        <li className="min-w-0 break-words">
-          <span aria-current="page">{name}</span>
-        </li>
-      </ol>
-    </nav>
-  );
 }
 
 /** The top of a toolkit plugin's page: breadcrumb, chips, title, tagline, install box and links. */
@@ -57,7 +41,9 @@ export function PluginPageHero({
       aria-labelledby={titleId}
       className="mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16"
     >
-      <Breadcrumb name={name} />
+      <Breadcrumb
+        crumbs={[{ label: "Plugins", href: PLUGINS_PATH }, { label: name }]}
+      />
       <div className="mt-5 flex flex-col items-start md:mt-12">
         <ul className="flex flex-wrap gap-2">
           <li className={CHIP}>

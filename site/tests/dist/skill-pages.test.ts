@@ -215,12 +215,7 @@ describe.each(PAGES)(
         .locator('header a[href*="#"]')
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-      expect(hrefs).toEqual([
-        "/#install",
-        "/#plugins",
-        "/#skills",
-        "/#security",
-      ]);
+      expect(hrefs).toEqual(["/#install", "/#skills", "/#security"]);
     });
 
     it("hydrates the header, the skill's detail, the footer and the consent banner only", async () => {

@@ -19,8 +19,10 @@ import { npmPackageUrl } from "../../lib/opencode.ts";
 import type { InRepoPageCopy } from "../../lib/page-manifest.ts";
 import { pluginHead } from "../../lib/pages.ts";
 import { morePluginRows, type PluginPage } from "../../lib/plugin-pages.ts";
-import { pluginChipLabels, pluginColorClass } from "../../lib/plugins.ts";
+import { pluginColorClass } from "../../lib/plugins.ts";
 import { pluginSourceUrl } from "../../lib/repo.ts";
+import { PLUGINS_PATH } from "../../lib/site.ts";
+import { entryChips } from "../../lib/site-plugins.ts";
 
 interface Props {
   page: PluginPage<InRepoPageCopy>;
@@ -50,7 +52,7 @@ const skills: CatalogSkill[] = catalogSkills([plugin]);
 <Base head={pluginHead(page)} sectionBase="/">
   <PluginPageHero
     accentClass={accentClass}
-    chips={pluginChipLabels(plugin)}
+    chips={entryChips(plugin)}
     name={name}
     packageUrl={plugin.opencodePackage === undefined
       ? undefined
@@ -91,7 +93,7 @@ const skills: CatalogSkill[] = catalogSkills([plugin]);
   />
   <Questions eyebrow="05 — Questions" faq={copy.faq} />
   <PluginLinkList
-    allHref="/#plugins"
+    allHref={PLUGINS_PATH}
     allLabel="All plugins"
     heading="More plugins"
     rows={morePluginRows(plugins, name)}

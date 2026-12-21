@@ -83,9 +83,16 @@ describe("PluginCards", () => {
 
     await expect.element(page.getByText("v0.1.3")).toBeVisible();
     await expect.element(page.getByText("v0.8.1")).toBeVisible();
-    expect(chipsOf("laravel")).toEqual(["2 skills", "1 agent", "4 rules"]);
+    expect(chipsOf("laravel")).toEqual([
+      "2 skills",
+      "1 workflow",
+      "1 hook",
+      "1 agent",
+      "1 command",
+      "4 rules",
+    ]);
     expect(chipsOf("inertia-react")).toEqual(["1 skill", "1 agent", "2 rules"]);
-    // No agents or rules: those chips are left out, and review works anywhere.
+    // Nothing else shipped: those chips are left out, and review works anywhere.
     expect(chipsOf("review")).toEqual(["1 skill", "any language"]);
   });
 

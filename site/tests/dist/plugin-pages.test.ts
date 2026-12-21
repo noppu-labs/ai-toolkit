@@ -1,23 +1,12 @@
-import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "playwright";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { buildCatalog } from "../../scripts/build-catalog.ts";
-import { readPluginCopy } from "../../scripts/plugin-copy.ts";
 import { catalogSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl, SOCIAL_CARD } from "../../src/lib/head.ts";
 import { pluginInstallHosts } from "../../src/lib/install-methods.ts";
 import { pluginHead } from "../../src/lib/pages.ts";
-import { joinPluginPages } from "../../src/lib/plugin-pages.ts";
-import { pluginPath, skillPath } from "../../src/lib/site.ts";
+import { PLUGINS_PATH, pluginPath, skillPath } from "../../src/lib/site.ts";
 import { type OpenedPage, openPage, settle } from "./browser.ts";
-
-const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const SITE_DIR = fileURLToPath(new URL("../..", import.meta.url));
-const CATALOG = buildCatalog(REPO_ROOT);
-const PAGES = joinPluginPages(
-  CATALOG.plugins,
-  readPluginCopy(SITE_DIR).map(({ name, copy }) => ({ id: name, data: copy })),
-);
+import { CATALOG, IN_REPO_PAGES as PAGES } from "./site-model.ts";
 
 /** The console error Chromium logs for the 404 status of the page's own document. */
 const NOT_FOUND_LOG =
@@ -224,21 +213,23 @@ describe.each(PAGES)(
       for (const other of others) {
         expect(hrefs).toContain(pluginPath(other.plugin.name));
       }
-      expect(hrefs).toContain("/#plugins");
+      expect(hrefs).toContain(PLUGINS_PATH);
     });
 
     it("links the plugin list from its breadcrumb", async () => {
       expect(await hrefsOf('nav[aria-label="Breadcrumb"] a')).toEqual([
-        "/#plugins",
+        PLUGINS_PATH,
       ]);
     });
 
-    it("sends the header's section links to the home page", async () => {
+    it("sends the header's section links to the home page and the Plugins link to the catalogue", async () => {
       expect(await hrefsOf('header a[href*="#"]')).toEqual([
         "/#install",
-        "/#plugins",
         "/#skills",
         "/#security",
+      ]);
+      expect(await hrefsOf('header nav a[href="/plugins"]')).toEqual([
+        PLUGINS_PATH,
       ]);
     });
 

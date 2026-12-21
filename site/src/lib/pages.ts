@@ -3,7 +3,7 @@ import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
 import { OPENCODE_PATH, opencodePluginPath } from "./opencode.ts";
 import type { InRepoPageCopy } from "./page-manifest.ts";
-import { PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
+import { PLUGINS_PATH, PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
 import {
   breadcrumbJsonLd,
   type OpenCodePluginSource,
@@ -15,7 +15,7 @@ import {
 export interface PageHead {
   title: string;
   description: string;
-  /** Root-relative, with no trailing slash past the root: `/`, `/privacy`, `/skills/<name>`, `/plugins/<name>`, `/opencode` or `/opencode/<name>`. */
+  /** Root-relative, with no trailing slash past the root: `/`, `/privacy`, `/skills/<name>`, `/plugins`, `/plugins/<name>`, `/opencode` or `/opencode/<name>`. */
   path: string;
   /** The link preview's image; the site's social card when left out. */
   image?: SocialImage;
@@ -49,6 +49,19 @@ export const OPENCODE_HUB_HEAD: PageHead = {
   description:
     "Four OpenCode plugins from Noppu Labs: an AI permission reviewer, a prompt cache manager, and the toolkit's review and investigate packages.",
   path: OPENCODE_PATH,
+};
+
+export const PLUGINS_HEAD: PageHead = {
+  title: "Plugins for Claude Code, OpenCode and more · AI Toolkit",
+  description:
+    "Every Noppu Labs plugin for coding agents, from this repo and others, tagged by the agents it installs on. Filter the list to the agent you use.",
+  path: PLUGINS_PATH,
+  jsonLd: [
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Plugins", path: PLUGINS_PATH },
+    ]),
+  ],
 };
 
 export const PRIVACY_HEAD: PageHead = {
