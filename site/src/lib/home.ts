@@ -118,7 +118,7 @@ export function homeProps(
 
   return {
     hero: {
-      lede: `Plugins and skills for ${platformPhrase(inUse)}: code review, grounded investigation, Laravel and React conventions, permission review and prompt caching.`,
+      lede: `Plugins and skills for ${platformPhrase(inUse)}: code review, grounded investigation, Laravel and React conventions, PHP editing, permission review and prompt caching.`,
       platformTags: inUse.map((id) => PLATFORMS[id].tagLabel),
       pluginCount: plugins.length,
       skillCount: skills.length,

@@ -36,4 +36,6 @@
   --palette-periwinkle: oklch(0.7395 0.106 263.6);
   --palette-lavender: oklch(0.7836 0.1272 298.41);
   --palette-aqua: oklch(0.8447 0.1075 185.68);
+  /* Ink text on it reads at 9.8:1, between coral (7.4:1) and yellow (13.1:1) */
+  --palette-orange: oklch(0.8 0.14 60);
 }

@@ -70,6 +70,7 @@ describe("HOME_HEAD", () => {
     expect(HOME_HEAD.description.length).toBeGreaterThanOrEqual(70);
     expect(HOME_HEAD.description.length).toBeLessThanOrEqual(160);
     expect(HOME_HEAD.description).toContain("Claude Code, OpenCode");
+    expect(HOME_HEAD.description).toContain("Orca");
   });
 
   it("carries the site's WebSite node as its only JSON-LD", () => {
@@ -80,7 +81,7 @@ describe("HOME_HEAD", () => {
         name: "Noppu Labs AI Toolkit",
         url: "https://toolkit.noppu.com/",
         description:
-          "Plugins and skills for Claude Code, OpenCode and any agent that reads skills: deep code review, grounded investigation, Laravel and React conventions.",
+          "Plugins and skills for Claude Code, OpenCode, Orca and any agent that reads skills: code review, investigation, Laravel conventions and PHP editing.",
         publisher: {
           "@type": "Organization",
           "@id": "https://noppu.com/#organization",

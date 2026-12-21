@@ -26,6 +26,17 @@
         "docs/images/social-preview.png": "04a4f1bcb338b2854c8e949aef0d343ae20e8ab4f7ff12a0045464ef1792e4e8",
         "docs/images/sidebar.svg": "1575a022996c630a9897e4033fd0ea65262db929fc0495d624a948d8c315adf5"
       }
+    },
+    "orca-phpantom": {
+      "repo": "noppu-labs/orca-phpantom",
+      "version": "0.8.1",
+      "tag": "v0.8.1",
+      "commit": "361e9a6ccaec314c0e3239f0f81516435a5112d7",
+      "license": "MIT",
+      "files": {
+        "docs/toolkit-page.yaml": "5ed1e5b6ae7a76690cef31ecfb429eed7198c8e5e15f60146249bf897e446693",
+        "docs/images/social-preview.png": "2465b144c98def1c5aecafd0055e9ed4ff548d125be4516ac1245dca6bfd9538"
+      }
     }
   }
 }

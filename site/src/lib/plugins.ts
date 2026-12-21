@@ -33,6 +33,7 @@ const COLOR_CLASSES: Readonly<Record<string, string>> = {
   "inertia-react": "bg-plugin-inertia-react",
   "opencode-permission-reviewer": "bg-plugin-opencode-permission-reviewer",
   "opencode-cache-manager": "bg-plugin-opencode-cache-manager",
+  "orca-phpantom": "bg-plugin-orca-phpantom",
 };
 
 const PRESSED_COLOR_CLASSES: Readonly<Record<string, string>> = {
@@ -46,6 +47,8 @@ const PRESSED_COLOR_CLASSES: Readonly<Record<string, string>> = {
     "aria-pressed:bg-plugin-opencode-permission-reviewer data-pressed:bg-plugin-opencode-permission-reviewer",
   "opencode-cache-manager":
     "aria-pressed:bg-plugin-opencode-cache-manager data-pressed:bg-plugin-opencode-cache-manager",
+  "orca-phpantom":
+    "aria-pressed:bg-plugin-orca-phpantom data-pressed:bg-plugin-orca-phpantom",
 };
 
 const FALLBACK_COLOR_CLASS = "bg-main";

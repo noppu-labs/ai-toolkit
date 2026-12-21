@@ -1,0 +1,170 @@
+# The page for this plugin on toolkit.noppu.com:
+# https://toolkit.noppu.com/plugins/orca-phpantom
+# noppu-labs/ai-toolkit copies this file, and the images it names, at each release.
+# Format: https://github.com/noppu-labs/ai-toolkit/blob/main/docs/plugin-pages.md#plugins-from-other-repos
+schemaVersion: 2
+title: Orca PHPantom
+seo:
+  title: 'Orca PHPantom: PHP, Blade and Twig editor'
+  description: >-
+    An Orca plugin that opens PHP, Blade and Twig files in an editor backed by the PHPantom
+    language server, with Laravel, Symfony and WordPress support.
+tagline: >-
+  PHP, Blade and Twig in Orca, with the PHPantom language server behind the editor. Completion,
+  errors as you type, hover, go to definition, and Laravel, Symfony and WordPress understood from
+  the project.
+summary: >-
+  Opens PHP, Blade, Twig and Drupal files in an editor backed by PHPantom. It finds PHPantom on
+  your PATH or downloads the pinned release, checked against its SHA-256.
+chips:
+  - Orca
+  - PHPantom 1.1.0
+  - Blade and Twig
+  - Git author rows
+image:
+  src: images/social-preview.png
+  alt: >-
+    PHPantom for Orca. A PHP controller in the plugin's editor, with code lenses above the class
+    and its methods and a hover showing the return type of an Eloquent scope. The marks of
+    Laravel, Symfony, WordPress and Drupal sit above the title.
+install:
+  hosts:
+    - platform: orca
+      label: Orca
+      commands:
+        - orca plugin install noppu-labs/orca-phpantom
+  note: >-
+    The first run lists what the plugin may do and prints a command with `--approve
+    <fingerprint>`. Run that command to install.
+highlights:
+  heading: A language server for the PHP you open in Orca.
+  items:
+    - label: editing
+      title: Completion and errors as you type
+      body: >-
+        Errors and warnings appear as you type, and completion adds the `use` line for a class.
+        Hover, signature help, inlay hints, quick fixes, code actions and formatting come from
+        PHPantom.
+    - label: frameworks
+      title: Frameworks found from the project
+      body: >-
+        PHPantom understands Laravel, Symfony, WordPress, Drupal, Yii 3, Tempest, PHPUnit and
+        Pest, and detects each one from the project. Nothing needs switching on.
+    - label: templates
+      title: Blade and Twig templates
+      body: >-
+        `.blade.php` and `.twig` files open in PHPantom's own editors, and Drupal's `.module`,
+        `.theme`, `.install`, `.profile`, `.inc` and `.engine` files open as PHP in every project.
+        A Blade grammar for Orca's own editor ships too.
+    - label: lenses
+      title: Code lenses above classes and methods
+      body: >-
+        Each class and method shows how many references it has, with links to a class's tests and
+        to the method a method overrides. Above a Laravel controller action, a lens names the
+        route that reaches it.
+    - label: git
+      title: Change marks and author rows
+      body: >-
+        The margin marks lines that differ from `HEAD`. In PHP files a row above each class and
+        method names who wrote most of it, from `git blame`. Only names show, never email
+        addresses.
+    - label: analysis
+      title: PHPStan and PHPCS beside PHPantom's own
+      body: >-
+        PHPantom runs PHPStan, PHPCS, PHPMD and Mago when it finds them, and shows their results
+        beside its own. Only PHPStan and PHPCS were tested through this plugin.
+howItWorks:
+  heading: What happens when you open a file.
+  steps:
+    - >-
+      Orca opens a PHP, Blade or Twig file in the plugin's editor, which follows Orca's theme,
+      font and save behaviour.
+    - >-
+      The plugin's worker finds which file on disk the tab holds, and runs one `phpantom_lsp
+      --stdio` for that file's Composer root.
+    - >-
+      It looks for PHPantom in the `phpantomPath` setting, then on your `PATH` and in the usual
+      install folders, then in a copy it downloaded earlier. With `allowDownload` on, it
+      downloads PHPantom 1.1.0 as a last resort.
+    - >-
+      The worker relays language server traffic between PHPantom and the editor, and tells
+      PHPantom about files that change on disk, such as after `composer require`.
+    - >-
+      For the change marks and the author rows, the worker runs Git in the open file's repository,
+      with the config keys known to run programs blocked, checked on Git 2.54. Older Git has fewer
+      guards.
+requirements:
+  items:
+    - Orca 1.4.259 or newer, desktop app. The plugin does not run in the web client.
+    - Local workspaces. Files in SSH or other remote workspaces open with highlighting only.
+    - >-
+      PHPantom 1.1.0 or newer. You do not have to install it yourself, because the plugin can
+      download it.
+    - Git, optional, only for the change marks and the author rows.
+    - >-
+      `php` on the `PATH` Orca starts with. Without it, PHPStan, PHPCS, PHPMD, Pint, PHP CS Fixer
+      and phpcbf do not run, and nothing says why.
+security:
+  scorecard: true
+  bestPractices: 17318
+  verify:
+    commands:
+      - gh attestation verify orca-phpantom-0.8.1.tar.gz --repo noppu-labs/orca-phpantom
+    note: Download the tarball from the GitHub release first.
+  onYourMachine:
+    - >-
+      The worker runs with your user account and starts one `phpantom_lsp` per Composer root. Orca
+      lists the plugin's capabilities, workspace read and write among them, before you approve.
+    - >-
+      PHPantom runs your project's own tools, such as PHPStan, PHPCS, Pint and the rest, from
+      `vendor/bin` or `PATH`. Opening a file in a repository runs that repository's tools.
+    - >-
+      With no PHPantom installed and `allowDownload` on, the plugin downloads the pinned 1.1.0
+      release from GitHub and checks its SHA-256 before it reads the archive.
+    - >-
+      It writes the PHPantom binary and a `verified` marker to its cache folder, such as
+      `~/Library/Caches/noppu-labs.phpantom` on macOS. It declines PHPantom's requests to edit your files.
+    - >-
+      After a download it also creates PHPantom's global `.phpantom.toml` in its config folder,
+      turning on full colouring, unless a file is already there.
+    - >-
+      Git runs for the change marks and author rows, with no shell. Config keys known to run
+      programs are blocked, checked on Git 2.54; older Git has fewer guards. `authorLens` turns rows off.
+faq:
+  - q: Do I need to install PHPantom?
+    a: >-
+      No. The plugin uses a `phpantom_lsp` it finds in your `phpantomPath` setting, on your `PATH`
+      or in the usual install folders. If it finds none and `allowDownload` is on, it downloads
+      PHPantom 1.1.0 from GitHub and checks its SHA-256.
+  - q: Does opening a file run my project's code?
+    a: >-
+      It can run your project's tools. PHPantom runs PHPStan, PHPCS, PHPMD, Mago, Pint, PHP CS
+      Fixer and phpcbf from the project's `vendor/bin` or your `PATH` when it finds them. PHPantom
+      documents that `command = ""` in `.phpantom.toml` switches a tool off.
+  - q: Does it work in remote workspaces?
+    a: >-
+      No. Files in SSH or other remote workspaces open with highlighting only. PHPantom runs for
+      local workspaces.
+  - q: Does it send my code anywhere?
+    a: >-
+      The plugin makes one kind of network request, the download of PHPantom from GitHub, and it
+      carries nothing about you. Your files go to the PHPantom process on your machine, and to Git
+      for the change marks and author rows. What PHPantom and your project's own tools do is
+      outside the plugin's control.
+  - q: How do I turn off the author rows?
+    a: >-
+      Turn off the `authorLens` setting in Orca. The plugin then runs no `git blame`. The change
+      marks in the margin have no setting.
+links:
+  - label: Frameworks
+    href: https://github.com/noppu-labs/orca-phpantom#frameworks
+  - label: Static analysis
+    href: https://github.com/noppu-labs/orca-phpantom#static-analysis
+  - label: Settings
+    href: https://github.com/noppu-labs/orca-phpantom#settings
+  - label: Known gaps
+    href: https://github.com/noppu-labs/orca-phpantom#known-gaps
+  - label: Upgrading
+    href: https://github.com/noppu-labs/orca-phpantom/blob/main/docs/UPGRADE.md
+  - label: Security policy
+    href: https://github.com/noppu-labs/orca-phpantom/blob/main/SECURITY.md

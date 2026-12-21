@@ -454,9 +454,13 @@ links:
    no edit. Only authored text can go stale: a `tagline`, `card` or `heading` in
    `site/src/content/platforms/<id>.yaml` that counts or names the plugins, and the
    `description` in `PLUGINS_HEAD` in `site/src/lib/pages.ts`.
-6. Revisit the two home strings written by hand: the lede in `site/src/lib/home.ts`, which says
-   what the plugins do, and `HOME_DESCRIPTION` in `site/src/lib/pages.ts`, which lists the
-   platforms.
+6. Revisit the two home strings written by hand. The lede's platform list is derived from the
+   plugins, so a new platform appears there on its own; its topic words (code review, PHP
+   editing and so on) are in `site/src/lib/home.ts` and name what the plugins do. All of
+   `HOME_DESCRIPTION` in `site/src/lib/pages.ts` is hand-written, platform list included.
+   Give the plugin an accent too: a `--palette-<name>` in `site/src/css/tokens/primitives.css`,
+   its `--color-plugin-<plugin>` in `semantic.css` and both class entries in
+   `site/src/lib/plugins.ts`. Without them its chip and tags fall back to the brand pink.
 
 The sync stops with an error that names the plugin and the field when something is wrong,
 and it writes nothing for that plugin.

@@ -116,6 +116,17 @@ describe("the built site's files", () => {
     ]);
   });
 
+  it("lists orca-phpantom's page in the sitemap without a date, and gives it no legacy OpenCode redirect", () => {
+    const url = `${SITE_URL}${pluginPath("orca-phpantom")}`;
+    const entry = new RegExp(
+      `<url>\\s*<loc>${url}</loc>([\\s\\S]*?)</url>`,
+    ).exec(built("sitemap-0.xml"));
+
+    expect(entry).not.toBeNull();
+    expect(entry?.[1]).not.toContain("<lastmod>");
+    expect(built("_redirects")).not.toContain("/opencode/orca-phpantom");
+  });
+
   it("has the 404 page, which Cloudflare serves for unknown paths", () => {
     expect(existsSync(new URL("404.html", DIST))).toBe(true);
   });

@@ -11,6 +11,7 @@ import {
   homeProps,
   platformCards,
 } from "./home.ts";
+import type { SitePlugin } from "./site-plugins.ts";
 
 const SKILLS: CatalogSkill[] = catalogSkills(
   FIXTURE_IN_REPO_PAGES.map((page) => page.plugin),
@@ -63,6 +64,23 @@ describe("homeProps", () => {
     expect(hero.lede).toContain(
       "Claude Code, OpenCode and any agent that reads skills:",
     );
+  });
+
+  it("names Orca in the platforms and PHP editing in the topics once a plugin installs on Orca", () => {
+    const [first, ...rest] = FIXTURE_SITE_PLUGINS;
+    if (first === undefined) {
+      throw new Error("no fixture plugins");
+    }
+    const orca: SitePlugin = {
+      ...first,
+      name: "orca-phpantom",
+      platforms: ["orca"],
+    };
+    const { hero } = homeProps([...rest, first, orca], SKILLS, FEATURED);
+
+    expect(hero.platformTags).toContain("Orca");
+    expect(hero.lede).toMatch(/Claude Code, OpenCode, Orca and /);
+    expect(hero.lede).toContain("PHP editing");
   });
 
   it("shows the featured plugins as cards, in the given order, with the catalogue's card props", () => {

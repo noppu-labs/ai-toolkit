@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { canonicalUrl } from "../../src/lib/head.ts";
 import { PLUGINS_HEAD } from "../../src/lib/pages.ts";
-import { PLUGINS_PATH } from "../../src/lib/site.ts";
+import { PLUGINS_PATH, pluginPath } from "../../src/lib/site.ts";
 import { type OpenedPage, openPage, settle } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 
@@ -94,6 +94,18 @@ describe("/plugins with scripts", () => {
     expect(expected.length).toBeGreaterThan(0);
     expect(expected.length).toBeLessThan(PLUGINS.length);
     expect(await hrefsOf(opened)).toEqual(expected);
+    expect(opened.errors).toEqual([]);
+  });
+
+  it("shows an Orca chip counting one plugin, and only the orca-phpantom card for ?platform=orca", async () => {
+    opened = await openPage(`${PLUGINS_PATH}?platform=orca`);
+    opened.page.setDefaultTimeout(5000);
+    await settle(opened.page);
+    const chip = opened.page.getByRole("button", { name: /^Orca\s*1$/ });
+
+    expect(await chip.count()).toBe(1);
+    expect(await chip.getAttribute("aria-pressed")).toBe("true");
+    expect(await hrefsOf(opened)).toEqual([pluginPath("orca-phpantom")]);
     expect(opened.errors).toEqual([]);
   });
 });

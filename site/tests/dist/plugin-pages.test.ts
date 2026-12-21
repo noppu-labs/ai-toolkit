@@ -528,6 +528,83 @@ describe.each(SYNCED)(
   },
 );
 
+describe("the page for orca-phpantom, before any script runs", () => {
+  const plugin = SYNCED.find(({ name }) => name === "orca-phpantom");
+  const { opened, attribute, hrefsOf } = probe(pluginPath("orca-phpantom"));
+
+  it("is in the model, from a repo that publishes no npm package", () => {
+    expect(plugin?.packageName).toBeUndefined();
+    expect(plugin?.platforms).toEqual(["orca"]);
+  });
+
+  it("shows one install host, with no tab strip, its command and its note", async () => {
+    const { page } = opened();
+
+    expect(await page.getByRole("tab").count()).toBe(0);
+    expect(
+      await page
+        .getByText("orca plugin install noppu-labs/orca-phpantom", {
+          exact: true,
+        })
+        .count(),
+    ).toBeGreaterThan(0);
+    expect(await page.getByText("--approve", { exact: false }).count()).toBe(1);
+  });
+
+  it("has no npm button and no npm link", async () => {
+    const hrefs = await hrefsOf("main a");
+
+    expect(hrefs.filter((href) => href?.includes("npmjs.com"))).toEqual([]);
+    expect(
+      await opened()
+        .page.locator("main")
+        .getByRole("link", { name: /npm/i })
+        .count(),
+    ).toBe(0);
+  });
+
+  it("shows the Scorecard link, Best Practices 17318 with its baseline link, the verify command and the on-your-machine items", async () => {
+    const section = opened().page.locator('main section[id="security"]');
+    const hrefs = await section
+      .locator("a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(hrefs.some((href) => href?.includes("scorecard.dev/viewer"))).toBe(
+      true,
+    );
+    expect(hrefs.some((href) => href?.includes("/projects/17318"))).toBe(true);
+    expect(hrefs.some((href) => href?.includes("baseline"))).toBe(true);
+    expect(
+      await section
+        .getByText(
+          "gh attestation verify orca-phpantom-0.8.1.tar.gz --repo noppu-labs/orca-phpantom",
+          { exact: true },
+        )
+        .count(),
+    ).toBeGreaterThan(0);
+    expect(await section.locator("ul li").count()).toBeGreaterThanOrEqual(
+      plugin?.security.onYourMachine.length ?? Number.POSITIVE_INFINITY,
+    );
+  });
+
+  it("describes the plugin without operating systems or an alternate name", async () => {
+    const scripts = await opened()
+      .page.locator('script[type="application/ld+json"]')
+      .allTextContents();
+    const application = JSON.parse(scripts[1] ?? "{}");
+
+    expect(application).not.toHaveProperty("operatingSystem");
+    expect(application).not.toHaveProperty("alternateName");
+    expect(application.sameAs).toEqual([
+      githubRepoUrl("noppu-labs/orca-phpantom"),
+    ]);
+  });
+
+  it("links no OpenCode hub", async () => {
+    expect(await attribute('main a[href="/opencode"]', "href")).toBeNull();
+  });
+});
+
 describe("a plugin page with scripts", () => {
   const opened: OpenedPage[] = [];
 

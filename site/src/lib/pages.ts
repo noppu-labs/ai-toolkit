@@ -40,7 +40,7 @@ export type SitePage =
     };
 
 const HOME_DESCRIPTION =
-  "Plugins and skills for Claude Code, OpenCode and any agent that reads skills: deep code review, grounded investigation, Laravel and React conventions.";
+  "Plugins and skills for Claude Code, OpenCode, Orca and any agent that reads skills: code review, investigation, Laravel conventions and PHP editing.";
 
 /** The home page's head; `tests/dist/head.test.ts` checks the built page against it. */
 export const HOME_HEAD: PageHead = {
