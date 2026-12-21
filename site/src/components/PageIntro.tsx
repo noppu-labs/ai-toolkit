@@ -1,6 +1,6 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { Breadcrumb, type Crumb } from "./Breadcrumb.tsx";
-import { InlineText } from "./opencode/InlineText.tsx";
+import { InlineText } from "./plugins/InlineText.tsx";
 
 /** The top of a listing page: breadcrumb, title, lede, then anything the page adds. */
 export function PageIntro({

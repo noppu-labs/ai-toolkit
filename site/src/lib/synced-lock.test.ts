@@ -3,7 +3,7 @@ import {
   lockEntrySchema,
   lockSchema,
   lockSourcesSchema,
-} from "./opencode-lock.ts";
+} from "./synced-lock.ts";
 
 const ENTRY = {
   repo: "noppu-labs/opencode-x",

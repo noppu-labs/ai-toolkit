@@ -19,15 +19,15 @@ const catalog = defineCollection({
 });
 
 /** Each plugin's synced `toolkit-page.yaml`, keyed by the folder name (`opencode-cache-manager`). */
-const opencode = defineCollection({
+const synced = defineCollection({
   loader: glob({
     pattern: "*/docs/toolkit-page.yaml",
-    base: "./src/content/opencode",
+    base: "./src/content/synced",
     generateId: ({ entry }: { entry: string }): string =>
       entry.slice(0, entry.indexOf("/")),
   }),
   // No size refine here: for glob() collections `image()` is still a string
-  // transform when the schema runs. The sync and `loadOpenCodePlugins` check it.
+  // transform when the schema runs. The sync and `loadSyncedPlugins` check it.
   schema: ({ image }: SchemaContext) => syncedManifestSchema(image(), image()),
 });
 
@@ -99,8 +99,8 @@ const platforms = defineCollection({
 
 export const collections: {
   catalog: typeof catalog;
-  opencode: typeof opencode;
   platforms: typeof platforms;
   plugins: typeof plugins;
   skills: typeof skills;
-} = { catalog, opencode, platforms, plugins, skills };
+  synced: typeof synced;
+} = { catalog, platforms, plugins, skills, synced };

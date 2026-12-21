@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogSkills } from "../../src/lib/catalog.ts";
-import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
 import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
 import {
   PLUGINS_PATH,
@@ -13,6 +12,7 @@ import {
   SKILLS_PATH,
   skillPath,
 } from "../../src/lib/site.ts";
+import { OPENCODE_PATH } from "../../src/lib/synced.ts";
 import { CATALOG, REPO_ROOT, SYNCED_PLUGINS } from "./site-model.ts";
 
 const DIST = new URL("../../dist/", import.meta.url);

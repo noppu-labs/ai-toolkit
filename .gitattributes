@@ -10,4 +10,4 @@
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
 
-site/src/content/opencode/** -text
+site/src/content/synced/** -text

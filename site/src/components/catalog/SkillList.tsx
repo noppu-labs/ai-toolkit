@@ -7,7 +7,7 @@ import {
   useId,
   useRef,
 } from "react";
-import { CardLink } from "@/components/opencode/CardParts";
+import { CardLink } from "@/components/plugins/CardParts";
 import {
   type CatalogSkill,
   SKILL_ROW_ATTRIBUTE,

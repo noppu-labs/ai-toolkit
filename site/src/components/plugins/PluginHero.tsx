@@ -1,15 +1,15 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { GitHubMark } from "@/components/GitHubMark";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { npmPackageUrl } from "@/lib/opencode";
 import { PLATFORMS } from "@/lib/platforms";
 import { PLUGINS_PATH } from "@/lib/site";
 import type { SitePluginBase } from "@/lib/site-plugins";
+import { npmPackageUrl } from "@/lib/synced";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "../Breadcrumb.tsx";
-import { CardChips } from "../opencode/CardParts.tsx";
-import { CHIP, CTA_CLASSES } from "../opencode/hero-classes.ts";
-import { InlineText } from "../opencode/InlineText.tsx";
+import { CardChips } from "../plugins/CardParts.tsx";
+import { CHIP, CTA_CLASSES } from "../plugins/hero-classes.ts";
+import { InlineText } from "../plugins/InlineText.tsx";
 
 interface PluginHeroProps {
   plugin: SitePluginBase & { source: "in-repo" | "synced" };

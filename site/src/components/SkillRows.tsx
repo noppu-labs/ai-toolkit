@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactElement } from "react";
-import { InlineText } from "@/components/opencode/InlineText";
+import { InlineText } from "@/components/plugins/InlineText";
 import {
   ROW_LIST_CLASS,
   ROW_NAME_CLASS,

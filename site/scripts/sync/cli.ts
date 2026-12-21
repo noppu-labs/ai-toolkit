@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   type LockSources,
   lockEntrySchema,
-} from "../../src/lib/opencode-lock.ts";
+} from "../../src/lib/synced-lock.ts";
 import { isMainModule } from "../main-module.ts";
 import { checkContent, checkReleased, writePlugin } from "./content.ts";
 import { type FetchedPlugin, fetchPlugin } from "./fetch-plugin.ts";

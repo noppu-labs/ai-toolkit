@@ -5,11 +5,11 @@ import {
   FIXTURE_CATALOG,
   FIXTURE_REVIEW_PLUGIN,
 } from "@/test/fixture-catalog";
-import { CACHE_MANAGER_PLUGIN, REVIEWER_PLUGIN } from "@/test/opencode-plugins";
 import {
   FIXTURE_IN_REPO_PAGES,
   FIXTURE_SITE_PLUGINS,
 } from "@/test/site-plugins";
+import { CACHE_MANAGER_PLUGIN, REVIEWER_PLUGIN } from "@/test/synced-plugins";
 import { PLATFORM_IDS, type PlatformId } from "./platforms.ts";
 import { inRepoVerifyCommand } from "./security.ts";
 import {

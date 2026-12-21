@@ -1,6 +1,6 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { Breadcrumb } from "./components/Breadcrumb.tsx";
-import { CardLink } from "./components/opencode/CardParts.tsx";
+import { CardLink } from "./components/plugins/CardParts.tsx";
 import { SkillRows } from "./components/SkillRows.tsx";
 import type { CatalogSkill } from "./lib/catalog.ts";
 import { pluginColorClass } from "./lib/plugins.ts";

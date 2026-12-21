@@ -46,7 +46,7 @@ afterEach(() => {
 
 function setup(): World {
   siteDir = mkdtempSync(join(tmpdir(), "opencode-cli-"));
-  writeFileSync(join(siteDir, "opencode-lock.json"), JSON.stringify(SEED));
+  writeFileSync(join(siteDir, "synced-lock.json"), JSON.stringify(SEED));
   logs = [];
   const world = newWorld();
   release(world, "opencode-x", "1.2.3", commitOf("a"));
@@ -65,11 +65,11 @@ function run(world: World, ...argv: string[]): Promise<number> {
   });
 }
 
-const lockPath = (): string => join(siteDir, "opencode-lock.json");
+const lockPath = (): string => join(siteDir, "synced-lock.json");
 const lockOf = (): { plugins: Record<string, Record<string, unknown>> } =>
   JSON.parse(readFileSync(lockPath(), "utf8"));
 const copy = (name: string, path: string): string =>
-  join(siteDir, "src/content/opencode", name, path);
+  join(siteDir, "src/content/synced", name, path);
 
 describe("main sync", () => {
   it("writes both plugins and the lock on a first sync", async () => {

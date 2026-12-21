@@ -10,8 +10,8 @@ import { PlatformHero } from "../components/platforms/PlatformHero.tsx";
 import type { PluginCardProps } from "../components/plugins/PluginCard.tsx";
 import Base from "../layouts/Base.astro";
 import type { CatalogSkill } from "../lib/catalog.ts";
-import type { OpenCodePage } from "../lib/load-opencode.ts";
 import { loadSitePlugins } from "../lib/load-site-plugins.ts";
+import type { SyncedPage } from "../lib/load-synced.ts";
 import { platformHead } from "../lib/pages.ts";
 import {
   alsoOn,
@@ -56,7 +56,7 @@ export async function getStaticPaths(): Promise<
 
 const { id, copy }: Props = Astro.props;
 const platform: Platform = PLATFORMS[id];
-const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
+const plugins: SitePlugin<SyncedPage>[] = await loadSitePlugins();
 const builtForCards: PluginCardProps[] = builtFor(plugins, id).map(
   (plugin) => ({
     ...pluginCardProps(plugin),

@@ -1,9 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { buildCatalog } from "../../scripts/build-catalog.ts";
-import { readSyncedPlugins } from "../../scripts/opencode/content.ts";
 import { readPluginCopy } from "../../scripts/plugin-copy.ts";
+import { readSyncedPlugins } from "../../scripts/sync/content.ts";
 import type { Catalog } from "../../src/catalog-types.ts";
-import type { OpenCodePlugin } from "../../src/lib/opencode.ts";
 import type {
   InRepoPageCopy,
   RawSyncedManifest,
@@ -16,6 +15,7 @@ import {
   resolveSitePlugins,
   type SitePlugin,
 } from "../../src/lib/site-plugins.ts";
+import type { SyncedPlugin } from "../../src/lib/synced.ts";
 
 export const REPO_ROOT: string = fileURLToPath(
   new URL("../../..", import.meta.url),
@@ -33,7 +33,7 @@ export const IN_REPO_PAGES: PluginPage<InRepoPageCopy>[] = joinPluginPages(
 );
 
 /** The synced plugins as the lock and their manifests give them; image fields stay raw paths. */
-export const SYNCED_PLUGINS: OpenCodePlugin<RawSyncedManifest>[] =
+export const SYNCED_PLUGINS: SyncedPlugin<RawSyncedManifest>[] =
   readSyncedPlugins(SITE_DIR).map(({ name, entry, manifest }) => ({
     name,
     repo: entry.repo,

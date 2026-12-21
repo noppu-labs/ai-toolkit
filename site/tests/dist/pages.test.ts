@@ -1,6 +1,6 @@
 import type { Locator } from "playwright";
 import { describe, expect, it } from "vitest";
-import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
+import { OPENCODE_PATH } from "../../src/lib/synced.ts";
 import {
   hydrated,
   isFocused,

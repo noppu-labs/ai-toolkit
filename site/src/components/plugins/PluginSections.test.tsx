@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import type { OpenCodePage } from "@/lib/load-opencode";
-import { REVIEWER_PLUGIN } from "@/test/opencode-plugins";
+import type { SyncedPage } from "@/lib/load-synced";
+import { REVIEWER_PLUGIN } from "@/test/synced-plugins";
 import {
   Highlights,
   HowItWorks,
@@ -11,7 +11,7 @@ import {
   Requirements,
 } from "./PluginSections.tsx";
 
-const { highlights, howItWorks, requirements, faq, links }: OpenCodePage =
+const { highlights, howItWorks, requirements, faq, links }: SyncedPage =
   REVIEWER_PLUGIN.page;
 const ACCENT = "bg-plugin-opencode-permission-reviewer";
 const SECTION_ID = "skills";

@@ -21,7 +21,7 @@ It was last reviewed on 2026-12-09, at `laravel` 0.1.5, `inertia-react` 0.1.3, `
 - A repository that someone else wrote is untrusted input to the brief script, and so is the head of a pull request under review. Its file names, contents and configuration reach the tools the script starts.
 - A reply from context7.com is untrusted input that ends up in a brief an agent reads.
 - A pull request to this repository is untrusted until merged, and its code runs in CI before that.
-- The other plugin repositories that the `/opencode` pages are copied from are untrusted input to the `opencode-sync` workflow.
+- The other plugin repositories that the `/opencode` pages are copied from are untrusted input to the `plugin-sync` workflow.
 - Requests to the site's Worker come from anyone.
 
 ## Risks
@@ -124,9 +124,9 @@ What remains:
 
 Impact: medium to high. Likelihood: low.
 
-A pull request's code runs in `quality`, `tests` and `fuzz`. Those workflows use the `pull_request` trigger and no workflow uses `pull_request_target`. `preview-checks` runs from the default branch, checks out the default branch's tests and never the pull request's code, and takes only a validated hostname label from the event. `opencode-sync` splits its work in two jobs: one parses the other repositories' files with a read-only token and hands the result over as an artifact, and the job with the write token commits those files without parsing or running them.
+A pull request's code runs in `quality`, `tests` and `fuzz`. Those workflows use the `pull_request` trigger and no workflow uses `pull_request_target`. `preview-checks` runs from the default branch, checks out the default branch's tests and never the pull request's code, and takes only a validated hostname label from the event. `plugin-sync` splits its work in two jobs: one parses the other repositories' files with a read-only token and hands the result over as an artifact, and the job with the write token commits those files without parsing or running them.
 
-What remains: "Allow GitHub Actions to create and approve pull requests" is on, because `opencode-sync` opens a pull request. A workflow token with `pull-requests: write` could therefore approve a pull request, though it is not a code owner and its approval does not satisfy the ruleset. The pages `opencode-sync` copies become site content once a maintainer merges its pull request, and the diff of that pull request is the only review they get. CodeQL, SonarCloud, Snyk and `fuzz` do not block a merge, so a finding there is acted on only when someone reads it.
+What remains: "Allow GitHub Actions to create and approve pull requests" is on, because `plugin-sync` opens a pull request. A workflow token with `pull-requests: write` could therefore approve a pull request, though it is not a code owner and its approval does not satisfy the ruleset. The pages `plugin-sync` copies become site content once a maintainer merges its pull request, and the diff of that pull request is the only review they get. CodeQL, SonarCloud, Snyk and `fuzz` do not block a merge, so a finding there is acted on only when someone reads it.
 
 ### 10. The site or its Worker is misused
 

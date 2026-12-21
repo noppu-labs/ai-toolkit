@@ -3,16 +3,16 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parse } from "yaml";
-import type { LockEntry, OpenCodeLock } from "../../src/lib/opencode-lock.ts";
 import {
   MANIFEST_PATH,
   type RawSyncedManifest,
   rawSyncedManifestSchema,
   YAML_OPTIONS,
 } from "../../src/lib/page-manifest.ts";
+import type { LockEntry, SyncedLock } from "../../src/lib/synced-lock.ts";
 import { readLock } from "./lockfile.ts";
 
-const CONTENT_ROOT = ["src", "content", "opencode"];
+const CONTENT_ROOT = ["src", "content", "synced"];
 
 export function contentDir(siteDir: string, name: string): string {
   return join(siteDir, ...CONTENT_ROOT, name);
@@ -90,7 +90,7 @@ function checkPlugin(
 }
 
 /** Each item directly under the content root that is not a locked plugin's folder. */
-function checkRoot(root: string, lock: OpenCodeLock): string[] {
+function checkRoot(root: string, lock: SyncedLock): string[] {
   if (!existsSync(root)) {
     return [];
   }
@@ -105,7 +105,7 @@ function checkRoot(root: string, lock: OpenCodeLock): string[] {
 }
 
 /** Everything in the synced copies that disagrees with the lock. */
-export function checkContent(siteDir: string, lock: OpenCodeLock): string[] {
+export function checkContent(siteDir: string, lock: SyncedLock): string[] {
   const findings = Object.entries(lock.plugins).flatMap(([name, entry]) =>
     checkPlugin(siteDir, name, entry),
   );
@@ -113,7 +113,7 @@ export function checkContent(siteDir: string, lock: OpenCodeLock): string[] {
 }
 
 /** Entries that pin a ref or a tag that is not the version's release tag. */
-export function checkReleased(lock: OpenCodeLock): string[] {
+export function checkReleased(lock: SyncedLock): string[] {
   return Object.entries(lock.plugins).flatMap(([name, entry]) => {
     if (entry.ref !== undefined) {
       return [`${name}: pinned to ref ${entry.ref}, not a release`];

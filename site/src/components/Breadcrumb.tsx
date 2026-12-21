@@ -1,5 +1,5 @@
 import { Fragment, type ReactElement } from "react";
-import { CRUMB_LINK } from "./opencode/hero-classes.ts";
+import { CRUMB_LINK } from "./plugins/hero-classes.ts";
 
 export interface Crumb {
   label: string;

@@ -2,7 +2,7 @@ import {
   type LockEntry,
   type LockSources,
   lockEntrySchema,
-} from "../../src/lib/opencode-lock.ts";
+} from "../../src/lib/synced-lock.ts";
 
 const SHORT_COMMIT_LENGTH = 7;
 

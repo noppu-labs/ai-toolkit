@@ -36,4 +36,4 @@ Tags and releases have no such rule: there is no tag ruleset, and immutable rele
 
 ## Automation
 
-GitHub Actions workflows get a read-only token by default, and a job that needs more asks for it in the workflow file. "Allow GitHub Actions to create and approve pull requests" is on, because the `opencode-sync` workflow opens a pull request. Dependabot opens pull requests, and CodeQL, SonarCloud, Snyk and Cloudflare post checks on them. None of them is on the ruleset's bypass list.
+GitHub Actions workflows get a read-only token by default, and a job that needs more asks for it in the workflow file. "Allow GitHub Actions to create and approve pull requests" is on, because the `plugin-sync` workflow opens a pull request. Dependabot opens pull requests, and CodeQL, SonarCloud, Snyk and Cloudflare post checks on them. None of them is on the ruleset's bypass list.

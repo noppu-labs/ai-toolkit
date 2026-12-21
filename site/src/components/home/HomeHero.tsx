@@ -6,7 +6,7 @@ import { pluralize } from "@/lib/pluralize";
 import { REPO_SLUG } from "@/lib/repo";
 import { PLUGINS_PATH, SKILLS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { CHIP, CTA_CLASSES } from "../opencode/hero-classes.ts";
+import { CHIP, CTA_CLASSES } from "../plugins/hero-classes.ts";
 
 /** The home page's top: the heading, the platforms in use, two ways in and the mascot card. */
 export function HomeHero({

@@ -7,10 +7,10 @@ import {
   LINK_BUTTON,
   SECTION_FRAME,
   SECTION_H2,
-} from "../opencode/hero-classes.ts";
-import { InlineText } from "../opencode/InlineText.tsx";
-import { PluginSection } from "../opencode/PluginSections.tsx";
+} from "../plugins/hero-classes.ts";
+import { InlineText } from "../plugins/InlineText.tsx";
 import { PluginCard, type PluginCardProps } from "../plugins/PluginCard.tsx";
+import { PluginSection } from "../plugins/PluginSections.tsx";
 
 /** A block of a platform's page: an eyebrow, an `h2`, an optional lede, then the block's entries. */
 function Block({

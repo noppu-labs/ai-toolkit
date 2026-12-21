@@ -26,7 +26,7 @@ const full = (name: string): Record<string, unknown> => ({
 });
 
 function put(plugins: Record<string, unknown>): void {
-  dir = mkdtempSync(join(tmpdir(), "opencode-lock-"));
+  dir = mkdtempSync(join(tmpdir(), "synced-lock-"));
   writeFileSync(
     join(dir, LOCK_FILE),
     JSON.stringify({ lockfileVersion: 1, plugins }),
