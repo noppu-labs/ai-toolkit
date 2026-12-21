@@ -312,14 +312,17 @@ function readMatchers(
   for (const raw of entries as unknown[]) {
     const entry = requireHookEntry(raw, event, relPath);
 
-    if (entry.matcher !== undefined) {
-      const parts = splitMatcher(entry.matcher, event, relPath);
+    if (entry.matcher === undefined) {
+      firesOnEveryTool = true;
+      continue;
+    }
 
-      firesOnEveryTool ||= parts.length === 0;
+    const parts = splitMatcher(entry.matcher, event, relPath);
 
-      for (const matcher of parts) {
-        matchers.add(matcher);
-      }
+    firesOnEveryTool ||= parts.length === 0;
+
+    for (const matcher of parts) {
+      matchers.add(matcher);
     }
   }
 

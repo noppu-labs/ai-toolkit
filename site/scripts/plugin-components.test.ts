@@ -213,6 +213,21 @@ describe("readHooks", () => {
     ]);
   });
 
+  it("reads an event as firing on every tool when an entry has no matcher key", () => {
+    put(
+      "hooks/hooks.json",
+      JSON.stringify({
+        hooks: {
+          PreToolUse: [{ matcher: "Bash", hooks: [] }, { hooks: [] }],
+        },
+      }),
+    );
+
+    expect(readHooks(root, "p")).toEqual([
+      { event: "PreToolUse", matchers: [] },
+    ]);
+  });
+
   it("splits on pipes, trims and deduplicates, and sorts by event", () => {
     put(
       "hooks/hooks.json",
