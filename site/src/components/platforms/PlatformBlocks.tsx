@@ -1,14 +1,16 @@
 import { ArrowRight } from "lucide-react";
-import { type ReactElement, type ReactNode, useId } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { pluginColorClass } from "@/lib/plugins";
 import { PLUGINS_PATH, skillPath } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { SECTION_FRAME } from "../opencode/hero-classes.ts";
+import {
+  LINK_BUTTON,
+  SECTION_FRAME,
+  SECTION_H2,
+} from "../opencode/hero-classes.ts";
 import { InlineText } from "../opencode/InlineText.tsx";
+import { PluginSection } from "../opencode/PluginSections.tsx";
 import { PluginCard, type PluginCardProps } from "../plugins/PluginCard.tsx";
-
-const H2 =
-  "mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]";
 
 /** A block of a platform's page: an eyebrow, an `h2`, an optional lede, then the block's entries. */
 function Block({
@@ -22,23 +24,15 @@ function Block({
   lede?: string | undefined;
   children: ReactNode;
 }): ReactElement {
-  const headingId = useId();
-
   return (
-    <section aria-labelledby={headingId} className={SECTION_FRAME}>
-      <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">
-        {eyebrow}
-      </p>
-      <h2 className={H2} id={headingId}>
-        {heading}
-      </h2>
+    <PluginSection eyebrow={eyebrow} heading={heading}>
       {lede === undefined ? null : (
         <p className="mt-3 max-w-150 text-base leading-normal text-muted-foreground md:mt-4 md:text-lg">
           <InlineText text={lede} />
         </p>
       )}
       {children}
-    </section>
+    </PluginSection>
   );
 }
 
@@ -127,7 +121,9 @@ export function AuthoredSections({
       {sections.map((section) => (
         <div key={section.heading ?? section.body}>
           {section.heading === undefined ? null : (
-            <h2 className={cn(H2, "mt-0 md:mt-0")}>{section.heading}</h2>
+            <h2 className={cn(SECTION_H2, "mt-0 md:mt-0")}>
+              {section.heading}
+            </h2>
           )}
           <p className="mt-3 max-w-170 text-base leading-normal text-muted-foreground md:text-lg">
             <InlineText text={section.body} />
@@ -153,7 +149,10 @@ export function PlatformOutro({
           <InlineText text={text} />
         </p>
         <a
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-base border-2 border-border bg-main px-3.5 py-2 text-[15px] font-heading text-main-foreground no-underline shadow-shadow-md transition-all hover:translate-x-0.75 hover:translate-y-0.75 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
+          className={cn(
+            LINK_BUTTON,
+            "shrink-0 border-border bg-main text-[15px] font-heading text-main-foreground",
+          )}
           href={PLUGINS_PATH}
         >
           {linkLabel}

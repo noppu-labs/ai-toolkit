@@ -84,6 +84,14 @@ describe("the home page", () => {
     expect(errors).toEqual([]);
   });
 
+  it("stays on the home page for a query string the catalogue does not use", async () => {
+    const { page, errors } = await open("/?other=1");
+
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).search).toBe("?other=1");
+    expect(errors).toEqual([]);
+  });
+
   it("has no skills section: the catalogue is at /skills", async () => {
     const { page, errors } = await open("/");
 

@@ -1,52 +1,19 @@
 import { ShieldCheck } from "lucide-react";
-import { type ReactElement, type ReactNode, useId } from "react";
+import { type ReactElement, useId } from "react";
 import type { HomeSkillRow, PlatformCardProps } from "@/lib/home";
 import { pluginColorClass } from "@/lib/plugins";
 import { pluralize } from "@/lib/pluralize";
 import { PLUGINS_PATH, SECURITY_PATH, SKILLS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { SECTION_FRAME } from "../opencode/hero-classes.ts";
+import { LINK_BUTTON, SECTION_FRAME } from "../opencode/hero-classes.ts";
+import { PluginSection } from "../opencode/PluginSections.tsx";
+import { SectionHeader } from "../opencode/SectionHeader.tsx";
 import { PluginCard, type PluginCardProps } from "../plugins/PluginCard.tsx";
 
-const H2 =
-  "mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]";
-
-const EYEBROW =
-  "font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm";
-
-const LINK_BUTTON =
-  "inline-flex min-h-11 items-center rounded-base border-2 border-border bg-white px-4 font-heading text-black shadow-shadow-md hover:translate-x-0.75 hover:translate-y-0.75 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden";
-
-/** A numbered section: eyebrow, `h2`, then the content. */
-function Section({
-  eyebrow,
-  heading,
-  action,
-  children,
-}: {
-  eyebrow: string;
-  heading: string;
-  /** A link beside the heading. */
-  action?: ReactNode;
-  children: ReactNode;
-}): ReactElement {
-  const headingId = useId();
-
-  return (
-    <section aria-labelledby={headingId} className={SECTION_FRAME}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className={EYEBROW}>{eyebrow}</p>
-          <h2 className={H2} id={headingId}>
-            {heading}
-          </h2>
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
+const HOME_LINK_BUTTON = cn(
+  LINK_BUTTON,
+  "border-border bg-white font-heading text-black",
+);
 
 function PluginsSection({
   count,
@@ -56,9 +23,9 @@ function PluginsSection({
   cards: readonly PluginCardProps[];
 }): ReactElement {
   return (
-    <Section
+    <PluginSection
       action={
-        <a className={LINK_BUTTON} href={PLUGINS_PATH}>
+        <a className={HOME_LINK_BUTTON} href={PLUGINS_PATH}>
           All {pluralize(count, "plugin")} →
         </a>
       }
@@ -70,7 +37,7 @@ function PluginsSection({
           <PluginCard key={card.name} {...card} />
         ))}
       </div>
-    </Section>
+    </PluginSection>
   );
 }
 
@@ -87,15 +54,19 @@ function SkillsSection({
     <section aria-labelledby={headingId} className={SECTION_FRAME}>
       <div className="flex flex-wrap items-center gap-8 rounded-2xl border-3 border-edge bg-secondary-background p-5 shadow-shadow-lg md:gap-10 md:p-10 md:shadow-shadow-xl">
         <div className="min-w-0 flex-[1_1_340px]">
-          <p className={EYEBROW}>02 — Skills</p>
-          <h2 className={H2} id={headingId}>
-            {pluralize(count, "skill")}, one catalogue.
-          </h2>
+          <SectionHeader
+            eyebrow="02 — Skills"
+            heading={`${pluralize(count, "skill")}, one catalogue.`}
+            headingId={headingId}
+          />
           <p className="mt-4 text-base leading-normal text-muted-foreground md:text-lg">
             Search every skill across the plugins, read what your agent reads,
             and jump to the plugin that ships it.
           </p>
-          <a className={cn(LINK_BUTTON, "mt-6 bg-main")} href={SKILLS_PATH}>
+          <a
+            className={cn(HOME_LINK_BUTTON, "mt-6 bg-main")}
+            href={SKILLS_PATH}
+          >
             Browse skills →
           </a>
         </div>
@@ -169,13 +140,16 @@ function PlatformsSection({
   platforms: readonly PlatformCardProps[];
 }): ReactElement {
   return (
-    <Section eyebrow="03 — Platforms" heading="Get more out of your agent.">
+    <PluginSection
+      eyebrow="03 — Platforms"
+      heading="Get more out of your agent."
+    >
       <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-3 md:gap-8">
         {platforms.map((platform) => (
           <PlatformCard key={platform.id} {...platform} />
         ))}
       </div>
-    </Section>
+    </PluginSection>
   );
 }
 

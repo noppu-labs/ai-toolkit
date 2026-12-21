@@ -45,10 +45,7 @@ describe("the home page, before any script runs", () => {
   });
 
   it("makes no provenance claim in the hero", async () => {
-    const hero = await opened.page
-      .locator("main section")
-      .first()
-      .textContent();
+    const hero = await opened.page.locator("section:has(h1)").textContent();
 
     expect(hero).not.toMatch(/attest|provenance|OpenSSF|Sonar/i);
   });
