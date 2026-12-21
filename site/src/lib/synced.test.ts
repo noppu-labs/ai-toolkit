@@ -26,7 +26,7 @@ function lockOf(...names: string[]): SyncedLock {
   };
 }
 
-describe("opencode urls", () => {
+describe("platform urls", () => {
   it("builds the hub, npm and GitHub URLs", () => {
     expect(OPENCODE_PATH).toBe("/opencode");
     expect(npmPackageUrl("@noppu-labs/opencode-x")).toBe(

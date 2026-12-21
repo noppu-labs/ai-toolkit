@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 function setup(): World {
-  siteDir = mkdtempSync(join(tmpdir(), "opencode-cli-"));
+  siteDir = mkdtempSync(join(tmpdir(), "synced-cli-"));
   writeFileSync(join(siteDir, "synced-lock.json"), JSON.stringify(SEED));
   logs = [];
   const world = newWorld();

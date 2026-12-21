@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
-import { CardChips, CardCommand, CardFrame } from "../plugins/CardParts.tsx";
-import { InlineText } from "../plugins/InlineText.tsx";
+import { CardChips, CardCommand, CardFrame } from "./CardParts.tsx";
+import { InlineText } from "./InlineText.tsx";
 
 export interface PluginCardProps {
   name: string;

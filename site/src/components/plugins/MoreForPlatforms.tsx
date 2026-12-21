@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { Platform } from "@/lib/platforms";
 import { PLUGINS_PATH } from "@/lib/site";
-import { CardLink } from "../plugins/CardParts.tsx";
+import { CardLink } from "./CardParts.tsx";
 
 /** Where to go after a plugin: each platform's own page, then the whole catalogue. */
 export function MoreForPlatforms({

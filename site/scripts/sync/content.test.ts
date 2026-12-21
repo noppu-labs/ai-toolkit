@@ -52,7 +52,7 @@ function entry(
 }
 
 function setup(): { lock: SyncedLock; dir: string } {
-  siteDir = mkdtempSync(join(tmpdir(), "opencode-content-"));
+  siteDir = mkdtempSync(join(tmpdir(), "synced-content-"));
   return {
     dir: siteDir,
     lock: {
