@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, implemented except the Orca plugin and its platform pages, which Plan 3 adds.
+Accepted, implemented except the Orca plugin and its platform pages, which a later change adds.
 Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
 format and the `/opencode/<name>` pages) and [ADR-016](016-plugin-pages-with-authored-copy.md)
 (the second page schema). Builds on [ADR-012](012-astro-for-the-project-website.md).
