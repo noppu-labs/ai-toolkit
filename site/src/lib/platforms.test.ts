@@ -44,7 +44,7 @@ describe("platformsWithPages", () => {
     expect(platformsWithPages(["claude-code", "orca"])).toEqual([]);
   });
 
-  it("follows the registry's order, not the given one", () => {
+  it("collapses duplicate ids", () => {
     expect(platformsWithPages(["opencode", "opencode"])).toHaveLength(1);
   });
 });

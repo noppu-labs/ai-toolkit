@@ -126,7 +126,7 @@ function SyncedRows({ items }: { items: readonly SyncedItem[] }): ReactElement {
       {items.map((item) => (
         <li
           className="flex flex-col gap-0.75 border-edge px-3 py-2.5 not-last:border-b-2 md:gap-1 md:px-4 md:py-3"
-          key={item.title}
+          key={`${item.label}:${item.title}`}
         >
           <span className="font-mono text-xs font-bold tracking-[0.08em] uppercase">
             {item.label}

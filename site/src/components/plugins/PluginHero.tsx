@@ -76,7 +76,10 @@ export function PluginHero({
             <InlineText text={tagline} />
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-5">
-            <span className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">
+            <span
+              aria-hidden="true"
+              className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm"
+            >
               Runs on
             </span>
             <CardChips
