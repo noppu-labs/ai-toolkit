@@ -65,6 +65,7 @@ turns a plugin's `security` data into these:
 - "On your machine", a list of what the plugin does there, from `security.onYourMachine`.
 - "Verify a release", the commands in `security.verify.commands`, each with a copy button, and
   `security.verify.note` under them.
+- A link to `/security`, the page that states the standard the project is held to.
 
 A synced manifest with no `security` block shows only the repository and the policy link, and
 the line "This project has not published provenance details for this page yet." It never shows
@@ -73,6 +74,16 @@ a Scorecard, Best Practices or verify command it was not given.
 A plugin in this repo declares only `security.onYourMachine`, in its copy file. The site adds
 the rest from the defaults in `site/src/lib/security.ts`: this repository, its Scorecard, the
 Best Practices project, and a `gh attestation verify` command for the plugin's tarball.
+
+## The security page
+
+`/security` (`site/src/pages/security.astro`) has two parts. The standard is six cards, each
+worded as what a project is held to, with the generic `gh attestation verify <file> --repo
+<owner/repo>` command and a copy button. The table lists one row per repo: the plugins it
+holds, its Scorecard and Best Practices links, or "Not published", and a link to each plugin's
+panel. `securityRows` in `site/src/lib/security.ts` builds the rows, and the build fails when
+two plugins of one repo declare a different Scorecard or Best Practices project.
+A skill's page links the plugin's panel as "Security & provenance".
 
 ## Plugins in this repo
 

@@ -98,8 +98,11 @@ catalogue, the skills page, the security page, the platform pages and the new ho
 adds the Orca plugin. A plan is written after the one before it merges.
 
 Not built yet: the navigation's Install and OpenCode entries still point at home-page sections
-and the old hub, the build failure on a platform slug clash, the platform pages and the
-`/security` page. Later plans build them. The `/skills` catalogue is built: it moved off the
+and the old hub, the build failure on a platform slug clash and the platform pages. Later
+plans build them. The `/security` page is built: it states the standard a project is held to
+and lists, per repo, the Scorecard and Best Practices evidence its plugins declare. The
+navigation's Security entry points at it, and the home page keeps its own security section
+until the new home replaces it. The `/skills` catalogue is built: it moved off the
 home page, and a small script on the home page sends an old `/?skill=`, `/?plugin=` or `/?q=`
 link to `/skills` with the same parameters. The `/plugins` catalogue with its platform chips and
 filter is built, and so is every plugin at `/plugins/<name>`, with the 301 lines in
