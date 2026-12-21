@@ -26,6 +26,22 @@ export async function npmLatestVersion(
   return distTagsSchema.parse(await response.json()).latest;
 }
 
+const bestPracticesSchema = z.object({ repo_url: z.string().min(1) }).loose();
+
+/** The `repo_url` a Best Practices project is registered for. */
+export async function bestPracticesRepoUrl(
+  id: number,
+  fetcher: Fetcher,
+): Promise<string> {
+  const response = await fetcher(
+    `https://www.bestpractices.dev/projects/${id}.json`,
+  );
+  if (response.status !== 200) {
+    throw new Error(`Best Practices project ${id} returned ${response.status}`);
+  }
+  return bestPracticesSchema.parse(await response.json()).repo_url;
+}
+
 const RELEASE_TAG_PATTERN =
   /\/releases\/tag\/(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 const REDIRECT = 302;

@@ -1,6 +1,6 @@
 name: plugin-sync
 
-# Once a day, syncs the OpenCode plugin pages from each plugin's npm release
+# Once a day, syncs the plugin pages from each plugin's release
 # (`npm run sync:plugins -w site`) and opens a pull request from the
 # chore/plugin-sync branch when anything changed. While that PR is open, each
 # sync that changes something adds a commit on top, so commits pushed there by
@@ -54,7 +54,7 @@ jobs:
           npm ci --ignore-scripts
       # Always succeeds: the sync's exit code goes to `result`, which runs
       # after `pr`.
-      - name: Sync the plugins from their npm releases
+      - name: Sync the plugins from their releases
         id: run
         run: |
           set -euo pipefail
@@ -155,14 +155,14 @@ jobs:
             echo "same=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -m "chore(site): sync OpenCode plugin pages"
+          git commit -m "chore(site): sync plugin pages"
           printf '\n%s\n' "GitHub holds this PR's checks until a maintainer approves them: open the Checks tab and approve the workflows." >> "$body"
           git push "$remote" "$branch"
           if [ "$open" != 0 ]; then
             gh pr edit "$branch" --body-file "$body"
           else
             gh pr create --base main --head "$branch" \
-              --title "chore(site): sync OpenCode plugin pages" --body-file "$body"
+              --title "chore(site): sync plugin pages" --body-file "$body"
           fi
 
   # A plugin that failed to sync turns the run red here, after the others'

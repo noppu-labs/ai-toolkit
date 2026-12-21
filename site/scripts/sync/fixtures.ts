@@ -208,6 +208,17 @@ export function setLatestRelease(
   });
 }
 
+/** Answers a Best Practices project's JSON with the repo it belongs to. */
+export function setBestPractices(
+  world: World,
+  id: number,
+  repoUrl: string | undefined,
+): void {
+  world.routes.set(`https://www.bestpractices.dev/projects/${id}.json`, {
+    body: JSON.stringify(repoUrl === undefined ? {} : { repo_url: repoUrl }),
+  });
+}
+
 /** The files of a healthy plugin repo with no npm package at `version`. */
 export function releaseFiles(
   name: string,

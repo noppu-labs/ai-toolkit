@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { commitOf, newWorld, setLatestRelease } from "./fixtures.ts";
 import {
+  commitOf,
+  newWorld,
+  setBestPractices,
+  setLatestRelease,
+} from "./fixtures.ts";
+import {
+  bestPracticesRepoUrl,
   fetchRepoFile,
   latestReleaseTag,
   MAX_FILE_BYTES,
@@ -168,5 +174,29 @@ describe("fetchRepoFile", () => {
     await expect(
       fetchRepoFile(repo, commit, "docs/a.png", world.fetcher),
     ).rejects.toThrow(`${repo}: docs/a.png is over 1 MiB`);
+  });
+});
+
+describe("bestPracticesRepoUrl", () => {
+  it("reads repo_url from the project's JSON", async () => {
+    const world = newWorld();
+    setBestPractices(world, 17318, "https://github.com/noppu-labs/orca-x");
+    await expect(bestPracticesRepoUrl(17318, world.fetcher)).resolves.toBe(
+      "https://github.com/noppu-labs/orca-x",
+    );
+  });
+
+  it("throws on a non-200 answer", async () => {
+    await expect(
+      bestPracticesRepoUrl(17318, newWorld().fetcher),
+    ).rejects.toThrow("Best Practices project 17318 returned 404");
+  });
+
+  it("throws when the body has no repo_url", async () => {
+    const world = newWorld();
+    setBestPractices(world, 17318, undefined);
+    await expect(bestPracticesRepoUrl(17318, world.fetcher)).rejects.toThrow(
+      "repo_url",
+    );
   });
 });

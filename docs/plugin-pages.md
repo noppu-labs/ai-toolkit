@@ -225,7 +225,7 @@ listed on the hub at `https://toolkit.noppu.com/opencode`. For example,
 `https://toolkit.noppu.com/plugins/opencode-cache-manager`. The first two such pages were once
 under `/opencode/`, which still redirects to them. The page comes from
 one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
-This repo copies both at each npm release. [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md)
+This repo copies both at each release of the plugin, from npm or from GitHub. [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md)
 explains why.
 
 ### What gets synced
@@ -238,7 +238,12 @@ without following the redirect and reads the tag from its `Location`. A repo wit
 release, or a release whose tag is not `vX.Y.Z`, fails that plugin and the others still
 sync. That tag has to exist, and the `package.json` at the tag has to carry the same version
 and a license. Its `name` is the npm package, or the plugin name when the entry has none.
-The page shows the version and license from that `package.json`. A change to the manifest appears on the site after the
+The page shows the version and license from that `package.json`. A manifest's
+`security.bestPractices` project must belong to the plugin's repo: the sync reads
+`https://www.bestpractices.dev/projects/<id>.json` and compares its `repo_url` with
+`https://github.com/<repo>` (case, one trailing `/` and one trailing `.git` are ignored). A
+project for another repo, or one that cannot be read, fails that plugin. A change to the
+manifest appears on the site after the
 next release of the plugin, and after a maintainer merges the sync pull request.
 
 ### Fields
@@ -420,7 +425,8 @@ links:
 
 ### Adding a plugin from another repo
 
-1. Publish the plugin to npm, and tag each release `v<version>` in its repo. Name the repo
+1. Release the plugin, to npm or as a GitHub release, and tag each release `v<version>` in
+   its repo. Name the repo
    after the plugin: the page's URL and the lock key are the repo name, in lowercase letters,
    digits and single hyphens.
 2. Put `docs/toolkit-page.yaml` and its images in the plugin repo, and release them.
@@ -433,6 +439,15 @@ links:
      "package": "@noppu-labs/opencode-example"
    }
    ```
+
+   With no `package`, the sync takes the repo's latest GitHub release:
+
+   ```json
+   "orca-example": { "repo": "noppu-labs/orca-example" }
+   ```
+
+   The `package.json` at that tag must have the plugin's name, the tag's version and a
+   `license`.
 
 4. Run `npm run sync:plugins -w site`. It fills in the rest of the entry and copies the
    files. Commit both.
@@ -465,7 +480,7 @@ npm run sync:plugins -w site -- --ref opencode-cache-manager=docs/toolkit-page
 ```
 
 The lock entry then records the ref. Run `npm run dev -w site` to see the page. The sync
-only checks that the tag matches `package.json` when it follows npm, so a branch can carry
+only checks that the tag matches `package.json` when it follows a release (npm or GitHub), so a branch can carry
 any version. CI fails while an entry is pinned to a ref, so put it back with a plain
 `npm run sync:plugins -w site` before opening the pull request.
 

@@ -12,6 +12,7 @@ import {
 import { type LockEntry, lockEntrySchema } from "../../src/lib/synced-lock.ts";
 import { imageRepoPath } from "./paths.ts";
 import {
+  bestPracticesRepoUrl,
   type Fetcher,
   fetchRepoFile,
   type GitRunner,
@@ -95,6 +96,43 @@ function readManifest(name: string, bytes: Uint8Array): RawSyncedManifest {
     throw new Error(`${name}: ${where}: ${issue?.message ?? "invalid"}`);
   }
   return result.data;
+}
+
+function normalizeRepoUrl(url: string): string {
+  return url
+    .toLowerCase()
+    .replace(/\/$/, "")
+    .replace(/\.git$/, "");
+}
+
+/** Fails when the manifest's Best Practices project belongs to another repo. */
+async function assertBestPractices(
+  name: string,
+  repo: string,
+  manifest: RawSyncedManifest,
+  fetcher: Fetcher,
+): Promise<void> {
+  const id = manifest.security?.bestPractices;
+  if (id === undefined) {
+    return;
+  }
+  const expected = `https://github.com/${repo}`;
+  let actual: string;
+  try {
+    actual = await bestPracticesRepoUrl(id, fetcher);
+  } catch (error) {
+    throw new Error(
+      `${name}: security.bestPractices: ${(error as Error).message}`,
+      {
+        cause: error,
+      },
+    );
+  }
+  if (normalizeRepoUrl(actual) !== normalizeRepoUrl(expected)) {
+    throw new Error(
+      `${name}: security.bestPractices: project ${id} is for ${actual}, not ${expected}`,
+    );
+  }
 }
 
 function anchoredPath(
@@ -221,6 +259,7 @@ export async function fetchPlugin(
   );
   const manifestBytes = await read(MANIFEST_PATH);
   const manifest = readManifest(name, manifestBytes);
+  await assertBestPractices(name, source.repo, manifest, deps.fetcher);
   const images = await fetchImages(name, manifest, read);
   await assertHeroSize(name, images);
   assertFigureIsInert(name, images);

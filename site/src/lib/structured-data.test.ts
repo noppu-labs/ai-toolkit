@@ -2,8 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { RELEASE_ONLY_PLUGIN } from "@/test/synced-plugins";
-import type { SitePlugin } from "./site-plugins.ts";
-import { resolveSitePlugins } from "./site-plugins.ts";
+import { resolveSitePlugins, type SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
   NOPPU_LABS,
