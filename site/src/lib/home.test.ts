@@ -141,18 +141,41 @@ describe("homeProps", () => {
 
 describe("platformCards", () => {
   it("makes one card per platform with a page, with its line, page and logo", () => {
-    expect(platformCards({ opencode: "A line." })).toEqual([
+    expect(
+      platformCards({
+        "claude-code": "A.",
+        opencode: "B.",
+        orca: "C.",
+      }),
+    ).toEqual([
+      {
+        id: "claude-code",
+        label: "Claude Code",
+        href: "/claude-code",
+        line: "A.",
+        logo: "/platforms/claude-code.svg",
+      },
       {
         id: "opencode",
         label: "OpenCode",
         href: "/opencode",
-        line: "A line.",
+        line: "B.",
         logo: "/platforms/opencode.svg",
+      },
+      {
+        id: "orca",
+        label: "Orca",
+        href: "/orca",
+        line: "C.",
+        logo: "/platforms/orca.svg",
       },
     ]);
   });
 
   it("throws for a platform with a page and no line", () => {
-    expect(() => platformCards({})).toThrow('the platform "opencode"');
+    expect(() => platformCards({})).toThrow('the platform "claude-code"');
+    expect(() => platformCards({ "claude-code": "A.", orca: "C." })).toThrow(
+      'the platform "opencode"',
+    );
   });
 });

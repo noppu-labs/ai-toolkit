@@ -1,7 +1,9 @@
 import type { Loader, LoaderContext } from "astro/loaders";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import claudeCodeYaml from "../content/platforms/claude-code.yaml?raw";
 import opencodeYaml from "../content/platforms/opencode.yaml?raw";
+import orcaYaml from "../content/platforms/orca.yaml?raw";
 import {
   checkedLoader,
   checkPlatformPages,
@@ -11,12 +13,16 @@ import {
 } from "./platform-page.ts";
 import { PLATFORM_IDS, PLATFORMS } from "./platforms.ts";
 
+const CLAUDE_CODE: PlatformPageCopy = platformPageSchema.parse(
+  parse(claudeCodeYaml),
+);
+const ORCA: PlatformPageCopy = platformPageSchema.parse(parse(orcaYaml));
 const OPENCODE: PlatformPageCopy = platformPageSchema.parse(
   parse(opencodeYaml),
 );
 
 describe("platformPageSchema", () => {
-  it("accepts the OpenCode page", () => {
+  it("accepts the Claude Code, OpenCode and Orca pages", () => {
     expect(OPENCODE.title).toBe("Plugins for OpenCode.");
   });
 
@@ -38,9 +44,13 @@ describe("platformPageSchema", () => {
 });
 
 describe("checkPlatformPages", () => {
-  it("accepts the OpenCode page", () => {
+  it("accepts the Claude Code, OpenCode and Orca pages", () => {
     expect(() =>
-      checkPlatformPages(["opencode"], { opencode: OPENCODE }),
+      checkPlatformPages(["claude-code", "opencode", "orca"], {
+        "claude-code": CLAUDE_CODE,
+        opencode: OPENCODE,
+        orca: ORCA,
+      }),
     ).not.toThrow();
   });
 
@@ -57,7 +67,22 @@ describe("checkPlatformPages", () => {
   });
 
   it("names a platform whose registry has no pagePath", () => {
-    expect(() => checkPlatformPages(["orca"], {})).toThrow(/"orca".*pagePath/);
+    expect(() => checkPlatformPages(["skills-cli"], {})).toThrow(
+      /"skills-cli".*pagePath/,
+    );
+  });
+
+  it("reports a reserved id that is not a platform once, with only the reserved message", () => {
+    let message = "";
+    try {
+      checkPlatformPages(["api"], {});
+    } catch (error) {
+      message = error instanceof Error ? error.message : "";
+    }
+
+    expect(message.match(/platform page "api"/g)).toHaveLength(1);
+    expect(message).toMatch(/"api" is a reserved top-level path/);
+    expect(message).not.toMatch(/not a platform id/);
   });
 
   it("rejects a title without the platform label", () => {
@@ -71,7 +96,6 @@ describe("checkPlatformPages", () => {
   it("rejects a skills block on a platform that loads no skills", () => {
     const orca = PLATFORMS.orca;
     expect(orca.loadsSkills).toBe(false);
-    // Orca has no pagePath, so this also reports that; the skills problem is named too.
     const copy = { ...OPENCODE, title: "Plugins for Orca." };
 
     expect(() =>
@@ -105,19 +129,31 @@ describe("checkedLoader", () => {
     return { name: "inner", load: onLoad };
   }
 
+  const VALID = {
+    "claude-code": CLAUDE_CODE,
+    opencode: OPENCODE,
+    orca: ORCA,
+  };
+
   it("resolves for a valid store", async () => {
     const loader = checkedLoader(innerLoader(async () => {}));
 
+    await expect(loader.load(contextWith(VALID))).resolves.toBeUndefined();
+  });
+
+  it("rejects with the Zod error for an entry that fails the schema", async () => {
+    const loader = checkedLoader(innerLoader(async () => {}));
+
     await expect(
-      loader.load(contextWith({ opencode: OPENCODE })),
-    ).resolves.toBeUndefined();
+      loader.load(contextWith({ ...VALID, orca: { ...ORCA, extra: "x" } })),
+    ).rejects.toThrow(/extra/);
   });
 
   it("rejects naming a reserved id", async () => {
     const loader = checkedLoader(innerLoader(async () => {}));
 
     await expect(
-      loader.load(contextWith({ opencode: OPENCODE, plugins: OPENCODE })),
+      loader.load(contextWith({ ...VALID, plugins: OPENCODE })),
     ).rejects.toThrow(/"plugins"/);
   });
 
@@ -127,7 +163,7 @@ describe("checkedLoader", () => {
       innerLoader(async () => {
         await Promise.resolve();
         await Promise.resolve();
-        entries.opencode = OPENCODE;
+        Object.assign(entries, VALID);
       }),
     );
 

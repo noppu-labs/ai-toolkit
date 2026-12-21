@@ -12,6 +12,7 @@ import { catalogSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl, SOCIAL_CARD } from "../../src/lib/head.ts";
 import type { RawSyncedManifest } from "../../src/lib/page-manifest.ts";
 import { pluginHead } from "../../src/lib/pages.ts";
+import { platformsWithPages } from "../../src/lib/platforms.ts";
 import {
   PLUGINS_PATH,
   pluginPath,
@@ -288,18 +289,25 @@ describe.each(PLUGINS)(
       expect(await npm.count()).toBe(plugin.packageName === undefined ? 0 : 1);
     });
 
-    it("links the plugin list, and More for OpenCode only when the plugin runs on OpenCode", async () => {
+    it("links the plugin list, and a More for link for each platform page the plugin runs on", async () => {
       const hrefs = await hrefsOf("main a");
 
       expect(hrefs).toContain(PLUGINS_PATH);
-      expect(hrefs.includes("/opencode")).toBe(
-        plugin.platforms.includes("opencode"),
+      const pages = platformsWithPages();
+      const counts = await Promise.all(
+        pages.map(({ label }) =>
+          opened()
+            .page.getByRole("link", { name: `More for ${label}` })
+            .count(),
+        ),
+      );
+
+      expect(counts).toEqual(
+        pages.map(({ id }) => (plugin.platforms.includes(id) ? 1 : 0)),
       );
       expect(
-        await opened()
-          .page.getByRole("link", { name: "More for OpenCode" })
-          .count(),
-      ).toBe(plugin.platforms.includes("opencode") ? 1 : 0);
+        pages.map(({ pagePath }) => hrefs.includes(pagePath ?? "")),
+      ).toEqual(pages.map(({ id }) => plugin.platforms.includes(id)));
     });
 
     it("has no More plugins list of the other plugins", async () => {
@@ -582,9 +590,25 @@ describe("the page for orca-phpantom, before any script runs", () => {
         )
         .count(),
     ).toBeGreaterThan(0);
-    expect(await section.locator("ul li").count()).toBeGreaterThanOrEqual(
-      plugin?.security.onYourMachine.length ?? Number.POSITIVE_INFINITY,
+    const items = (await section.locator("ul li").allTextContents()).map(
+      (text) => text.trim(),
     );
+    const expected = (plugin?.security.onYourMachine ?? []).map((item) =>
+      item.replaceAll("`", ""),
+    );
+
+    expect(expected.length).toBeGreaterThan(0);
+    for (const text of expected) {
+      expect(items).toContain(text);
+    }
+  });
+
+  it("links More for Orca, and no other platform page", async () => {
+    expect(
+      await opened().page.getByRole("link", { name: "More for Orca" }).count(),
+    ).toBe(1);
+    expect(await attribute('main a[href="/orca"]', "href")).toBe("/orca");
+    expect(await attribute('main a[href="/claude-code"]', "href")).toBeNull();
   });
 
   it("describes the plugin without operating systems or an alternate name", async () => {

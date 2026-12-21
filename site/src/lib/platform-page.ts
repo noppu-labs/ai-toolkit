@@ -59,10 +59,10 @@ function problemsOf(
 ): string[] {
   const problems: string[] = [];
   if (RESERVED_PATHS.some((reserved) => reserved === id)) {
-    problems.push(`platform page "${id}" is a reserved top-level path`);
+    return [`platform page "${id}" is a reserved top-level path`];
   }
   if (!isPlatformId(id)) {
-    return [...problems, `platform page "${id}" is not a platform id`];
+    return [`platform page "${id}" is not a platform id`];
   }
   const platform = PLATFORMS[id];
   if (platform.pagePath !== `/${id}`) {

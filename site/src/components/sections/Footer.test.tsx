@@ -32,7 +32,9 @@ describe("Footer", () => {
       ["Plugins", "/plugins"],
       ["Skills", "/skills"],
       ["Security", "/security"],
+      ["Claude Code", "/claude-code"],
       ["OpenCode", "/opencode"],
+      ["Orca", "/orca"],
       ["GitHub", "https://github.com/noppu-labs/ai-toolkit"],
       ["License", "https://github.com/noppu-labs/ai-toolkit/blob/main/LICENSE"],
       [
@@ -103,7 +105,7 @@ describe("Footer", () => {
       ]);
     expect(groups).toEqual([
       ["footer-browse", ["Plugins", "Skills", "Security"]],
-      ["footer-platforms", ["OpenCode"]],
+      ["footer-platforms", ["Claude Code", "OpenCode", "Orca"]],
       [
         "footer-project",
         [
@@ -137,7 +139,7 @@ describe("Footer", () => {
       .getByRole("listitem")
       .elements()
       .map((item) => item.firstElementChild?.getBoundingClientRect());
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(12);
     for (const box of items) {
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     }

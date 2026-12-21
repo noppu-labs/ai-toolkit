@@ -1,0 +1,25 @@
+# The page for this platform on toolkit.noppu.com: https://toolkit.noppu.com/claude-code
+# The fields are defined by platformPageSchema in src/lib/platform-page.ts.
+title: Plugins for Claude Code.
+seo:
+  title: Plugins for Claude Code
+  description: >-
+    Plugins from Noppu Labs for Claude Code: code review, investigation, and Laravel and React
+    conventions, installed from this repo's marketplace.
+chip: Claude Code plugins · noppu-labs
+tagline: >-
+  Four plugins for Claude Code: code review, grounded investigation, and conventions for Laravel
+  and for React with Inertia. They install from this repo's marketplace. Add it once with
+  `/plugin marketplace add noppu-labs/ai-toolkit`, then install each plugin you want.
+card: >-
+  Code review, grounded investigation, and Laravel and React conventions, installed from the
+  toolkit's marketplace.
+blocks:
+  - kind: also-on
+    heading: Four plugins, one marketplace.
+    lede: Add the marketplace once, then install each plugin with `/plugin install`.
+  - kind: skills
+    heading: The skills they load in Claude Code.
+outro:
+  text: Using OpenCode, Orca or another agent? Every plugin lists the agents it installs on.
+  linkLabel: All plugins

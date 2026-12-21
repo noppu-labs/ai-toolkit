@@ -25,6 +25,8 @@ export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
     label: "Claude Code",
     tagLabel: "Claude Code",
     loadsSkills: true,
+    pagePath: "/claude-code",
+    logo: "/platforms/claude-code.svg",
   },
   "skills-cli": {
     id: "skills-cli",
@@ -40,7 +42,14 @@ export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
     pagePath: "/opencode",
     logo: "/platforms/opencode.svg",
   },
-  orca: { id: "orca", label: "Orca", tagLabel: "Orca", loadsSkills: false },
+  orca: {
+    id: "orca",
+    label: "Orca",
+    tagLabel: "Orca",
+    loadsSkills: false,
+    pagePath: "/orca",
+    logo: "/platforms/orca.svg",
+  },
 };
 
 export function isPlatformId(value: unknown): value is PlatformId {

@@ -1,0 +1,22 @@
+# The page for this platform on toolkit.noppu.com: https://toolkit.noppu.com/orca
+# The fields are defined by platformPageSchema in src/lib/platform-page.ts.
+title: Plugins for Orca.
+seo:
+  title: Plugins for Orca
+  description: >-
+    Plugins from Noppu Labs for Orca: PHP, Blade and Twig files open in an editor backed by the
+    PHPantom language server.
+chip: Orca plugins · noppu-labs
+tagline: >-
+  A plugin built for Orca that opens PHP, Blade and Twig files in an editor backed by the PHPantom
+  language server. You get completion, errors as you type and go to definition, and Laravel,
+  Symfony and WordPress are understood from the project. It installs with `orca plugin install`.
+card: >-
+  PHP, Blade and Twig in Orca's editor, with completion, errors as you type and Laravel support
+  from the PHPantom language server.
+blocks:
+  - kind: built-for
+    heading: A language server for the PHP you open in Orca.
+outro:
+  text: Using Claude Code or another agent? Every plugin lists the agents it installs on.
+  linkLabel: All plugins

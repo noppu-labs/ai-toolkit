@@ -50,6 +50,13 @@ const PLATFORMS: PlatformCardProps[] = [
     label: "Orca",
     href: "/orca",
     line: "PHP in the editor.",
+    logo: "/platforms/orca.svg",
+  },
+  {
+    id: "skills-cli",
+    label: "skills CLI",
+    href: "/skills-cli",
+    line: "Any agent that reads skills.",
   },
 ];
 
@@ -130,7 +137,11 @@ describe("HomeSections", () => {
       .element(page.getByText("Unattended runs with a permission reviewer."))
       .toBeVisible();
     const orca = page.getByRole("link", { name: /^Orca/ });
-    expect(orca.element().querySelector("img")).toBeNull();
+    expect(orca.element().querySelector("img")?.getAttribute("src")).toBe(
+      "/platforms/orca.svg",
+    );
+    const skillsCli = page.getByRole("link", { name: /^skills CLI/ });
+    expect(skillsCli.element().querySelector("img")).toBeNull();
     await expect.element(page.getByText(/^Guide/).first()).toBeVisible();
   });
 

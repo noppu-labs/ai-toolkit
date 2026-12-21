@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURE_CATALOG } from "@/test/fixture-catalog";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { type CatalogSkill, catalogSkills } from "./catalog.ts";
-import type { SocialImage } from "./head.ts";
+import { canonicalUrl, type SocialImage } from "./head.ts";
 import {
   HOME_HEAD,
   pageHead,
@@ -14,6 +14,7 @@ import {
   skillsLede,
 } from "./pages.ts";
 import type { PlatformPageCopy } from "./platform-page.ts";
+import { PLATFORMS } from "./platforms.ts";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
@@ -81,7 +82,7 @@ describe("HOME_HEAD", () => {
         name: "Noppu Labs AI Toolkit",
         url: "https://toolkit.noppu.com/",
         description:
-          "Plugins and skills for Claude Code, OpenCode, Orca and any agent that reads skills: code review, investigation, Laravel conventions and PHP editing.",
+          "Plugins and skills for Claude Code, OpenCode, Orca and any agent that reads skills: code review, investigation, Laravel and React conventions, PHP editing.",
         publisher: {
           "@type": "Organization",
           "@id": "https://noppu.com/#organization",
@@ -239,14 +240,21 @@ describe("platformHead", () => {
   };
 
   it("takes the title and description from the page's seo", () => {
-    const head = platformHead("opencode", copy);
+    const head = platformHead(PLATFORMS.opencode, copy);
 
     expect(head.title).toBe("Plugins for OpenCode · AI Toolkit");
     expect(head.description).toBe(copy.seo.description);
   });
 
+  it("takes the canonical path from the platform's pagePath", () => {
+    expect(platformHead(PLATFORMS.orca, copy).path).toBe("/orca");
+    expect(canonicalUrl(platformHead(PLATFORMS.orca, copy).path)).toBe(
+      "https://toolkit.noppu.com/orca",
+    );
+  });
+
   it("is the page at /<id>, with a Home > label breadcrumb", () => {
-    const head = platformHead("opencode", copy);
+    const head = platformHead(PLATFORMS.opencode, copy);
 
     expect(head.path).toBe("/opencode");
     expect(head.jsonLd?.map((text) => JSON.parse(text))).toEqual([

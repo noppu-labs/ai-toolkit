@@ -72,7 +72,7 @@ const blocks: VisibleBlock[] = visibleBlocks(copy.blocks, platform.label, {
 });
 ---
 
-<Base head={platformHead(id, copy)}>
+<Base head={platformHead(PLATFORMS[id], copy)}>
   <PlatformHero
     accentClass={builtForCards[0]?.accentClass ?? "bg-main"}
     chip={copy.chip}

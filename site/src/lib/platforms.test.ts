@@ -13,11 +13,13 @@ describe("PLATFORMS", () => {
     }
   });
 
-  it("gives OpenCode its logo and no other platform one", () => {
+  it("gives each platform with a page its logo, and the skills CLI none", () => {
+    expect(PLATFORMS["claude-code"].logo).toBe("/platforms/claude-code.svg");
     expect(PLATFORMS.opencode.logo).toBe("/platforms/opencode.svg");
+    expect(PLATFORMS.orca.logo).toBe("/platforms/orca.svg");
     expect(
       PLATFORM_IDS.filter((id) => PLATFORMS[id].logo !== undefined),
-    ).toEqual(["opencode"]);
+    ).toEqual(["claude-code", "opencode", "orca"]);
   });
 
   it("names the skills CLI as other agents in its tag", () => {
@@ -40,15 +42,18 @@ describe("isPlatformId", () => {
 describe("platformsWithPages", () => {
   it("gives the platforms that have a page, in registry order", () => {
     expect(platformsWithPages().map((platform) => platform.id)).toEqual([
+      "claude-code",
       "opencode",
+      "orca",
     ]);
   });
 
   it("keeps only those among the given ids", () => {
     expect(platformsWithPages(["claude-code", "opencode"])).toEqual([
+      PLATFORMS["claude-code"],
       PLATFORMS.opencode,
     ]);
-    expect(platformsWithPages(["claude-code", "orca"])).toEqual([]);
+    expect(platformsWithPages(["skills-cli"])).toEqual([]);
   });
 
   it("collapses duplicate ids", () => {
