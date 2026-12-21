@@ -235,7 +235,7 @@ This repo copies both at each release of the plugin, from npm or from GitHub.
 entry without one, for a plugin that has no npm package, takes the tag its repo's latest GitHub
 release points at: the sync asks `https://github.com/<repo>/releases/latest` without following
 the redirect and reads the tag from its `Location`. A repo with no release, or a release whose
-tag is not `vX.Y.Z`, fails that plugin and the others still sync. That tag has to exist, and the
+tag is not `vX.Y.Z` (an optional pre-release suffix is allowed), fails that plugin and the others still sync. That tag has to exist, and the
 `package.json` at the tag has to carry the same version and a license. Its `name` is the npm
 package, or the plugin name when the entry has none. The page shows the version and license from
 that `package.json`. A manifest's `security.bestPractices` project must belong to the plugin's
@@ -273,7 +273,7 @@ count characters, and a list's limit counts its items.
 | `inside[].title` | 3 to 60 characters |
 | `inside[].body` | 10 to 260 characters |
 | `security.scorecard` | Optional, `true` or `false`. Whether the repo has an OpenSSF Scorecard. `true` shows the Scorecard link |
-| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id. Shows the Best Practices and Baseline links |
+| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id. Shows the Best Practices and Baseline links. It must be the project of the plugin's own repo, or the sync fails that plugin |
 | `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters. Shown under "Verify a release" |
 | `security.verify.note` | Optional, 1 to 200 characters. Shown under the commands |
 | `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters. Shown under "On your machine" |
