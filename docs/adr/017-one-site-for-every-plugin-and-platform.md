@@ -98,8 +98,8 @@ the existing plugin pages. The second moved every plugin to one page template an
 catalogue, the skills page, the security page, the platform pages and the new home. The third
 added the Orca plugin. Each plan was written after the one before it merged.
 
-The platform pages are built: `/opencode` is made from
-`site/src/content/platforms/opencode.yaml` and the plugin model, the footer's Platforms column
+The platform pages are built: `/claude-code`, `/opencode` and `/orca` are each made from a file
+in `site/src/content/platforms/` and the plugin model, the footer's Platforms column
 links each platform that has a page (the navigation no longer has an OpenCode entry), and the
 build fails, naming the id, when a platform page's id is a reserved top-level path or disagrees
 with the platform registry. The `/security` page is built: it states the standard a project is

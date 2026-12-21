@@ -11,6 +11,7 @@ tagline: >-
   A plugin built for Orca that opens PHP, Blade and Twig files in an editor backed by the PHPantom
   language server. You get completion, errors as you type and go to definition, and Laravel,
   Symfony and WordPress are understood from the project. It installs with `orca plugin install`.
+  The first run lists what the plugin can do and prints a second command that approves it.
 card: >-
   PHP, Blade and Twig in Orca's editor, with completion, errors as you type and Laravel support
   from the PHPantom language server.

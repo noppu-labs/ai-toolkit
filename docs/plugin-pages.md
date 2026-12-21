@@ -34,8 +34,8 @@ and `/opencode/opencode-cache-manager`, each with and without a trailing slash, 
 redirect line.
 
 "More for <platform>" has a link for each platform the plugin installs on that has a page of
-its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`. Only
-OpenCode does today.
+its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`.
+Claude Code (`/claude-code`), OpenCode (`/opencode`) and Orca (`/orca`) have one today.
 
 The skills group inside What's inside has the id `skills`. No page links to it now, and every
 link to a plugin goes to the top of its page. The id stays so that older links to

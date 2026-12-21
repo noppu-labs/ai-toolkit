@@ -8,7 +8,7 @@ seo:
     conventions, installed from the AI Toolkit marketplace.
 chip: Claude Code plugins · noppu-labs
 tagline: >-
-  Four plugins for Claude Code: code review, grounded investigation, and conventions for Laravel
+  Plugins for Claude Code: code review, grounded investigation, and conventions for Laravel
   and for React with Inertia. They install from the AI Toolkit marketplace. Add it once with
   `/plugin marketplace add noppu-labs/ai-toolkit`, then install each plugin you want.
 card: >-
@@ -16,7 +16,7 @@ card: >-
   toolkit's marketplace.
 blocks:
   - kind: also-on
-    heading: Four plugins, one marketplace.
+    heading: One marketplace, every plugin.
     lede: Add the marketplace once, then install each plugin with `/plugin install`.
   - kind: skills
     heading: The skills they load in Claude Code.
