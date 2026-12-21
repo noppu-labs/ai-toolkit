@@ -11,3 +11,11 @@ export const CTA_CLASSES =
 /** The frame of a page section: centred, with the page's side padding. */
 export const SECTION_FRAME =
   "mx-auto max-w-300 px-4 pt-6 pb-10 sm:px-6 md:pt-8 md:pb-16";
+
+/** A link styled as a button; add colours, the border colour and the text size where it is used. */
+export const LINK_BUTTON =
+  "inline-flex min-h-11 items-center gap-2 rounded-base border-2 px-3.5 py-2 no-underline shadow-shadow-md transition-all hover:translate-x-0.75 hover:translate-y-0.75 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden";
+
+/** A section's `h2`. */
+export const SECTION_H2 =
+  "mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]";

@@ -3,7 +3,6 @@ import "../css/app.css";
 import { ConsentBanner } from "../components/ConsentBanner.tsx";
 import { SiteFrame } from "../components/SiteFrame.tsx";
 import { Footer } from "../components/sections/Footer.tsx";
-import type { SectionBase } from "../components/sections/SiteHeader.tsx";
 import { HeaderIsland } from "../islands/HeaderIsland.tsx";
 import { buildCommit } from "../lib/build-info.ts";
 import { ABOVE_THE_FOLD_FONT_URLS } from "../lib/fonts.ts";
@@ -19,10 +18,9 @@ import noFlash from "../scripts/no-flash.js?raw";
 
 interface Props {
   head: PageHead;
-  sectionBase: SectionBase;
 }
 
-const { head, sectionBase }: Props = Astro.props;
+const { head }: Props = Astro.props;
 const canonical: string = canonicalUrl(head.path);
 const image: SocialImage = head.image ?? SOCIAL_CARD;
 // Set only by a Workers Builds build: the preview checks read it to know which
@@ -81,7 +79,6 @@ const commit: string | null = buildCommit(process.env);
         <HeaderIsland
           client:load
           slot="header"
-          sectionBase={sectionBase}
           currentPath={Astro.url.pathname}
         />
         <Footer client:idle slot="footer" />

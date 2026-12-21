@@ -57,8 +57,7 @@ run `seed <plugin>/<name>`), and finish with `verify`.
    root `LICENSE` into the plugin, add `<plugin>/skills-lock.json` with `{"version": 1, "skills": {}}`.
 2. Register it in `.claude-plugin/marketplace.json`, the `PLUGINS` constant in
    `scripts/skills-sync/types.ts`, the manifest-sanity list in `.github/workflows/quality.yml`,
-   the README table and install blocks, and the install command lists in
-   `site/src/components/sections/Hero.tsx` (with its test and `site/scripts/build-catalog.test.ts`).
+   the README table and install blocks, and `site/scripts/build-catalog.test.ts`.
    The marketplace `source` must be `./<plugin>`, which the site's catalog build enforces.
    Write the plugin's page copy in `site/src/content/plugins/<plugin>.yaml` (see
    `docs/plugin-pages.md`). In `site/src/lib/plugins.ts`, add the plugin to `PLUGIN_ORDER`, to

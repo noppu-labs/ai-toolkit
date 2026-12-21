@@ -25,9 +25,7 @@ describe("ogImageHtml", () => {
       .join(" ");
 
     expect(text).toContain("AI Toolkit");
-    expect(text).toContain(
-      "Agent skills for deep code review and grounded investigation.",
-    );
+    expect(text).toContain("Open-source tooling for coding agents.");
     expect(text).toContain("toolkit.noppu.com");
     expect(text).toContain("by Noppu Labs");
   });

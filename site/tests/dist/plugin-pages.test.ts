@@ -311,8 +311,8 @@ describe.each(PLUGINS)(
       ]);
     });
 
-    it("sends the header's section links to the home page and the Plugins and Skills links to their pages", async () => {
-      expect(await hrefsOf('header a[href*="#"]')).toEqual(["/#install"]);
+    it("links the header's Plugins, Skills and Security to their pages, with no in-page links", async () => {
+      expect(await hrefsOf('header a[href*="#"]')).toEqual([]);
       expect(await hrefsOf('header nav a[href="/security"]')).toEqual([
         SECURITY_PATH,
       ]);
@@ -581,6 +581,7 @@ describe("a plugin page with scripts", () => {
   });
 
   it.each([
+    ["skills-cli", "skills CLI"],
     ["opencode", "OpenCode"],
     ["orca", "Claude Code"],
   ])(

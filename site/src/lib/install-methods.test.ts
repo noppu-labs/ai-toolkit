@@ -2,7 +2,6 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   asInstallMethod,
-  isInstallMethod,
   MARKETPLACE_ADD_COMMAND,
   pluginInstallHosts,
 } from "./install-methods.ts";
@@ -110,17 +109,8 @@ describe("asInstallMethod", () => {
   it("always answers an install method", () => {
     fc.assert(
       fc.property(fc.constantFrom(...PLATFORM_IDS), (id) => {
-        expect(isInstallMethod(asInstallMethod(id))).toBe(true);
+        expect(["claude-code", "skills-cli"]).toContain(asInstallMethod(id));
       }),
     );
-  });
-});
-
-describe("isInstallMethod", () => {
-  it("accepts the two methods and nothing else", () => {
-    expect(isInstallMethod("claude-code")).toBe(true);
-    expect(isInstallMethod("skills-cli")).toBe(true);
-    expect(isInstallMethod("opencode")).toBe(false);
-    expect(isInstallMethod(42)).toBe(false);
   });
 });

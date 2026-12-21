@@ -37,9 +37,9 @@ redirect line.
 its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`. Only
 OpenCode does today.
 
-The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
-the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
-the page.
+The skills group inside What's inside has the id `skills`. No page links to it now, and every
+link to a plugin goes to the top of its page. The id stays so that older links to
+`/plugins/<name>#skills` still land on the group.
 
 The `/plugins` catalogue lists every plugin, in-repo and synced, as a card that links to its
 page. It has a filter chip for each platform at least one plugin installs on, and the chips
@@ -435,6 +435,9 @@ links:
    no edit. Only authored text can go stale: a `tagline`, `card` or `heading` in
    `site/src/content/platforms/<id>.yaml` that counts or names the plugins, and the
    `description` in `PLUGINS_HEAD` in `site/src/lib/pages.ts`.
+6. Revisit the two home strings written by hand: the lede in `site/src/lib/home.ts`, which says
+   what the plugins do, and `HOME_DESCRIPTION` in `site/src/lib/pages.ts`, which lists the
+   platforms.
 
 The sync stops with an error that names the plugin and the field when something is wrong,
 and it writes nothing for that plugin.
@@ -477,7 +480,7 @@ them. The schema is `platformPageSchema` in `site/src/lib/platform-page.ts`.
 | `seo.title`, `seo.description` | 10 to 47 and 70 to 160 characters | The `<title>` (the site adds " · AI Toolkit") and the meta description |
 | `chip` | 3 to 40 characters | The chip above the `h1` |
 | `tagline` | 20 to 400 characters | The paragraph under the `h1` |
-| `card` | 20 to 160 characters | The line for this platform on the home page's platform card (the new home page lands in the next pull request of the stack) |
+| `card` | 20 to 160 characters | The line for this platform on the home page's platform card |
 | `sections` | 0 to 4 entries of `body` (20 to 600) and an optional `heading` (3 to 80) | Paragraphs between the hero and the blocks |
 | `blocks` | 1 to 3 entries, each kind once: `kind`, `heading` (3 to 80), optional `lede` (10 to 220) | The numbered blocks, in the file's order |
 | `outro` | `text` (10 to 200) and `linkLabel` (3 to 40) | The band at the bottom, which links `/plugins` |

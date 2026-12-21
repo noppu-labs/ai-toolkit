@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   pluginPath,
   pluginSecurityPath,
-  pluginSkillsPath,
   skillPath,
   skillShareUrl,
 } from "./site.ts";
@@ -34,22 +33,6 @@ describe("pluginSecurityPath", () => {
     fc.assert(
       fc.property(fc.string({ minLength: 1 }), (name) => {
         expect(pluginSecurityPath(name)).toBe(`${pluginPath(name)}#security`);
-      }),
-    );
-  });
-});
-
-describe("pluginSkillsPath", () => {
-  it("is the skills section of the plugin's page", () => {
-    expect(pluginSkillsPath("inertia-react")).toBe(
-      "/plugins/inertia-react#skills",
-    );
-  });
-
-  it("is the plugin's page plus the skills fragment, whatever the name", () => {
-    fc.assert(
-      fc.property(fc.string({ minLength: 1 }), (name) => {
-        expect(pluginSkillsPath(name)).toBe(`${pluginPath(name)}#skills`);
       }),
     );
   });

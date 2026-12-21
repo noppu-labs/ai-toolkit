@@ -1,5 +1,23 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { catalogSkills } from "../../src/lib/catalog.ts";
+import {
+  FEATURED_PLUGINS,
+  FEATURED_SKILLS,
+  homeProps,
+} from "../../src/lib/home.ts";
+import { pluralize } from "../../src/lib/pluralize.ts";
+import {
+  PLUGINS_PATH,
+  pluginPath,
+  SECURITY_PATH,
+  SKILLS_PATH,
+  skillPath,
+} from "../../src/lib/site.ts";
 import { type OpenedPage, openPage } from "./browser.ts";
+import { CATALOG, distSitePlugins } from "./site-model.ts";
+
+const PLUGINS = distSitePlugins();
+const SKILLS = catalogSkills(CATALOG.plugins);
 
 let opened: OpenedPage;
 
@@ -22,19 +40,110 @@ describe("the home page, before any script runs", () => {
 
     expect(await headings.count()).toBe(1);
     expect(await headings.textContent()).toBe(
-      "Agent skills for deep code review and grounded investigation.",
+      "Open-source tooling for coding agents.",
     );
   });
 
-  it("lays the sections out in the header's order", async () => {
-    const ids = await opened.page
-      .locator("#install, #plugins, #security")
-      .evaluateAll((sections) => sections.map((section) => section.id));
+  it("makes no provenance claim in the hero", async () => {
+    const hero = await opened.page.locator("section:has(h1)").textContent();
 
-    expect(ids).toEqual(["install", "plugins", "security"]);
+    expect(hero).not.toMatch(/attest|provenance|OpenSSF|Sonar/i);
   });
 
-  it("hydrates the interactive sections only, leaving the hero static", async () => {
+  it("states the security strip as one standard, with no provenance or blanket claim", async () => {
+    const strip = await opened.page
+      .locator(`main a[href="${SECURITY_PATH}"]`)
+      .last()
+      .textContent();
+
+    expect(strip).toContain(
+      "Every project is held to one standard: reviewed, tested and scanned before it ships.",
+    );
+    expect(strip).not.toMatch(/attest|provenance|OpenSSF|Sonar|Scorecard/i);
+  });
+
+  it("counts the plugins and skills from the data", async () => {
+    const hrefs = opened.page.locator("main");
+
+    expect(
+      await hrefs
+        .getByRole("link", {
+          name: `Browse ${pluralize(PLUGINS.length, "plugin")}`,
+        })
+        .getAttribute("href"),
+    ).toBe(PLUGINS_PATH);
+    expect(
+      await hrefs
+        .getByRole("link", {
+          name: `Browse ${pluralize(SKILLS.length, "skill")}`,
+        })
+        .getAttribute("href"),
+    ).toBe(SKILLS_PATH);
+    expect(await opened.page.locator("h2").allTextContents()).toContain(
+      `${pluralize(SKILLS.length, "skill")}, one catalogue.`,
+    );
+  });
+
+  it("features plugins and skills that exist", () => {
+    const props = homeProps(PLUGINS, SKILLS);
+
+    expect(props.plugins.map((card) => card.name)).toEqual(FEATURED_PLUGINS);
+    expect(props.skills.map((row) => row.name)).toEqual(FEATURED_SKILLS);
+  });
+
+  it("lays out the numbered sections, then the security strip", async () => {
+    const eyebrows = (
+      await opened.page.locator("main section p").allTextContents()
+    ).filter((text) => /^0\d — /.test(text));
+
+    expect(eyebrows).toEqual(["01 — Plugins", "02 — Skills", "03 — Platforms"]);
+  });
+
+  it("links the catalogues, the security page, the platform guide and every featured page", async () => {
+    const hrefs = await opened.page
+      .locator("main a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        PLUGINS_PATH,
+        SKILLS_PATH,
+        SECURITY_PATH,
+        "/opencode",
+        ...FEATURED_PLUGINS.map(pluginPath),
+        ...FEATURED_SKILLS.map(skillPath),
+      ]),
+    );
+  });
+
+  it("keeps no in-page section targets: the sections moved to their own pages", async () => {
+    const targets = await opened.page
+      .locator("a")
+      .evaluateAll((links) =>
+        links
+          .map((link) => link.getAttribute("href") ?? "")
+          .filter((href) => /#(install|plugins|skills|security)$/.test(href)),
+      );
+
+    expect(targets).toEqual([]);
+    expect(
+      await opened.page
+        .locator("#install, #plugins, #skills, #security")
+        .count(),
+    ).toBe(0);
+  });
+
+  it("shows the OpenCode logo beside the platform's title, loaded at 24 by 30", async () => {
+    const logo = opened.page.locator('main a[href="/opencode"] img');
+
+    expect(await logo.getAttribute("src")).toBe("/platforms/opencode.svg");
+    expect(await logo.getAttribute("alt")).toBe("");
+    expect(
+      await logo.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    ).toBeGreaterThan(0);
+  });
+
+  it("hydrates the header and footer only, leaving the page static", async () => {
     const islands = await opened.page
       .locator("astro-island")
       .evaluateAll((elements) =>
@@ -44,9 +153,6 @@ describe("the home page, before any script runs", () => {
     expect(islands.map(componentName)).toEqual([
       "ConsentBanner",
       "HeaderIsland",
-      "InstallSection",
-      "PluginCards",
-      "SecuritySection",
       "Footer",
     ]);
     expect(await opened.page.locator("astro-island h1").count()).toBe(0);

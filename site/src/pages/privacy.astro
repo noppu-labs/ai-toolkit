@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 import { PRIVACY_HEAD } from "../lib/pages.ts";
 ---
 
-<Base head={PRIVACY_HEAD} sectionBase="/">
+<Base head={PRIVACY_HEAD}>
   <PrivacyPolicy>
     <CookieSettingsButton client:idle />
   </PrivacyPolicy>

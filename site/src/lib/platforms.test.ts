@@ -13,6 +13,13 @@ describe("PLATFORMS", () => {
     }
   });
 
+  it("gives OpenCode its logo and no other platform one", () => {
+    expect(PLATFORMS.opencode.logo).toBe("/platforms/opencode.svg");
+    expect(
+      PLATFORM_IDS.filter((id) => PLATFORMS[id].logo !== undefined),
+    ).toEqual(["opencode"]);
+  });
+
   it("names the skills CLI as other agents in its tag", () => {
     expect(PLATFORMS["skills-cli"].tagLabel).toBe("Other agents (skills CLI)");
   });

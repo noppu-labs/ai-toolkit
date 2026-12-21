@@ -25,10 +25,6 @@ export function pluginPath(plugin: string): string {
   return `/plugins/${encodeURIComponent(plugin)}`;
 }
 
-export function pluginSkillsPath(plugin: string): string {
-  return `${pluginPath(plugin)}#skills`;
-}
-
 /** The security panel on a plugin's page. */
 export function pluginSecurityPath(plugin: string): string {
   return `${pluginPath(plugin)}#security`;

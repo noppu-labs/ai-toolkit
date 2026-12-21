@@ -112,7 +112,7 @@ h1 {
     <span class="tile"><img alt="" src="${svgDataUri(assets.face)}"></span>
     <span class="wordmark">AI Toolkit</span>
   </div>
-  <h1>Agent skills for <span class="highlight">deep code review</span> and grounded investigation.</h1>
+  <h1>Open-source tooling for <span class="highlight">coding agents.</span></h1>
   <div class="footer">
     <span class="url">${new URL(SITE_URL).host}</span>
     <span class="by">by Noppu Labs</span>

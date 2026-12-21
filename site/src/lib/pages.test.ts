@@ -60,6 +60,18 @@ describe("skillPages", () => {
 });
 
 describe("HOME_HEAD", () => {
+  it("is titled for the umbrella site, not one plugin family", () => {
+    expect(HOME_HEAD.title).toBe(
+      "Open-source tooling for coding agents · AI Toolkit",
+    );
+  });
+
+  it("has a description of 70 to 160 characters naming the platforms", () => {
+    expect(HOME_HEAD.description.length).toBeGreaterThanOrEqual(70);
+    expect(HOME_HEAD.description.length).toBeLessThanOrEqual(160);
+    expect(HOME_HEAD.description).toContain("Claude Code, OpenCode");
+  });
+
   it("carries the site's WebSite node as its only JSON-LD", () => {
     expect(HOME_HEAD.jsonLd?.map((text) => JSON.parse(text))).toEqual([
       {
@@ -68,7 +80,7 @@ describe("HOME_HEAD", () => {
         name: "Noppu Labs AI Toolkit",
         url: "https://toolkit.noppu.com/",
         description:
-          "Deep code review and grounded investigation in PHP, TypeScript, Python and beyond, plus Laravel and React packs. For Claude Code, OpenCode and other agents.",
+          "Plugins and skills for Claude Code, OpenCode and any agent that reads skills: deep code review, grounded investigation, Laravel and React conventions.",
         publisher: {
           "@type": "Organization",
           "@id": "https://noppu.com/#organization",

@@ -20,9 +20,7 @@ describe("Footer", () => {
       .toBeVisible();
     await expect
       .element(
-        page.getByText(
-          "Deep code review and grounded investigation for coding agents.",
-        ),
+        page.getByText("Open-source tooling for coding agents, by Noppu Labs."),
       )
       .toBeVisible();
     const links = page

@@ -19,30 +19,20 @@ import { cn } from "@/lib/utils";
 interface NavLink {
   label: string;
   href: string;
-  /** A `section` link points into the home page; a `page` link is a path of its own. */
-  kind: "section" | "page";
 }
 
 const NAV_LINKS: readonly NavLink[] = [
-  { label: "Install", href: "#install", kind: "section" },
-  { label: "Plugins", href: PLUGINS_PATH, kind: "page" },
-  { label: "Skills", href: SKILLS_PATH, kind: "page" },
-  { label: "Security", href: SECURITY_PATH, kind: "page" },
+  { label: "Plugins", href: PLUGINS_PATH },
+  { label: "Skills", href: SKILLS_PATH },
+  { label: "Security", href: SECURITY_PATH },
 ];
 
-function linkHref(link: NavLink, sectionBase: SectionBase): string {
-  return link.kind === "section" ? `${sectionBase}${link.href}` : link.href;
-}
-
-/** `"page"` on a page link's own page and the pages under it; section links are never current. */
+/** `"page"` on a link's own page and the pages under it. */
 function ariaCurrent(link: NavLink, currentPath: string): "page" | undefined {
   const onPage =
     currentPath === link.href || currentPath.startsWith(`${link.href}/`);
-  return link.kind === "page" && onPage ? "page" : undefined;
+  return onPage ? "page" : undefined;
 }
-
-/** `""` on the home page, whose sections are in the document; `"/"` on the other pages. */
-export type SectionBase = "" | "/";
 
 const FOCUS_RING =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -54,11 +44,9 @@ const GITHUB_BUTTON = cn(
 
 function MobileMenu({
   anchor,
-  sectionBase,
   currentPath,
 }: {
   anchor: RefObject<HTMLElement | null>;
-  sectionBase: SectionBase;
   currentPath: string;
 }): ReactElement {
   const [open, setOpen] = useState(false);
@@ -76,7 +64,7 @@ function MobileMenu({
   }, []);
 
   // Escape, an outside click or the trigger return focus to the trigger; after a
-  // link, focus is left alone, so the next Tab starts from the linked section.
+  // link, focus is left alone, so the next Tab starts from the linked page.
   const finalFocus = useCallback(
     (): HTMLElement | false | null =>
       linkFollowedRef.current ? false : triggerRef.current,
@@ -138,7 +126,7 @@ function MobileMenu({
                         FOCUS_RING,
                       )}
                       aria-current={ariaCurrent(link, currentPath)}
-                      href={linkHref(link, sectionBase)}
+                      href={link.href}
                       onClick={closeAfterLink}
                     >
                       <span
@@ -180,13 +168,11 @@ function MobileMenu({
 }
 
 export interface SiteHeaderProps {
-  sectionBase?: SectionBase;
-  /** The page's path, to mark the nav link of the section it belongs to. */
+  /** The page's path, to mark the nav link of the page it belongs to. */
   currentPath?: string;
 }
 
 export function SiteHeader({
-  sectionBase = "",
   currentPath = "",
 }: SiteHeaderProps): ReactElement {
   const headerRef = useRef<HTMLElement>(null);
@@ -203,7 +189,7 @@ export function SiteHeader({
             "flex min-h-11 items-center gap-2.5 rounded-base no-underline md:gap-2.5 lg:gap-3",
             FOCUS_RING,
           )}
-          href={sectionBase === "" ? "#top" : "/"}
+          href="/"
         >
           <Logo
             className="size-10 shadow-shadow-sm md:size-12 md:shadow-shadow-md"
@@ -230,7 +216,7 @@ export function SiteHeader({
                       FOCUS_RING,
                     )}
                     aria-current={ariaCurrent(link, currentPath)}
-                    href={linkHref(link, sectionBase)}
+                    href={link.href}
                   >
                     {link.label}
                   </a>
@@ -250,11 +236,7 @@ export function SiteHeader({
             GitHub
             <ArrowUpRight aria-hidden="true" strokeWidth={2.5} />
           </a>
-          <MobileMenu
-            anchor={headerRef}
-            currentPath={currentPath}
-            sectionBase={sectionBase}
-          />
+          <MobileMenu anchor={headerRef} currentPath={currentPath} />
         </div>
       </div>
     </header>

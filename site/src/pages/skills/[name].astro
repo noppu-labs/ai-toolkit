@@ -37,7 +37,7 @@ if (entry === undefined) {
 const { Content }: { Content: AstroComponentFactory } = await render(entry);
 ---
 
-<Base head={pageHead({ kind: "skill", skill, siblings })} sectionBase="/">
+<Base head={pageHead({ kind: "skill", skill, siblings })}>
   <SkillPage skill={skill} siblings={siblings}>
     <SkillDetailBody client:idle skill={skill} surface="pane" />
     <div slot="body"><Content /></div>

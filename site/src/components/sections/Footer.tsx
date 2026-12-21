@@ -140,7 +140,7 @@ export function Footer(): ReactElement {
               <span className="font-medium text-white/85">by Noppu Labs</span>
             </span>
             <span className="font-mono text-xs leading-[1.4] text-white/85 md:text-[13px] md:leading-normal">
-              Deep code review and grounded investigation for coding agents.
+              Open-source tooling for coding agents, by Noppu Labs.
             </span>
           </p>
         </div>

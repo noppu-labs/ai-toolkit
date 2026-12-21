@@ -1,7 +1,8 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
-import { SECTION_FRAME } from "./hero-classes.ts";
+import { LINK_BUTTON, SECTION_FRAME } from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
+import { SectionHeader } from "./SectionHeader.tsx";
 
 // Code in manifest text reads as a term, as in the mockups.
 const BODY_CODE = "[&_code]:font-bold";
@@ -12,12 +13,15 @@ export function PluginSection({
   children,
   id,
   className,
+  action,
 }: {
   eyebrow: string;
   heading: ReactNode;
   children: ReactNode;
   id?: string | undefined;
   className?: string | undefined;
+  /** A link beside the heading. */
+  action?: ReactNode;
 }): ReactElement {
   const headingId = useId();
 
@@ -27,15 +31,24 @@ export function PluginSection({
       className={cn(SECTION_FRAME, className)}
       id={id}
     >
-      <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">
-        {eyebrow}
-      </p>
-      <h2
-        className="mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]"
-        id={headingId}
-      >
-        {heading}
-      </h2>
+      {action === undefined ? (
+        <SectionHeader
+          eyebrow={eyebrow}
+          heading={heading}
+          headingId={headingId}
+        />
+      ) : (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <SectionHeader
+              eyebrow={eyebrow}
+              heading={heading}
+              headingId={headingId}
+            />
+          </div>
+          {action}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -183,7 +196,10 @@ function DocLinks({ links }: { links: readonly DocLink[] }): ReactElement {
       {links.map((link) => (
         <li key={link.href}>
           <a
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-base border-2 border-edge bg-secondary-background px-3.5 py-2 text-sm font-bold text-foreground no-underline shadow-shadow-sm transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
+            className={cn(
+              LINK_BUTTON,
+              "gap-1.5 border-edge bg-secondary-background text-sm font-bold text-foreground",
+            )}
             href={link.href}
             rel="noreferrer"
             target="_blank"
