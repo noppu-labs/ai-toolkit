@@ -27,5 +27,5 @@ export const SOCIAL_CARD: SocialImage = {
   type: "image/png",
   width: 1200,
   height: 630,
-  alt: "AI Toolkit by Noppu Labs: agent skills for deep code review and grounded investigation, beside the pink axolotl mascot.",
+  alt: "AI Toolkit by Noppu Labs: open-source tooling for coding agents, beside the pink axolotl mascot.",
 };
