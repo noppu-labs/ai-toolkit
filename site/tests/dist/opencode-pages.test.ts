@@ -268,24 +268,33 @@ describe("a plugin page with scripts", () => {
 });
 
 describe("the permission reviewer's install box across a reload", () => {
-  it("keeps an OpenCode tab selected after choosing OpenCode V1", async () => {
-    const page = await openPage(opencodePluginPath(REVIEWER));
+  async function selectedTabs(page: Page): Promise<string[]> {
+    return page.getByRole("tab", { selected: true }).allTextContents();
+  }
+
+  it("selects the first OpenCode host after a reload that follows choosing OpenCode V1", async () => {
+    const reviewer = PLUGINS.find(({ name }) => name === REVIEWER);
+    const firstOpenCode = reviewer?.manifest.install.hosts.find(
+      ({ platform }) => platform === "opencode",
+    )?.label;
+    expect(firstOpenCode).toBeDefined();
+    const opened = await openPage(opencodePluginPath(REVIEWER));
     try {
-      page.page.setDefaultTimeout(5000);
-      await settle(page.page);
-      await page.page.getByRole("tab", { name: "OpenCode V1" }).click();
+      const { page } = opened;
+      page.setDefaultTimeout(5000);
+      await settle(page);
 
-      await page.page.reload();
-      await settle(page.page);
+      await page.getByRole("tab", { name: "OpenCode V1" }).click();
 
-      const selected = await page.page
-        .getByRole("tab", { selected: true })
-        .allTextContents();
-      expect(selected).toHaveLength(1);
-      expect(selected[0]).toMatch(/^OpenCode/);
-      expect(page.errors).toEqual([]);
+      expect(await selectedTabs(page)).toEqual(["OpenCode V1"]);
+
+      await page.reload();
+      await settle(page);
+
+      expect(await selectedTabs(page)).toEqual([firstOpenCode]);
+      expect(opened.errors).toEqual([]);
     } finally {
-      await page.close();
+      await opened.close();
     }
   });
 });
