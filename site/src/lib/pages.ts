@@ -40,11 +40,11 @@ export type SitePage =
     };
 
 const HOME_DESCRIPTION =
-  "Deep code review and grounded investigation in PHP, TypeScript, Python and beyond, plus Laravel and React packs. For Claude Code, OpenCode and other agents.";
+  "Plugins and skills for Claude Code, OpenCode and any agent that reads skills: deep code review, grounded investigation, Laravel and React conventions.";
 
 /** The home page's head; `tests/dist/head.test.ts` checks the built page against it. */
 export const HOME_HEAD: PageHead = {
-  title: "Agent skills for Claude Code, OpenCode and more · AI Toolkit",
+  title: "Open-source tooling for coding agents · AI Toolkit",
   description: HOME_DESCRIPTION,
   path: "/",
   jsonLd: [websiteJsonLd(HOME_DESCRIPTION)],

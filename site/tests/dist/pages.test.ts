@@ -1,10 +1,7 @@
-import type { Locator, Page } from "playwright";
+import type { Locator } from "playwright";
 import { describe, expect, it } from "vitest";
-import { pluginInstallCommand } from "../../src/lib/install-methods.ts";
 import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
-import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
 import {
-  belowHeader,
   hydrated,
   isFocused,
   type OpenedPage,
@@ -17,12 +14,6 @@ import {
 
 const DESKTOP = { width: 1440, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
-
-/** The preferences store's entry for a visitor who chose the skills CLI. */
-const SKILLS_CLI_SAVED = {
-  "ai-toolkit-preferences":
-    '{"state":{"installMethod":"skills-cli"},"version":1}',
-} as const;
 
 const { open, track } = trackPages();
 
@@ -45,12 +36,6 @@ function onScreen(element: Locator): Promise<boolean> {
   return element.evaluate((node: Element): boolean => {
     const { left, right } = node.getBoundingClientRect();
     return right > 0 && left < window.innerWidth;
-  });
-}
-
-function skillsLink(page: Page, plugin: string): Locator {
-  return page.getByRole("link", {
-    name: new RegExp(`^See \\d+ ${plugin} skills$`),
   });
 }
 
@@ -80,26 +65,6 @@ describe.each([DESKTOP, PHONE])(
       expect(await toggle.locator("svg.lucide-sun").count()).toBe(1);
       expect(errors).toEqual([]);
     });
-
-    it("hydrates a saved install method", async () => {
-      const { page, errors } = await open("/", {
-        ...viewport,
-        storage: SKILLS_CLI_SAVED,
-      });
-      const copyLabels = await page
-        .locator("#install")
-        .getByRole("button", { name: /^Copy / })
-        .evaluateAll((buttons) =>
-          buttons.map((button) => button.getAttribute("aria-label")),
-        );
-
-      expect(copyLabels).toEqual(
-        PLUGIN_ORDER.map(
-          (plugin) => `Copy ${pluginInstallCommand(plugin, "skills-cli")}`,
-        ),
-      );
-      expect(errors).toEqual([]);
-    });
   },
 );
 
@@ -116,59 +81,6 @@ describe("the home page", () => {
 
     expect(await isFocused(skip)).toBe(true);
     expect(await onScreen(skip)).toBe(true);
-    expect(errors).toEqual([]);
-  });
-
-  it.each([false, true])(
-    "scrolls to the URL's section once rendered (reduced motion: %s)",
-    async (reducedMotion) => {
-      const { page, errors } = await open("/#security", { reducedMotion });
-
-      // A smooth scroll down the whole page takes well over a second.
-      await expect
-        .poll(async () => Math.abs(await belowHeader(page, "#security")), {
-          timeout: 5000,
-        })
-        .toBeLessThanOrEqual(2);
-      expect(errors).toEqual([]);
-    },
-  );
-
-  it("lands a section's heading just below the sticky header", async () => {
-    const { page, errors } = await open("/#plugins", {
-      ...PHONE,
-      reducedMotion: true,
-    });
-    const header = page.getByRole("banner");
-    const heading = page.getByRole("heading", {
-      name: "Review anywhere. Go deep on your stack.",
-    });
-
-    await expect
-      .poll(async () => Math.abs(await belowHeader(page, "#plugins")))
-      .toBeLessThanOrEqual(2);
-    const headerBottom = (await header.boundingBox())?.y ?? Number.NaN;
-    const headingTop = (await heading.boundingBox())?.y ?? Number.NaN;
-    expect(headingTop).toBeGreaterThan(headerBottom);
-    expect(errors).toEqual([]);
-  });
-
-  it("opens the plugin's page from a card's skills link", async () => {
-    const { page, errors } = await open("/", { reducedMotion: true });
-
-    await skillsLink(page, "laravel").click();
-    await page.waitForURL((url) => url.pathname === "/plugins/laravel");
-
-    expect(new URL(page.url()).search).toBe("");
-    expect(new URL(page.url()).hash).toBe("#skills");
-    expect(errors).toEqual([]);
-  });
-
-  it("stays on the home page for a query string the catalogue does not use", async () => {
-    const { page, errors } = await open("/?other=1");
-
-    expect(new URL(page.url()).pathname).toBe("/");
-    expect(new URL(page.url()).search).toBe("?other=1");
     expect(errors).toEqual([]);
   });
 

@@ -1,25 +1,43 @@
 ---
-import type { Catalog } from "../catalog-types.ts";
-import { Band } from "../components/sections/Band.tsx";
-import { Hero } from "../components/sections/Hero.tsx";
-import { InstallSection } from "../components/sections/InstallSection.tsx";
-import { PluginCards } from "../components/sections/PluginCards.tsx";
-import { SecuritySection } from "../components/sections/SecuritySection.tsx";
+import { getCollection } from "astro:content";
+import { HomeHero } from "../components/home/HomeHero.tsx";
+import { HomeSections } from "../components/home/HomeSections.tsx";
 import Base from "../layouts/Base.astro";
-import { type HomeProps, homeProps } from "../lib/home.ts";
+import { type CatalogSkill, catalogSkills } from "../lib/catalog.ts";
+import { type HomeProps, homeProps, platformCards } from "../lib/home.ts";
 import { loadCatalog } from "../lib/load-catalog.ts";
+import type { OpenCodePage } from "../lib/load-opencode.ts";
+import { loadSitePlugins } from "../lib/load-site-plugins.ts";
 import { HOME_HEAD } from "../lib/pages.ts";
+import { isPlatformId, type PlatformId } from "../lib/platforms.ts";
+import type { SitePlugin } from "../lib/site-plugins.ts";
 
-const catalog: Catalog = await loadCatalog();
-const { hero, band, plugins }: HomeProps = homeProps(catalog);
+const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
+const skills: CatalogSkill[] = catalogSkills((await loadCatalog()).plugins);
+const {
+  hero,
+  pluginCount,
+  plugins: cards,
+  skillCount,
+  skills: rows,
+}: HomeProps = homeProps(plugins, skills);
+const lines: Partial<Record<PlatformId, string>> = {};
+for (const entry of await getCollection("platforms")) {
+  if (isPlatformId(entry.id)) {
+    lines[entry.id] = entry.data.card;
+  }
+}
 ---
 
-<Base head={HOME_HEAD} sectionBase="">
-  <Hero {...hero} />
-  <Band {...band} />
-  <InstallSection client:idle />
-  <PluginCards client:idle plugins={plugins} />
-  <SecuritySection client:idle />
+<Base head={HOME_HEAD}>
+  <HomeHero {...hero} />
+  <HomeSections
+    pluginCount={pluginCount}
+    plugins={cards}
+    skillCount={skillCount}
+    skills={rows}
+    platforms={platformCards(lines)}
+  />
 </Base>
 
 <script>

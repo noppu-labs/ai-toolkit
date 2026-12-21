@@ -13,7 +13,7 @@ const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
 const rows: SecurityRow[] = securityRows(plugins);
 ---
 
-<Base head={SECURITY_HEAD} sectionBase="/">
+<Base head={SECURITY_HEAD}>
   <PageIntro
     crumbs={[{ label: "Home", href: "/" }, { label: "Security" }]}
     lede="Each plugin lives in a public repo. This page states the standard a project is held to; each plugin's page shows the evidence its project publishes."

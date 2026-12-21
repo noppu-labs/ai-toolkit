@@ -6,12 +6,8 @@ import { REPO_SLUG } from "./repo.ts";
 /** The `name` in `.claude-plugin/marketplace.json`, which `/plugin install` takes after the `@`. */
 const MARKETPLACE_NAME = "ai-toolkit";
 
-export const INSTALL_METHODS = ["claude-code", "skills-cli"] as const;
-export type InstallMethod = (typeof INSTALL_METHODS)[number];
-
-export function isInstallMethod(value: unknown): value is InstallMethod {
-  return INSTALL_METHODS.some((method) => method === value);
-}
+const INSTALL_METHODS = ["claude-code", "skills-cli"] as const;
+type InstallMethod = (typeof INSTALL_METHODS)[number];
 
 /** The store holds any platform; the skill and plugin cards offer two methods, so anything but `skills-cli` is Claude Code. */
 export function asInstallMethod(id: PlatformId): InstallMethod {
@@ -41,10 +37,7 @@ export const INSTALL_METHOD_LABELS: Readonly<
 
 export const MARKETPLACE_ADD_COMMAND = `/plugin marketplace add ${REPO_SLUG}`;
 
-export function pluginInstallCommand(
-  plugin: string,
-  method: InstallMethod,
-): string {
+function pluginInstallCommand(plugin: string, method: InstallMethod): string {
   switch (method) {
     case "claude-code":
       return `/plugin install ${plugin}@${MARKETPLACE_NAME}`;
@@ -57,7 +50,7 @@ export function otherInstallMethod(method: InstallMethod): InstallMethod {
   return method === "claude-code" ? "skills-cli" : "claude-code";
 }
 
-export function opencodeInstallCommand(pkg: string): string {
+function opencodeInstallCommand(pkg: string): string {
   return `opencode plugin add ${pkg}`;
 }
 
@@ -93,7 +86,7 @@ export function pluginInstallHosts(
   return hosts;
 }
 
-export interface CommandStep {
+interface CommandStep {
   /** The glyph before the command: a step number, or the prompt. */
   marker: string;
   command: string;

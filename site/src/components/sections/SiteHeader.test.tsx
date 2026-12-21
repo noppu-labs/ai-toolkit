@@ -7,7 +7,7 @@ import { usePreferencesStore } from "@/stores/usePreferencesStore";
 import { resetPreferences } from "@/test/preferences";
 import { SiteHeader, type SiteHeaderProps } from "./SiteHeader.tsx";
 
-const SECTIONS = ["Install", "Plugins", "Skills", "Security"] as const;
+const PAGES = ["Plugins", "Skills", "Security"] as const;
 /** Each page link, the paths that mark it current, and paths that must not. */
 const CURRENT_PAGE_CASES: readonly {
   label: string;
@@ -55,12 +55,12 @@ afterEach(() => {
 });
 
 describe("SiteHeader", () => {
-  it("links the brand back to the top of the page", async () => {
+  it("links the brand to the home page", async () => {
     renderHeader();
 
     await expect
       .element(page.getByRole("link", { name: /^AI Toolkit/ }))
-      .toHaveAttribute("href", "#top");
+      .toHaveAttribute("href", "/");
   });
 
   it("shows the face mark in the brand link", async () => {
@@ -110,35 +110,20 @@ describe("SiteHeader on wide screens", () => {
     await page.viewport(1280, 800);
   });
 
-  it("links to each section inline and hides the menu button", async () => {
+  it("links to each page inline and hides the menu button", async () => {
     renderHeader();
 
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect.element(nav).toBeVisible();
-    const hrefs = SECTIONS.map((name) =>
+    const hrefs = PAGES.map((name) =>
       nav
         .getByRole("link", { name, exact: true })
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "/security"]);
+    expect(hrefs).toEqual(["/plugins", "/skills", "/security"]);
+    expect(nav.getByRole("link").elements()).toHaveLength(3);
     await expect.element(menuButton).not.toBeInTheDocument();
-  });
-
-  it("links to the home page's sections from other pages", async () => {
-    renderHeader({ sectionBase: "/" });
-
-    await expect
-      .element(page.getByRole("link", { name: /^AI Toolkit/ }))
-      .toHaveAttribute("href", "/");
-    const nav = page.getByRole("navigation", { name: "Main" });
-    const hrefs = SECTIONS.map((name) =>
-      nav
-        .getByRole("link", { name, exact: true })
-        .element()
-        .getAttribute("href"),
-    );
-    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/security"]);
   });
 
   it("has no OpenCode link: the footer lists the platform pages", async () => {
@@ -261,7 +246,7 @@ describe("SiteHeader on wide screens", () => {
       page.getByRole("button", { name: "Switch to dark theme" }).element(),
       page.getByRole("link", { name: "GitHub" }).element(),
     ];
-    expect(controls).toHaveLength(6);
+    expect(controls).toHaveLength(5);
     for (const control of controls) {
       expect(control.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     }
@@ -296,7 +281,7 @@ describe("SiteHeader on phones", () => {
     }
   });
 
-  it("opens the menu with numbered section links and a GitHub button", async () => {
+  it("opens the menu with numbered page links and a GitHub button", async () => {
     renderHeader();
 
     await expect.element(menuButton).toHaveAttribute("aria-expanded", "false");
@@ -318,10 +303,9 @@ describe("SiteHeader on phones", () => {
     expect(
       links.map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
-      ["01Install", "#install"],
-      ["02Plugins", "/plugins"],
-      ["03Skills", "/skills"],
-      ["04Security", "/security"],
+      ["01Plugins", "/plugins"],
+      ["02Skills", "/skills"],
+      ["03Security", "/security"],
     ]);
     for (const link of links) {
       expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(56);
@@ -358,28 +342,21 @@ describe("SiteHeader on phones", () => {
     await expect.element(menuButton).toHaveFocus();
   });
 
-  it("closes when a link is followed, and the next Tab starts in its section", async () => {
-    render(
-      <>
-        <SiteHeader />
-        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the install section. */}
-        <section id="install">
-          <button type="button">In the section</button>
-        </section>
-      </>,
-    );
+  it("closes when a link is followed, leaving focus off the menu button", async () => {
+    // A followed link would navigate the test page away.
+    const stopNavigation = (event: Event): void => event.preventDefault();
+    document.addEventListener("click", stopNavigation);
+    renderHeader();
 
-    await menuButton.click();
-    await menu.getByRole("link", { name: /Install/ }).click();
+    try {
+      await menuButton.click();
+      await menu.getByRole("link", { name: /Plugins/ }).click();
 
-    await expect.element(menu).not.toBeInTheDocument();
-    expect(window.location.hash).toBe("#install");
-    await expect.element(menuButton).not.toHaveFocus();
-    await userEvent.tab();
-    await expect
-      .element(page.getByRole("button", { name: "In the section" }))
-      .toHaveFocus();
-    window.history.replaceState(null, "", window.location.pathname);
+      await expect.element(menu).not.toBeInTheDocument();
+      await expect.element(menuButton).not.toHaveFocus();
+    } finally {
+      document.removeEventListener("click", stopNavigation);
+    }
   });
 
   it("closes when the window widens past the menu's breakpoint", async () => {

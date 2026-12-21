@@ -225,12 +225,12 @@ describe.each(PAGES)(
       );
     });
 
-    it("sends the header's section links to the home page", async () => {
+    it("links the header's pages, with no links into the home page's sections", async () => {
       const hrefs = await opened.page
-        .locator('header a[href*="#"]')
+        .locator("header nav a")
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-      expect(hrefs).toEqual(["/#install"]);
+      expect(hrefs).toEqual(["/plugins", "/skills", "/security"]);
     });
 
     it("hydrates the header, the skill's detail, the footer and the consent banner only", async () => {
@@ -269,30 +269,6 @@ describe("a skill page with scripts", () => {
     page.page.setDefaultTimeout(5000);
     return page;
   }
-
-  it("lands the home page's Install section just below the sticky header", async () => {
-    const { page, errors } = await open("/skills/deep", {
-      reducedMotion: true,
-    });
-
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Install", exact: true })
-      .click();
-    await page.waitForURL(
-      (url) => url.pathname === "/" && url.hash === "#install",
-    );
-    await page.waitForFunction(
-      () => document.querySelector("astro-island[ssr]") === null,
-    );
-
-    // The home page scrolls once its islands have hydrated and the browser is idle.
-    await expect
-      .poll(async () => Math.abs(await belowHeader(page, "#install")))
-      .toBeLessThanOrEqual(2);
-    expect(await belowHeader(page, "#install h2")).toBeGreaterThan(0);
-    expect(errors).toEqual([]);
-  });
 
   it("lands a SKILL.md heading opened by its fragment just below the sticky header", async () => {
     const { page, errors } = await open("/skills/shadcn#updating-components", {

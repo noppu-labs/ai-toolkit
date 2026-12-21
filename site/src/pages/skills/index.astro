@@ -11,7 +11,7 @@ const catalog: Catalog = await loadCatalog();
 const { pluginCount, skillCount } = catalogCounts(catalog);
 ---
 
-<Base head={SKILLS_HEAD} sectionBase="/">
+<Base head={SKILLS_HEAD}>
   <PageIntro
     crumbs={[{ label: "Home", href: "/" }, { label: "Skills" }]}
     lede={skillsLede(skillCount, pluginCount)}

@@ -15,6 +15,8 @@ export interface Platform {
   loadsSkills: boolean;
   /** The platform's own page, when it has one. */
   pagePath?: string;
+  /** The platform's own logo, a path under `public/`, drawn for light backgrounds. */
+  logo?: string;
 }
 
 export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
@@ -36,6 +38,7 @@ export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
     tagLabel: "OpenCode",
     loadsSkills: true,
     pagePath: "/opencode",
+    logo: "/platforms/opencode.svg",
   },
   orca: { id: "orca", label: "Orca", tagLabel: "Orca", loadsSkills: false },
 };
