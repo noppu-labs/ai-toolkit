@@ -12,6 +12,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { CatalogSkill } from "@/lib/catalog";
 import {
+  asInstallMethod,
   INSTALL_METHOD_LABELS,
   otherInstallMethod,
   pluginInstallSteps,
@@ -105,7 +106,9 @@ function AgentText({ text }: { text: string }): ReactElement {
 }
 
 function SkillInstall({ plugin }: { plugin: string }): ReactElement {
-  const method = usePreferencesStore((state) => state.installMethod);
+  const method = usePreferencesStore((state) =>
+    asInstallMethod(state.installMethod),
+  );
   const setInstallMethod = usePreferencesStore(
     (state) => state.setInstallMethod,
   );

@@ -1,11 +1,22 @@
-import type { InstallMethod } from "@/stores/usePreferencesStore";
 import type { PluginEntry } from "../catalog-types.ts";
 import type { ManifestHost } from "./page-manifest.ts";
-import { PLATFORMS } from "./platforms.ts";
+import { PLATFORMS, type PlatformId } from "./platforms.ts";
 import { REPO_SLUG } from "./repo.ts";
 
 /** The `name` in `.claude-plugin/marketplace.json`, which `/plugin install` takes after the `@`. */
 const MARKETPLACE_NAME = "ai-toolkit";
+
+export const INSTALL_METHODS = ["claude-code", "skills-cli"] as const;
+export type InstallMethod = (typeof INSTALL_METHODS)[number];
+
+export function isInstallMethod(value: unknown): value is InstallMethod {
+  return INSTALL_METHODS.some((method) => method === value);
+}
+
+/** The store holds any platform; the skill and plugin cards offer two methods, so anything but `skills-cli` is Claude Code. */
+export function asInstallMethod(id: PlatformId): InstallMethod {
+  return id === "skills-cli" ? "skills-cli" : "claude-code";
+}
 
 interface InstallMethodLabel {
   /** On phones. */

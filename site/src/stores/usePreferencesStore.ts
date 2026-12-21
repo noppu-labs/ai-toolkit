@@ -5,24 +5,23 @@ import {
   persist,
   type StateStorage,
 } from "zustand/middleware";
+import { isPlatformId, type PlatformId } from "@/lib/platforms";
 import { RESOLVED_THEMES, systemPrefersDark } from "@/lib/theme";
 
 const THEMES = [...RESOLVED_THEMES, "system"] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const INSTALL_METHODS = ["claude-code", "skills-cli"] as const;
-export type InstallMethod = (typeof INSTALL_METHODS)[number];
-
 interface PreferencesState {
   theme: Theme;
-  installMethod: InstallMethod;
+  /** The platform whose install commands the visitor last chose. */
+  installMethod: PlatformId;
 }
 
 interface PreferencesActions {
   setTheme: (theme: Theme) => void;
   /** Switches to the opposite of the theme on screen, resolving `system` against the OS. */
   toggleTheme: () => void;
-  setInstallMethod: (installMethod: InstallMethod) => void;
+  setInstallMethod: (installMethod: PlatformId) => void;
 }
 
 type PreferencesStore = PreferencesState & PreferencesActions;
@@ -42,10 +41,6 @@ function isTheme(value: unknown): value is Theme {
   return THEMES.some((theme) => theme === value);
 }
 
-export function isInstallMethod(value: unknown): value is InstallMethod {
-  return INSTALL_METHODS.some((method) => method === value);
-}
-
 /** Keeps only valid preference values, so a hand-edited or stale entry cannot break the page. */
 function sanitize(persisted: unknown): Partial<PreferencesState> {
   if (typeof persisted !== "object" || persisted === null) {
@@ -57,7 +52,7 @@ function sanitize(persisted: unknown): Partial<PreferencesState> {
 
   return {
     ...(isTheme(theme) && { theme }),
-    ...(isInstallMethod(installMethod) && { installMethod }),
+    ...(isPlatformId(installMethod) && { installMethod }),
   };
 }
 
@@ -132,7 +127,7 @@ export const usePreferencesStore = create<PreferencesStore>()(
             "preferences/toggleTheme",
           );
         },
-        setInstallMethod: (installMethod: InstallMethod): void => {
+        setInstallMethod: (installMethod: PlatformId): void => {
           set({ installMethod }, false, "preferences/setInstallMethod");
         },
       }),
