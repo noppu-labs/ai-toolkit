@@ -3,17 +3,16 @@ import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  asInstallMethod,
   INSTALL_METHOD_LABELS,
+  INSTALL_METHODS,
+  type InstallMethod,
+  isInstallMethod,
   MARKETPLACE_ADD_COMMAND,
   pluginInstallCommand,
 } from "@/lib/install-methods";
 import { PLUGIN_ORDER } from "@/lib/plugins";
-import {
-  INSTALL_METHODS,
-  type InstallMethod,
-  isInstallMethod,
-  usePreferencesStore,
-} from "@/stores/usePreferencesStore";
+import { usePreferencesStore } from "@/stores/usePreferencesStore";
 
 interface InstallStep {
   title: string;
@@ -129,7 +128,9 @@ function Step({
 }
 
 export function InstallSection(): ReactElement {
-  const installMethod = usePreferencesStore((state) => state.installMethod);
+  const installMethod = usePreferencesStore((state) =>
+    asInstallMethod(state.installMethod),
+  );
   const setInstallMethod = usePreferencesStore(
     (state) => state.setInstallMethod,
   );

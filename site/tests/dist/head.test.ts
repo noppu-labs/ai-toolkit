@@ -141,12 +141,11 @@ describe("the home page's JSON-LD", () => {
     );
 
     expect(pluginPages.length).toBeGreaterThan(0);
+    expect(
+      pluginPages.filter(({ file }) => file.startsWith("opencode/")),
+    ).toEqual([]);
     for (const { file, types } of pluginPages) {
-      expect(types, file).toEqual(
-        file.startsWith("opencode/")
-          ? ["BreadcrumbList", "SoftwareApplication"]
-          : ["BreadcrumbList"],
-      );
+      expect(types, file).toEqual(["BreadcrumbList", "SoftwareApplication"]);
     }
   });
 });

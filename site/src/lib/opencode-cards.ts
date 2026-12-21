@@ -1,9 +1,9 @@
 import type { PluginEntry } from "../catalog-types.ts";
 import { opencodeInstallCommand } from "./install-methods.ts";
 import type { OpenCodePage } from "./load-opencode.ts";
-import { type OpenCodePlugin, opencodePluginPath } from "./opencode.ts";
+import type { OpenCodePlugin } from "./opencode.ts";
 import { pluginColorClass, sortPlugins } from "./plugins.ts";
-import { pluginSkillsPath } from "./site.ts";
+import { pluginPath, pluginSkillsPath } from "./site.ts";
 
 /** What a card or a list row needs to show a synced OpenCode plugin. */
 export interface OpenCodeCard {
@@ -37,7 +37,7 @@ export function openCodeCard(
     summary: page.summary,
     chips: page.chips,
     command,
-    href: opencodePluginPath(plugin.name),
+    href: pluginPath(plugin.name),
     accentClass: pluginColorClass(plugin.name),
     ...(withImage
       ? { image: { src, width, height, alt: page.image.alt } }

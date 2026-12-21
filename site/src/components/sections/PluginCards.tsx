@@ -7,7 +7,11 @@ import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import {
+  asInstallMethod,
   INSTALL_METHOD_LABELS,
+  INSTALL_METHODS,
+  type InstallMethod,
+  isInstallMethod,
   pluginInstallSteps,
 } from "@/lib/install-methods";
 import { pluginColorClass, sortPlugins } from "@/lib/plugins";
@@ -15,12 +19,7 @@ import { pluralize } from "@/lib/pluralize";
 import { pluginSkillsPath } from "@/lib/site";
 import { entryChips } from "@/lib/site-plugins";
 import { cn } from "@/lib/utils";
-import {
-  INSTALL_METHODS,
-  type InstallMethod,
-  isInstallMethod,
-  usePreferencesStore,
-} from "@/stores/usePreferencesStore";
+import { usePreferencesStore } from "@/stores/usePreferencesStore";
 import type { PluginEntry } from "../../catalog-types.ts";
 
 function SeeSkillsLink({ plugin }: { plugin: PluginEntry }): ReactElement {
@@ -153,7 +152,9 @@ interface PluginCardsProps {
 
 export function PluginCards({ plugins }: PluginCardsProps): ReactElement {
   const headingId = useId();
-  const method = usePreferencesStore((state) => state.installMethod);
+  const method = usePreferencesStore((state) =>
+    asInstallMethod(state.installMethod),
+  );
   const setInstallMethod = usePreferencesStore(
     (state) => state.setInstallMethod,
   );

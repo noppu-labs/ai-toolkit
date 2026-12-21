@@ -1,5 +1,6 @@
 ---
-import type { Catalog } from "../../catalog-types.ts";
+import { getImage } from "astro:assets";
+import type { GetImageResult } from "astro";
 import { InstallBox } from "../../components/opencode/InstallBox.tsx";
 import {
   Highlights,
@@ -7,26 +8,34 @@ import {
   Questions,
   Requirements,
 } from "../../components/opencode/PluginSections.tsx";
-import { PluginLinkList } from "../../components/PluginLinkList.tsx";
+import { MoreForPlatforms } from "../../components/plugins/MoreForPlatforms.tsx";
+import { PluginHero } from "../../components/plugins/PluginHero.tsx";
 import { PluginInside } from "../../components/plugins/PluginInside.tsx";
-import { PluginPageHero } from "../../components/plugins/PluginPageHero.tsx";
+import { SecurityPanel } from "../../components/plugins/SecurityPanel.tsx";
 import Base from "../../layouts/Base.astro";
 import { type CatalogSkill, catalogSkills } from "../../lib/catalog.ts";
-import { pluginInstallHosts } from "../../lib/install-methods.ts";
-import { loadCatalog } from "../../lib/load-catalog.ts";
-import { loadPluginPages } from "../../lib/load-plugin-pages.ts";
-import { npmPackageUrl } from "../../lib/opencode.ts";
+import { makeEyebrows } from "../../lib/eyebrows.ts";
+import { canonicalUrl, type SocialImage } from "../../lib/head.ts";
+import type { OpenCodePage } from "../../lib/load-opencode.ts";
+import { loadSitePlugins } from "../../lib/load-site-plugins.ts";
 import type { InRepoPageCopy } from "../../lib/page-manifest.ts";
 import { pluginHead } from "../../lib/pages.ts";
-import { morePluginRows, type PluginPage } from "../../lib/plugin-pages.ts";
-import { pluginColorClass } from "../../lib/plugins.ts";
-import { pluginSourceUrl } from "../../lib/repo.ts";
-import { PLUGINS_PATH } from "../../lib/site.ts";
-import { entryChips } from "../../lib/site-plugins.ts";
+import { platformsWithPages } from "../../lib/platforms.ts";
+import type { SitePlugin } from "../../lib/site-plugins.ts";
 
 interface Props {
-  page: PluginPage<InRepoPageCopy>;
+  plugin: SitePlugin<OpenCodePage>;
 }
+
+type Eyebrows = Record<
+  | "highlights"
+  | "inside"
+  | "howItWorks"
+  | "requirements"
+  | "security"
+  | "questions",
+  string
+>;
 
 interface PluginPath {
   params: { name: string };
@@ -34,68 +43,110 @@ interface PluginPath {
 }
 
 export async function getStaticPaths(): Promise<PluginPath[]> {
-  const pages = await loadPluginPages();
-  return pages.map((page) => ({
-    params: { name: page.plugin.name },
-    props: { page },
+  const plugins = await loadSitePlugins();
+  return plugins.map((plugin) => ({
+    params: { name: plugin.name },
+    props: { plugin },
   }));
 }
 
-const { page }: Props = Astro.props;
-const { plugin, copy }: PluginPage<InRepoPageCopy> = page;
-const name: string = plugin.name;
-const accentClass: string = pluginColorClass(name);
-const { plugins }: Catalog = await loadCatalog();
-const skills: CatalogSkill[] = catalogSkills([plugin]);
+const { plugin }: Props = Astro.props;
+const { name, accentClass }: SitePlugin<OpenCodePage> = plugin;
+const content: InRepoPageCopy | OpenCodePage =
+  plugin.source === "in-repo" ? plugin.copy : plugin.page;
+const synced: OpenCodePage | undefined =
+  plugin.source === "synced" ? plugin.page : undefined;
+const skills: CatalogSkill[] =
+  plugin.source === "in-repo" ? catalogSkills([plugin.entry]) : [];
+const insideItems: NonNullable<OpenCodePage["inside"]> = synced?.inside ?? [];
+const faq: NonNullable<OpenCodePage["faq"]> = content.faq ?? [];
+
+const eyebrows: Eyebrows = makeEyebrows([
+  { id: "highlights", label: "What it does", present: true },
+  {
+    id: "inside",
+    label: "What's inside",
+    present: plugin.source === "in-repo" || insideItems.length > 0,
+  },
+  { id: "howItWorks", label: "How it works", present: true },
+  { id: "requirements", label: "Requirements", present: true },
+  { id: "security", label: "Security & provenance", present: true },
+  { id: "questions", label: "Questions", present: faq.length > 0 },
+]);
+
+// The link preview's image: a synced plugin's hero image, cropped to the 2:1 card size.
+let social: SocialImage | undefined;
+if (synced !== undefined) {
+  const cropped: GetImageResult = await getImage({
+    src: synced.image.src,
+    format: "png",
+    width: 1200,
+    height: 600,
+  });
+  social = {
+    url: canonicalUrl(cropped.src),
+    type: "image/png",
+    width: 1200,
+    height: 600,
+    alt: synced.image.alt,
+  };
+}
 ---
 
-<Base head={pluginHead(page)} sectionBase="/">
-  <PluginPageHero
-    accentClass={accentClass}
-    chips={entryChips(plugin)}
-    name={name}
-    packageUrl={plugin.opencodePackage === undefined
+<Base head={pluginHead(plugin, social)} sectionBase="/">
+  <PluginHero
+    image={synced === undefined
       ? undefined
-      : npmPackageUrl(plugin.opencodePackage)}
-    sourceUrl={pluginSourceUrl(name)}
-    tagline={copy.tagline}
-    title={copy.title}
-    version={plugin.version}
+      : {
+          src: synced.image.src.src,
+          width: synced.image.src.width,
+          height: synced.image.src.height,
+          alt: synced.image.alt,
+        }}
+    plugin={plugin}
+    tagline={content.tagline}
   >
     <InstallBox
       client:idle
       accentClass={accentClass}
-      hosts={pluginInstallHosts(plugin)}
+      hosts={plugin.hosts}
+      note={plugin.installNote}
       plugin={name}
     />
-  </PluginPageHero>
+  </PluginHero>
   <Highlights
     accentClass={accentClass}
-    eyebrow="01 — What it does"
-    heading={copy.highlights.heading}
-    items={copy.highlights.items}
+    eyebrow={eyebrows.highlights}
+    heading={content.highlights.heading}
+    items={content.highlights.items}
   />
-  <PluginInside
-    eyebrow="02 — What's inside"
-    notes={copy.insideNotes ?? {}}
-    plugin={plugin}
-    skills={skills}
-  />
+  {plugin.source === "in-repo" ? (
+    <PluginInside
+      eyebrow={eyebrows.inside}
+      notes={plugin.copy.insideNotes ?? {}}
+      plugin={plugin.entry}
+      skills={skills}
+    />
+  ) : insideItems.length > 0 ? (
+    <PluginInside eyebrow={eyebrows.inside} items={insideItems} />
+  ) : null}
   <HowItWorks
-    eyebrow="03 — How it works"
-    heading={copy.howItWorks.heading}
-    steps={copy.howItWorks.steps}
+    eyebrow={eyebrows.howItWorks}
+    figure={synced?.howItWorks.figure}
+    heading={content.howItWorks.heading}
+    steps={content.howItWorks.steps}
   />
   <Requirements
-    eyebrow="04 — Requirements"
-    items={copy.requirements.items}
-    links={copy.links}
+    config={synced?.requirements.config}
+    eyebrow={eyebrows.requirements}
+    items={content.requirements.items}
+    links={content.links}
   />
-  <Questions eyebrow="05 — Questions" faq={copy.faq} />
-  <PluginLinkList
-    allHref={PLUGINS_PATH}
-    allLabel="All plugins"
-    heading="More plugins"
-    rows={morePluginRows(plugins, name)}
+  <SecurityPanel
+    client:idle
+    eyebrow={eyebrows.security}
+    security={plugin.security}
   />
+  <Questions eyebrow={eyebrows.questions} faq={faq} />
+  <MoreForPlatforms platforms={platformsWithPages(plugin.platforms)} />
 </Base>

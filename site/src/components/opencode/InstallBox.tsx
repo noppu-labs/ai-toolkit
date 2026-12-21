@@ -1,9 +1,11 @@
 import { Tabs } from "@base-ui/react/tabs";
-import { type ReactElement, useCallback } from "react";
+import { type ReactElement, useCallback, useState } from "react";
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
+import { usePrerendering } from "@/hooks/usePrerendering";
 import type { InstallHost } from "@/lib/install-methods";
 import { cn } from "@/lib/utils";
+import { usePreferencesStore } from "@/stores/usePreferencesStore";
 import { InlineText } from "./InlineText.tsx";
 
 interface InstallBoxProps {
@@ -89,8 +91,31 @@ function HostTabs({
     [accentClass],
   );
 
+  const stored = usePreferencesStore((state) => state.installMethod);
+  const setInstallMethod = usePreferencesStore(
+    (state) => state.setInstallMethod,
+  );
+  const prerendering = usePrerendering();
+  const [picked, setPicked] = useState<string | null>(null);
+  // The first render must match the build's markup, so the stored platform applies after it.
+  const followed = prerendering
+    ? undefined
+    : hosts.find((host) => host.platform === stored);
+  const selected = picked ?? (followed ?? hosts[0])?.label;
+
+  const handleValueChange = useCallback(
+    (value: unknown): void => {
+      const host = hosts.find((candidate) => candidate.label === value);
+      if (host !== undefined) {
+        setPicked(host.label);
+        setInstallMethod(host.platform);
+      }
+    },
+    [hosts, setInstallMethod],
+  );
+
   return (
-    <Tabs.Root defaultValue={hosts[0]?.label}>
+    <Tabs.Root onValueChange={handleValueChange} value={selected}>
       <Tabs.List aria-label="Install on" className="flex flex-wrap gap-2">
         {hosts.map((host) => (
           <Tabs.Tab

@@ -1,12 +1,10 @@
-import type { PluginEntry } from "../catalog-types.ts";
 import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
-import { OPENCODE_PATH, opencodePluginPath } from "./opencode.ts";
-import type { InRepoPageCopy } from "./page-manifest.ts";
+import { OPENCODE_PATH } from "./opencode.ts";
 import { PLUGINS_PATH, PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
+import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
-  type OpenCodePluginSource,
   softwareApplicationJsonLd,
   websiteJsonLd,
 } from "./structured-data.ts";
@@ -15,7 +13,7 @@ import {
 export interface PageHead {
   title: string;
   description: string;
-  /** Root-relative, with no trailing slash past the root: `/`, `/privacy`, `/skills/<name>`, `/plugins`, `/plugins/<name>`, `/opencode` or `/opencode/<name>`. */
+  /** Root-relative, with no trailing slash past the root: `/`, `/privacy`, `/skills/<name>`, `/plugins`, `/plugins/<name>` or `/opencode`. */
   path: string;
   /** The link preview's image; the site's social card when left out. */
   image?: SocialImage;
@@ -71,44 +69,20 @@ export const PRIVACY_HEAD: PageHead = {
   path: PRIVACY_PATH,
 };
 
-export function opencodePluginHead(
-  plugin: OpenCodePluginSource,
-  image: SocialImage,
-): PageHead {
-  const path = opencodePluginPath(plugin.name);
+/** The head of a plugin's page; `image` is the plugin's own link preview, when it has one. */
+export function pluginHead(plugin: SitePlugin, image?: SocialImage): PageHead {
   return {
-    title: `${plugin.page.seo.title} · AI Toolkit`,
-    description: plugin.page.seo.description,
-    path,
-    image,
+    title: `${plugin.seo.title} · AI Toolkit`,
+    description: plugin.seo.description,
+    path: plugin.path,
+    ...(image === undefined ? {} : { image }),
     jsonLd: [
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
-        { name: "OpenCode", path: OPENCODE_PATH },
-        { name: plugin.page.title, path },
+        { name: "Plugins", path: PLUGINS_PATH },
+        { name: plugin.name, path: plugin.path },
       ]),
       softwareApplicationJsonLd(plugin),
-    ],
-  };
-}
-
-type PluginHeadSource = {
-  plugin: Pick<PluginEntry, "name">;
-  copy: Pick<InRepoPageCopy, "seo">;
-};
-
-export function pluginHead(page: PluginHeadSource): PageHead {
-  const path = pluginPath(page.plugin.name);
-
-  return {
-    title: `${page.copy.seo.title} · AI Toolkit`,
-    description: page.copy.seo.description,
-    path,
-    jsonLd: [
-      breadcrumbJsonLd([
-        { name: "Home", path: "/" },
-        { name: page.plugin.name, path },
-      ]),
     ],
   };
 }

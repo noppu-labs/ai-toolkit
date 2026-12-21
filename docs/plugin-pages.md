@@ -2,7 +2,7 @@
 
 Each plugin in this repo has a page on toolkit.noppu.com at
 `https://toolkit.noppu.com/plugins/<name>`, for example `https://toolkit.noppu.com/plugins/review`.
-Each plugin from another repo has one at `https://toolkit.noppu.com/opencode/<repo-name>`. One
+Each plugin from another repo has one at `https://toolkit.noppu.com/plugins/<repo-name>`. One
 format, the page manifest, describes both. The current version is 2.
 [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
 records why there is one format, and [ADR-016](adr/016-plugin-pages-with-authored-copy.md) and
@@ -21,9 +21,21 @@ Version 1 manifests from other repos are still accepted. See [Version 1](#versio
 
 Every page under `/plugins/<name>` shows, from top to bottom: a hero (breadcrumb, chips, the
 `title` as the page's only `h1`, the tagline, an install box with a tab per host, a GitHub button
-and, when the plugin has an npm package, an npm button), highlights, What's inside, how it works,
-requirements, questions and links to the other plugins. The OpenCode pages at `/opencode/<name>`
-are built from a synced manifest and have no What's inside section.
+and, when the plugin has an npm package, an npm button), What it does, What's inside, How it
+works, Requirements, Security & provenance, Questions, and then the "More for <platform>" links
+and "All plugins". The section eyebrows are numbered over the sections the page has, so a page
+without What's inside or Questions has no gap in its numbers. A plugin from another repo has a
+What's inside section only when its manifest has `inside`.
+
+A synced plugin's page has the same address as an in-repo plugin's. The two OpenCode pages that
+used to live under `/opencode/` redirect with a 301 from `/opencode/opencode-permission-reviewer`
+and `/opencode/opencode-cache-manager`, each with and without a trailing slash, in
+`site/public/_redirects`. A new synced plugin never had an `/opencode/` address, so it needs no
+redirect line.
+
+"More for <platform>" has a link for each platform the plugin installs on that has a page of
+its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`. Only
+OpenCode does today.
 
 The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
 the OpenCode hub link to it, at `/plugins/<name>#skills`, and every other link goes to the top of
@@ -36,8 +48,31 @@ filter in place and write `?platform=<id>` to the address. An id no plugin has s
 included, reaches a built page, a file or a redirect.
 
 Version 2 adds `inside`, `insideNotes` and `security`. For a plugin in this repository, the page
-shows What's inside, with the `insideNotes` as notes under their rows. A synced manifest's
-`inside` and `security` are accepted but not shown yet, and each is marked in its table below.
+shows What's inside, with the `insideNotes` as notes under their rows. For a synced plugin, it
+shows What's inside from the manifest's `inside`. Both show the Security & provenance panel.
+
+## The security panel
+
+The panel is `site/src/components/plugins/SecurityPanel.tsx`. It shows what the plugin's project
+publishes, and nothing the site makes up. The links come from `site/src/lib/security.ts`, which
+turns a plugin's `security` data into these:
+
+- The repository, and its security policy, `https://github.com/<repo>/security/policy`. Both
+  always show.
+- OpenSSF Scorecard, when `security.scorecard` is `true`.
+- OpenSSF Best Practices and the Baseline level, when `security.bestPractices` is set. The
+  number is the project's id on bestpractices.dev.
+- "On your machine", a list of what the plugin does there, from `security.onYourMachine`.
+- "Verify a release", the commands in `security.verify.commands`, each with a copy button, and
+  `security.verify.note` under them.
+
+A synced manifest with no `security` block shows only the repository and the policy link, and
+the line "This project has not published provenance details for this page yet." It never shows
+a Scorecard, Best Practices or verify command it was not given.
+
+A plugin in this repo declares only `security.onYourMachine`, in its copy file. The site adds
+the rest from the defaults in `site/src/lib/security.ts`: this repository, its Scorecard, the
+Best Practices project, and a `gh attestation verify` command for the plugin's tarball.
 
 ## Plugins in this repo
 
@@ -104,10 +139,10 @@ with the plugin's name and the key.
 does on a user's machine: hooks it installs, processes it starts, files it writes and network
 it uses. A plugin that does little gets one or two items. Take each item from
 `docs/SECURITY_ASSESSMENT.md`, `docs/ARCHITECTURE.md` or the plugin's README, state it plainly
-and leave out words that reassure. Nothing on the page shows it yet; a later plan adds the
-security panel. It is the only security field a copy file can set. The repository link, the
-scorecard and the verify command are the same for every plugin in this repo, so the site
-supplies them.
+and leave out words that reassure. The security panel shows it under "On your machine". It is
+the only security field a copy file can set. The repository link, the scorecard, the Best
+Practices project and the verify command are the same for every plugin in this repo, so the
+site supplies them.
 
 ### Titles
 
@@ -121,8 +156,8 @@ site adds that.
 Text is literal. The only formatting is inline code between backticks, so `pr-review` renders as
 code. HTML, Markdown links, emphasis and any other markup show up as typed. An unmatched
 backtick shows as a backtick. Backticks render as code in the `tagline`, the section headings,
-the highlight titles and bodies, the steps, the requirements, the `insideNotes` and the questions
-and answers.
+the highlight titles and bodies, the steps, the requirements, the `insideNotes`, the questions
+and answers, and the `security.onYourMachine` items.
 `title`, `seo.title`, `seo.description` and the highlight and link labels are plain text, so
 leave backticks out of them. Name a skill in backticks, and only name skills the plugin ships.
 
@@ -174,9 +209,10 @@ A plugin with no copy file, or a copy file with no plugin, fails the build with
 
 ## Plugins from other repos
 
-Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/opencode/<repo-name>`,
+Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/plugins/<repo-name>`,
 listed on the hub at `https://toolkit.noppu.com/opencode`. For example,
-`https://toolkit.noppu.com/opencode/opencode-cache-manager`. The page comes from
+`https://toolkit.noppu.com/plugins/opencode-cache-manager`. The first two such pages were once
+under `/opencode/`, which still redirects to them. The page comes from
 one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
 This repo copies both at each npm release. [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md)
 explains why.
@@ -212,15 +248,15 @@ count characters, and a list's limit counts its items.
 | `install.hosts[].commands` | 1 to 3 items of 1 to 200 characters |
 | `install.hosts[].note` | Optional, 1 to 200 characters |
 | `install.note` | Optional, 1 to 200 characters |
-| `inside` | Optional, 1 to 12 items. Accepted, not shown yet |
+| `inside` | Optional, 1 to 12 items. Shown as What's inside |
 | `inside[].label` | 1 to 16 characters |
 | `inside[].title` | 3 to 60 characters |
 | `inside[].body` | 10 to 260 characters |
-| `security.scorecard` | Optional (`security` is accepted, not shown yet), `true` or `false`. Whether the repo has an OpenSSF Scorecard |
-| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id. Accepted, not shown yet |
-| `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters. Accepted, not shown yet |
-| `security.verify.note` | Optional, 1 to 200 characters. Accepted, not shown yet |
-| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters. Accepted, not shown yet |
+| `security.scorecard` | Optional, `true` or `false`. Whether the repo has an OpenSSF Scorecard. `true` shows the Scorecard link |
+| `security.bestPractices` | Optional, a positive whole number: the project's OpenSSF Best Practices id. Shows the Best Practices and Baseline links |
+| `security.verify.commands` | Optional block. 1 to 3 items of 1 to 200 characters. Shown under "Verify a release" |
+| `security.verify.note` | Optional, 1 to 200 characters. Shown under the commands |
+| `security.onYourMachine` | Optional, 1 to 6 items of 3 to 200 characters. Shown under "On your machine" |
 | `highlights.heading` | 3 to 80 characters |
 | `highlights.items` | 3 to 6 items |
 | `highlights.items[].label` | 1 to 16 characters |
@@ -249,9 +285,9 @@ share a platform, because their labels differ. The platform ids are listed in
 `site/src/lib/platforms.ts`.
 
 `inside` describes what a plugin ships, for plugins whose parts the site cannot read from
-files. `security` is what the plugin declares about itself. The site accepts both and does not
-show either yet. They are meant to show only what the manifest declares, with nothing filled in
-by the site.
+files. `security` is what the plugin declares about itself. The page shows only what the
+manifest declares, with nothing filled in by the site. A manifest with no `security` block gets
+the "not published" line described in [The security panel](#the-security-panel).
 
 ### Text
 
@@ -264,6 +300,7 @@ renders as code, and only in these fields:
 - `howItWorks.heading`, `howItWorks.steps` and `howItWorks.figure.caption`
 - `requirements.items`
 - `faq[].q` and `faq[].a`
+- `inside[].title`, `inside[].body`, `security.onYourMachine` and `security.verify.note`
 
 Every other field shows backticks as typed. HTML, Markdown links, emphasis and any other
 markup show up as typed everywhere. An unmatched backtick shows as a backtick.
@@ -425,7 +462,8 @@ What version 2 changes:
 - Every `install.hosts[]` entry names a `platform`. A version 1 manifest has no platform, so
   the site gives each of its hosts the platform `opencode`.
 - `inside` and `security` are new and optional. A version 1 manifest has neither, so its page
-  has nothing in either.
+  has no What's inside section, and its security panel has only the repository and policy
+  links and the "not published" line.
 - `seo.title` is 10 to 47 characters, not 10 to 60.
 
 A repo moves to version 2 when its next release carries these three edits: set

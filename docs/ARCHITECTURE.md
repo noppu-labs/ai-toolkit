@@ -204,7 +204,7 @@ Running the workflow by hand with a tag repeats the npm jobs for that tag withou
 
 ### Publishing the site
 
-Cloudflare Workers Builds builds `site/` with Astro and deploys the result with the Worker on every push to `main`, and deploys a preview for each pull request ([ADR-010](adr/010-project-website-on-cloudflare-workers.md)). No workflow in this repository deploys the site. The pages under `/opencode` are copies of files from other plugin repositories, refreshed by the `opencode-sync` pull request ([plugin-pages.md](plugin-pages.md#plugins-from-other-repos)). The site's pages load Google Analytics depending on the visitor's country and consent choice ([ADR-014](adr/014-site-analytics-behind-consent.md), [ADR-015](adr/015-opt-out-analytics-outside-europe.md)).
+Cloudflare Workers Builds builds `site/` with Astro and deploys the result with the Worker on every push to `main`, and deploys a preview for each pull request ([ADR-010](adr/010-project-website-on-cloudflare-workers.md)). No workflow in this repository deploys the site. The pages of plugins from other repositories, at `/plugins/<name>`, are copies of files from those repositories, refreshed by the `opencode-sync` pull request ([plugin-pages.md](plugin-pages.md#plugins-from-other-repos)). The site's pages load Google Analytics depending on the visitor's country and consent choice ([ADR-014](adr/014-site-analytics-behind-consent.md), [ADR-015](adr/015-opt-out-analytics-outside-europe.md)).
 
 ### Keeping dependencies current
 

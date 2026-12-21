@@ -4,7 +4,6 @@ import {
   joinOpenCodePlugins,
   npmPackageUrl,
   OPENCODE_PATH,
-  opencodePluginPath,
 } from "./opencode.ts";
 import type { OpenCodeLock } from "./opencode-lock.ts";
 
@@ -28,11 +27,8 @@ function lockOf(...names: string[]): OpenCodeLock {
 }
 
 describe("opencode urls", () => {
-  it("builds the hub, plugin, npm and GitHub URLs", () => {
+  it("builds the hub, npm and GitHub URLs", () => {
     expect(OPENCODE_PATH).toBe("/opencode");
-    expect(opencodePluginPath("opencode-cache-manager")).toBe(
-      "/opencode/opencode-cache-manager",
-    );
     expect(npmPackageUrl("@noppu-labs/opencode-x")).toBe(
       "https://www.npmjs.com/package/@noppu-labs/opencode-x",
     );

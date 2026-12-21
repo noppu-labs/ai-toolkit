@@ -1,10 +1,12 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  asInstallMethod,
+  isInstallMethod,
   MARKETPLACE_ADD_COMMAND,
   pluginInstallHosts,
 } from "./install-methods.ts";
-import { PLATFORMS } from "./platforms.ts";
+import { PLATFORM_IDS, PLATFORMS } from "./platforms.ts";
 
 describe("pluginInstallHosts", () => {
   it("gives Claude Code, the skills CLI and OpenCode for a plugin with a package", () => {
@@ -94,5 +96,31 @@ describe("pluginInstallHosts", () => {
         },
       ),
     );
+  });
+});
+
+describe("asInstallMethod", () => {
+  it("keeps the skills CLI and turns every other platform into Claude Code", () => {
+    expect(asInstallMethod("skills-cli")).toBe("skills-cli");
+    expect(asInstallMethod("claude-code")).toBe("claude-code");
+    expect(asInstallMethod("opencode")).toBe("claude-code");
+    expect(asInstallMethod("orca")).toBe("claude-code");
+  });
+
+  it("always answers an install method", () => {
+    fc.assert(
+      fc.property(fc.constantFrom(...PLATFORM_IDS), (id) => {
+        expect(isInstallMethod(asInstallMethod(id))).toBe(true);
+      }),
+    );
+  });
+});
+
+describe("isInstallMethod", () => {
+  it("accepts the two methods and nothing else", () => {
+    expect(isInstallMethod("claude-code")).toBe(true);
+    expect(isInstallMethod("skills-cli")).toBe(true);
+    expect(isInstallMethod("opencode")).toBe(false);
+    expect(isInstallMethod(42)).toBe(false);
   });
 });

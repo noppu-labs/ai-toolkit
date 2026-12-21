@@ -1,19 +1,9 @@
 import { canonicalUrl, SITE_NAME } from "./head.ts";
-import {
-  githubRepoUrl,
-  npmPackageUrl,
-  type OpenCodePlugin,
-  opencodePluginPath,
-} from "./opencode.ts";
-
-/** An OpenCode plugin with the manifest fields its page's head reads. */
-export type OpenCodePluginSource = OpenCodePlugin<{
-  title: string;
-  seo: { title: string; description: string };
-}>;
+import { githubRepoUrl, npmPackageUrl } from "./opencode.ts";
+import type { SitePluginBase } from "./site-plugins.ts";
 
 /** The organization node noppu.com publishes, referenced by its `@id` so both sites describe one entity. */
-const NOPPU_LABS = {
+export const NOPPU_LABS = {
   "@type": "Organization",
   "@id": "https://noppu.com/#organization",
   name: "Noppu Labs",
@@ -45,24 +35,32 @@ export function breadcrumbJsonLd(
   });
 }
 
-/** `alternateName` (the scoped npm package) and `sameAs` (repository and package) tell the plugin apart from same-named projects elsewhere. */
-export function softwareApplicationJsonLd(
-  plugin: Pick<
-    OpenCodePluginSource,
-    "name" | "repo" | "package" | "version" | "page"
-  >,
-): string {
+/** What the plugin's JSON-LD reads. */
+type SoftwareSource = Pick<
+  SitePluginBase,
+  "name" | "title" | "seo" | "version" | "repo" | "packageName" | "path"
+> & { source: "in-repo" | "synced" };
+
+/** `alternateName` (the scoped npm package) and `sameAs` (repository and package) tell the plugin apart from same-named projects elsewhere. `operatingSystem` is for synced plugins, each checked by hand on all three systems. */
+export function softwareApplicationJsonLd(plugin: SoftwareSource): string {
+  const { packageName } = plugin;
+
   return scriptSafeJson({
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: plugin.page.title,
-    alternateName: plugin.package,
-    description: plugin.page.seo.description,
-    url: canonicalUrl(opencodePluginPath(plugin.name)),
+    name: plugin.title,
+    ...(packageName === undefined ? {} : { alternateName: packageName }),
+    description: plugin.seo.description,
+    url: canonicalUrl(plugin.path),
     applicationCategory: "DeveloperApplication",
-    operatingSystem: OPENCODE_OPERATING_SYSTEMS,
+    ...(plugin.source === "synced"
+      ? { operatingSystem: OPENCODE_OPERATING_SYSTEMS }
+      : {}),
     softwareVersion: plugin.version,
-    sameAs: [githubRepoUrl(plugin.repo), npmPackageUrl(plugin.package)],
+    sameAs: [
+      githubRepoUrl(plugin.repo),
+      ...(packageName === undefined ? [] : [npmPackageUrl(packageName)]),
+    ],
     author: NOPPU_LABS,
     publisher: NOPPU_LABS,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

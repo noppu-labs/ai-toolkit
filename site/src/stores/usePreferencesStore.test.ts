@@ -116,6 +116,32 @@ describe("usePreferencesStore", () => {
     expect(state).not.toHaveProperty("extra");
   });
 
+  it.each(["opencode", "orca"] as const)(
+    "keeps a stored %s install method across a reload",
+    async (platform) => {
+      usePreferencesStore.getState().setInstallMethod(platform);
+
+      await usePreferencesStore.persist.rehydrate();
+
+      expect(usePreferencesStore.getState().installMethod).toBe(platform);
+      expect(stored()).toMatchObject({
+        state: { installMethod: platform },
+        version: 1,
+      });
+    },
+  );
+
+  it("falls back to Claude Code for a stored install method that is no platform", async () => {
+    localStorage.setItem(
+      PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ state: { installMethod: "bogus" }, version: 1 }),
+    );
+
+    await usePreferencesStore.persist.rehydrate();
+
+    expect(usePreferencesStore.getState().installMethod).toBe("claude-code");
+  });
+
   it("migrates the legacy next-themes value, then drops the old key", async () => {
     localStorage.setItem(LEGACY_THEME_KEY, "dark");
 

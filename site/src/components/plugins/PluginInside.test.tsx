@@ -158,4 +158,25 @@ describe("PluginInside", () => {
     expect(texts(container, "h3")).toEqual(["Skills"]);
     expect(container.querySelectorAll("[data-group]")).toHaveLength(0);
   });
+
+  it("renders a synced plugin's items as rows under the same section", async () => {
+    const { container } = await render(
+      <PluginInside
+        eyebrow={EYEBROW}
+        items={[
+          { label: "Tool", title: "Reviews `bash`", body: "Asks a model." },
+          { label: "Config", title: "Settings", body: "Set a `key`." },
+        ]}
+      />,
+    );
+
+    expect(container.querySelector("section")?.id).toBe("inside");
+    expect(texts(container, "h2")).toEqual(["What's inside"]);
+    expect(texts(container, "li")).toEqual([
+      "ToolReviews bashAsks a model.",
+      "ConfigSettingsSet a key.",
+    ]);
+    expect(container.querySelectorAll("code")).toHaveLength(2);
+    expect(container.querySelectorAll("h3")).toHaveLength(0);
+  });
 });

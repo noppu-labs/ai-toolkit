@@ -1,1 +1,5 @@
 /sitemap.xml /sitemap-index.xml 301
+/opencode/opencode-permission-reviewer /plugins/opencode-permission-reviewer 301
+/opencode/opencode-permission-reviewer/ /plugins/opencode-permission-reviewer 301
+/opencode/opencode-cache-manager /plugins/opencode-cache-manager 301
+/opencode/opencode-cache-manager/ /plugins/opencode-cache-manager 301

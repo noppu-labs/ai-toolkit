@@ -65,14 +65,20 @@ describe("Cloudflare's preview", () => {
     expect(await response.text()).toContain("This page wandered off");
   });
 
-  it("redirects an OpenCode plugin page's trailing slash to the slashless URL", async () => {
-    const response = await get("/opencode/opencode-cache-manager/");
+  it.each([
+    "/opencode/opencode-cache-manager",
+    "/opencode/opencode-cache-manager/",
+  ])(
+    "redirects the old OpenCode plugin URL %s to its /plugins page",
+    async (path) => {
+      const response = await get(path);
 
-    expect([307, 308]).toContain(response.status);
-    expect(response.headers.get("location")).toMatch(
-      /\/opencode\/opencode-cache-manager$/,
-    );
-  });
+      expect(response.status).toBe(301);
+      expect(response.headers.get("location")).toMatch(
+        /\/plugins\/opencode-cache-manager$/,
+      );
+    },
+  );
 
   it("redirects the OpenCode hub's trailing slash to /opencode", async () => {
     const response = await get("/opencode/");
@@ -109,7 +115,7 @@ describe("Cloudflare's preview", () => {
 
   it("sandboxes an emitted SVG opened directly", async () => {
     const html = await (
-      await get("/opencode/opencode-permission-reviewer")
+      await get("/plugins/opencode-permission-reviewer")
     ).text();
     // The How it works figure, which the page shows through an <img>.
     const svg = /<img\b[^>]*\bsrc="(\/_astro\/[^"]+\.svg)"/.exec(html)?.[1];

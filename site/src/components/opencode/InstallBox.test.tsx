@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { resetPreferences } from "@/test/preferences";
 import type { InstallHost } from "../../lib/install-methods.ts";
+import { usePreferencesStore } from "../../stores/usePreferencesStore.ts";
 import { InstallBox } from "./InstallBox.tsx";
 
 const PLUGIN = "opencode-permission-reviewer";
@@ -20,6 +22,14 @@ const TWO_HOSTS: InstallHost[] = [
   },
 ];
 
+const CLAUDE_COMMAND = "/plugin install review@ai-toolkit";
+const PACKAGE_COMMAND = "opencode plugin add @noppu-labs/opencode-review";
+
+const MIXED_HOSTS: InstallHost[] = [
+  { platform: "claude-code", label: "Claude Code", commands: [CLAUDE_COMMAND] },
+  { platform: "opencode", label: "OpenCode", commands: [PACKAGE_COMMAND] },
+];
+
 const ACCENT = "bg-plugin-opencode-permission-reviewer";
 
 function mockClipboard(): ReturnType<typeof vi.fn> {
@@ -28,7 +38,12 @@ function mockClipboard(): ReturnType<typeof vi.fn> {
     .mockResolvedValue(undefined);
 }
 
+beforeEach(() => {
+  resetPreferences();
+});
+
 afterEach(() => {
+  resetPreferences();
   vi.restoreAllMocks();
 });
 
@@ -158,5 +173,52 @@ describe("InstallBox", () => {
       (code) => code.textContent,
     );
     expect(codes).toEqual(["opencode plugin", "permission-reviewer.jsonc"]);
+  });
+
+  it("opens on the host of the stored platform", async () => {
+    usePreferencesStore.getState().setInstallMethod("opencode");
+
+    await render(
+      <InstallBox accentClass={ACCENT} hosts={MIXED_HOSTS} plugin="review" />,
+    );
+
+    await expect
+      .element(page.getByRole("tab", { name: "OpenCode" }))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("opens on the first host when the stored platform has none", async () => {
+    usePreferencesStore.getState().setInstallMethod("orca");
+
+    await render(
+      <InstallBox accentClass={ACCENT} hosts={MIXED_HOSTS} plugin="review" />,
+    );
+
+    await expect
+      .element(page.getByRole("tab", { name: "Claude Code" }))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("stores the platform of the tab chosen", async () => {
+    await render(
+      <InstallBox accentClass={ACCENT} hosts={MIXED_HOSTS} plugin="review" />,
+    );
+
+    await page.getByRole("tab", { name: "OpenCode" }).click();
+
+    expect(usePreferencesStore.getState().installMethod).toBe("opencode");
+  });
+
+  it("keeps the second of two hosts on one platform selected", async () => {
+    await render(
+      <InstallBox accentClass={ACCENT} hosts={TWO_HOSTS} plugin={PLUGIN} />,
+    );
+
+    await page.getByRole("tab", { name: "OpenCode V1" }).click();
+
+    await expect
+      .element(page.getByRole("tab", { name: "OpenCode V1" }))
+      .toHaveAttribute("aria-selected", "true");
+    expect(usePreferencesStore.getState().installMethod).toBe("opencode");
   });
 });
