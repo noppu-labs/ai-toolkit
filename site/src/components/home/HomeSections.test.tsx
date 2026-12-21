@@ -131,7 +131,7 @@ describe("HomeSections", () => {
       .toBeVisible();
     const orca = page.getByRole("link", { name: /^Orca/ });
     expect(orca.element().querySelector("img")).toBeNull();
-    await expect.element(page.getByText("Guide").first()).toBeVisible();
+    await expect.element(page.getByText(/^Guide/).first()).toBeVisible();
   });
 
   it("ends with the security strip, in generic words, linking /security", async () => {
