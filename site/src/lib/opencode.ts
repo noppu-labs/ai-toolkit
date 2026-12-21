@@ -17,10 +17,6 @@ export interface OpenCodePlugin<P> {
   page: P;
 }
 
-export function opencodePluginPath(name: string): string {
-  return `${OPENCODE_PATH}/${name}`;
-}
-
 export function npmPackageUrl(pkg: string): string {
   return `https://www.npmjs.com/package/${pkg}`;
 }

@@ -1,20 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_CATALOG } from "@/test/fixture-catalog";
-import { CACHE_MANAGER_PLUGIN } from "@/test/opencode-plugins";
-import { FIXTURE_PLUGIN_COPY } from "@/test/plugin-copy";
+import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { type CatalogSkill, catalogSkills } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
-import {
-  HOME_HEAD,
-  opencodePluginHead,
-  pageHead,
-  pluginHead,
-  skillPages,
-} from "./pages.ts";
+import { HOME_HEAD, pageHead, pluginHead, skillPages } from "./pages.ts";
+import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
   softwareApplicationJsonLd,
 } from "./structured-data.ts";
+
+function pluginNamed(name: string): SitePlugin {
+  const found = FIXTURE_SITE_PLUGINS.find((plugin) => plugin.name === name);
+  if (found === undefined) {
+    throw new Error(`no fixture plugin ${name}`);
+  }
+  return found;
+}
+
+const CACHE_MANAGER: SitePlugin = pluginNamed("opencode-cache-manager");
 
 const skills = catalogSkills(FIXTURE_CATALOG.plugins);
 
@@ -90,7 +94,7 @@ describe("pageHead", () => {
   });
 });
 
-describe("opencodePluginHead", () => {
+describe("pluginHead", () => {
   const image: SocialImage = {
     url: "https://toolkit.noppu.com/_astro/social-preview.png",
     type: "image/png",
@@ -99,57 +103,50 @@ describe("opencodePluginHead", () => {
     alt: "The cache manager's card",
   };
 
-  it("takes the manifest's SEO title and description, the page's path and the image", () => {
-    const head = opencodePluginHead(CACHE_MANAGER_PLUGIN, image);
+  it("takes the copy's SEO title and description and the plugin's path for an in-repo plugin, with no image of its own", () => {
+    const laravel = pluginNamed("laravel");
+    const head = pluginHead(laravel);
 
     expect(head).toMatchObject({
-      title: `${CACHE_MANAGER_PLUGIN.page.seo.title} · AI Toolkit`,
-      description: CACHE_MANAGER_PLUGIN.page.seo.description,
-      path: "/opencode/opencode-cache-manager",
+      title: `${laravel.seo.title} · AI Toolkit`,
+      description: laravel.seo.description,
+      path: "/plugins/laravel",
+    });
+    expect(head).not.toHaveProperty("image");
+  });
+
+  it("takes the manifest's SEO title and description, the page's path and the image for a synced plugin", () => {
+    const head = pluginHead(CACHE_MANAGER, image);
+
+    expect(head).toMatchObject({
+      title: `${CACHE_MANAGER.seo.title} · AI Toolkit`,
+      description: CACHE_MANAGER.seo.description,
+      path: "/plugins/opencode-cache-manager",
       image,
     });
   });
 
   it("carries the breadcrumb, then the SoftwareApplication, as JSON-LD", () => {
-    const { jsonLd } = opencodePluginHead(CACHE_MANAGER_PLUGIN, image);
+    const { jsonLd } = pluginHead(CACHE_MANAGER, image);
 
     expect(jsonLd).toEqual([
       expect.any(String),
-      softwareApplicationJsonLd(CACHE_MANAGER_PLUGIN),
+      softwareApplicationJsonLd(CACHE_MANAGER),
     ]);
   });
 
-  it("carries the Home › OpenCode › title breadcrumb as JSON-LD", () => {
-    const { jsonLd } = opencodePluginHead(CACHE_MANAGER_PLUGIN, image);
-    const items: { name: string; item: string }[] = JSON.parse(
-      jsonLd?.[0] ?? "{}",
-    ).itemListElement;
+  it("names the plugin by name in a Home > Plugins > name breadcrumb", () => {
+    for (const plugin of [pluginNamed("review"), CACHE_MANAGER]) {
+      const { jsonLd } = pluginHead(plugin);
+      const items: { name: string; item: string }[] = JSON.parse(
+        jsonLd?.[0] ?? "{}",
+      ).itemListElement;
 
-    expect(items.map(({ name, item }) => [name, item])).toEqual([
-      ["Home", "https://toolkit.noppu.com/"],
-      ["OpenCode", "https://toolkit.noppu.com/opencode"],
-      [
-        CACHE_MANAGER_PLUGIN.page.title,
-        "https://toolkit.noppu.com/opencode/opencode-cache-manager",
-      ],
-    ]);
-  });
-});
-
-describe("pluginHead", () => {
-  it("takes the copy's SEO title and description, the plugin's path and a breadcrumb", () => {
-    expect(
-      pluginHead({ plugin: { name: "laravel" }, copy: FIXTURE_PLUGIN_COPY }),
-    ).toEqual({
-      title: `${FIXTURE_PLUGIN_COPY.seo.title} · AI Toolkit`,
-      description: FIXTURE_PLUGIN_COPY.seo.description,
-      path: "/plugins/laravel",
-      jsonLd: [
-        breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "laravel", path: "/plugins/laravel" },
-        ]),
-      ],
-    });
+      expect(items.map(({ name, item }) => [name, item])).toEqual([
+        ["Home", "https://toolkit.noppu.com/"],
+        ["Plugins", "https://toolkit.noppu.com/plugins"],
+        [plugin.name, `https://toolkit.noppu.com/plugins/${plugin.name}`],
+      ]);
+    }
   });
 });

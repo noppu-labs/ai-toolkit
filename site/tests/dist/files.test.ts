@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogSkills } from "../../src/lib/catalog.ts";
-import { OPENCODE_PATH, opencodePluginPath } from "../../src/lib/opencode.ts";
+import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
 import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
 import {
   PLUGINS_PATH,
@@ -17,7 +17,7 @@ const DIST = new URL("../../dist/", import.meta.url);
 const SKILL_NAMES: string[] = catalogSkills(CATALOG.plugins).map(
   (skill) => skill.name,
 );
-const OPENCODE_PLUGIN_NAMES: string[] = SYNCED_PLUGINS.map(
+const SYNCED_PLUGIN_NAMES: string[] = SYNCED_PLUGINS.map(
   (plugin) => plugin.name,
 );
 
@@ -40,10 +40,10 @@ describe("the built site's files", () => {
     ).toEqual([]);
   });
 
-  it("lists the home page, the privacy page, the plugin catalogue, the OpenCode hub, every plugin's page, every skill's page and every OpenCode plugin's page in the sitemap, none past the root with a trailing slash", () => {
+  it("lists the home page, the privacy page, the plugin catalogue, the OpenCode hub, every in-repo and synced plugin's page and every skill's page in the sitemap, none past the root with a trailing slash and none under /opencode/", () => {
     const urls = locs(built("sitemap-0.xml"));
 
-    expect(OPENCODE_PLUGIN_NAMES.length).toBeGreaterThan(0);
+    expect(SYNCED_PLUGIN_NAMES.length).toBeGreaterThan(0);
     expect(urls.toSorted()).toEqual(
       [
         `${SITE_URL}/`,
@@ -52,17 +52,18 @@ describe("the built site's files", () => {
         `${SITE_URL}${OPENCODE_PATH}`,
         ...PLUGIN_ORDER.map((name) => `${SITE_URL}${pluginPath(name)}`),
         ...SKILL_NAMES.map((name) => `${SITE_URL}${skillPath(name)}`),
-        ...OPENCODE_PLUGIN_NAMES.map(
-          (name) => `${SITE_URL}${opencodePluginPath(name)}`,
-        ),
+        ...SYNCED_PLUGIN_NAMES.map((name) => `${SITE_URL}${pluginPath(name)}`),
       ].toSorted(),
     );
     expect(
       urls.filter((url) => url !== `${SITE_URL}/` && url.endsWith("/")),
     ).toEqual([]);
+    expect(
+      urls.filter((url) => url.startsWith(`${SITE_URL}${OPENCODE_PATH}/`)),
+    ).toEqual([]);
   });
 
-  it("dates each skill and plugin page in the sitemap, unless the clone is shallow", () => {
+  it("dates each skill and in-repo plugin page in the sitemap, and no synced plugin page, unless the clone is shallow", () => {
     const shallow =
       execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
         cwd: REPO_ROOT,
@@ -76,7 +77,7 @@ describe("the built site's files", () => {
     }));
     const isDated = (loc: string): boolean =>
       loc.startsWith(`${SITE_URL}/skills/`) ||
-      loc.startsWith(`${SITE_URL}/plugins/`);
+      PLUGIN_ORDER.some((name) => loc === `${SITE_URL}${pluginPath(name)}`);
     const dated = entries.filter(({ loc }) => isDated(loc));
 
     expect(dated).toHaveLength(SKILL_NAMES.length + PLUGIN_ORDER.length);

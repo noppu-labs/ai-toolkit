@@ -9,8 +9,9 @@ import {
   groupSkills,
 } from "../../src/lib/catalog.ts";
 import { pluginInstallCommand } from "../../src/lib/install-methods.ts";
-import { OPENCODE_PATH, opencodePluginPath } from "../../src/lib/opencode.ts";
+import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
 import { PLUGIN_ORDER, sortPlugins } from "../../src/lib/plugins.ts";
+import { pluginPath } from "../../src/lib/site.ts";
 import {
   type OpenedPage,
   type OpenPageOptions,
@@ -310,7 +311,7 @@ describe("the home page", () => {
 
     expect(hrefs).toContain(OPENCODE_PATH);
     for (const name of OPENCODE_PLUGINS) {
-      expect(hrefs).toContain(opencodePluginPath(name));
+      expect(hrefs).toContain(pluginPath(name));
     }
     expect(errors).toEqual([]);
   });

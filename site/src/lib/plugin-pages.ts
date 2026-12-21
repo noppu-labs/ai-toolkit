@@ -1,6 +1,5 @@
 import type { PluginEntry } from "../catalog-types.ts";
-import { componentIds, pluginColorClass, sortPlugins } from "./plugins.ts";
-import { pluginPath } from "./site.ts";
+import { componentIds, sortPlugins } from "./plugins.ts";
 
 export interface PluginPage<P> {
   plugin: PluginEntry;
@@ -46,25 +45,4 @@ export function joinPluginPages<P extends HasInsideNotes>(
 
     return copy === undefined ? [] : [{ plugin, copy }];
   });
-}
-
-export interface PluginLinkRow {
-  name: string;
-  summary: string;
-  href: string;
-  accentClass: string;
-}
-
-export function morePluginRows(
-  plugins: readonly PluginEntry[],
-  current: string,
-): PluginLinkRow[] {
-  return sortPlugins(plugins)
-    .filter((plugin) => plugin.name !== current)
-    .map((plugin) => ({
-      name: plugin.name,
-      summary: plugin.description,
-      href: pluginPath(plugin.name),
-      accentClass: pluginColorClass(plugin.name),
-    }));
 }

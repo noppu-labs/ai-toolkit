@@ -83,7 +83,7 @@ describe("OpenCodeCards", () => {
 
     await expect
       .element(link)
-      .toHaveAttribute("href", "/opencode/opencode-cache-manager");
+      .toHaveAttribute("href", "/plugins/opencode-cache-manager");
     await expect
       .element(link)
       .toHaveAttribute("aria-label", "About opencode-cache-manager");

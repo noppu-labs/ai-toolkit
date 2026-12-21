@@ -2,7 +2,7 @@
 
 Each plugin in this repo has a page on toolkit.noppu.com at
 `https://toolkit.noppu.com/plugins/<name>`, for example `https://toolkit.noppu.com/plugins/review`.
-Each plugin from another repo has one at `https://toolkit.noppu.com/opencode/<repo-name>`. One
+Each plugin from another repo has one at `https://toolkit.noppu.com/plugins/<repo-name>`. One
 format, the page manifest, describes both. The current version is 2.
 [ADR-017](adr/017-one-site-for-every-plugin-and-platform.md)
 records why there is one format, and [ADR-016](adr/016-plugin-pages-with-authored-copy.md) and
@@ -22,7 +22,7 @@ Version 1 manifests from other repos are still accepted. See [Version 1](#versio
 Every page under `/plugins/<name>` shows, from top to bottom: a hero (breadcrumb, chips, the
 `title` as the page's only `h1`, the tagline, an install box with a tab per host, a GitHub button
 and, when the plugin has an npm package, an npm button), highlights, What's inside, how it works,
-requirements, questions and links to the other plugins. The OpenCode pages at `/opencode/<name>`
+requirements, questions and links to the other plugins. The OpenCode pages at `/plugins/<name>`
 are built from a synced manifest and have no What's inside section.
 
 The skills group inside What's inside has the id `skills`. The plugin cards on the home page and
@@ -174,9 +174,9 @@ A plugin with no copy file, or a copy file with no plugin, fails the build with
 
 ## Plugins from other repos
 
-Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/opencode/<repo-name>`,
+Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/plugins/<repo-name>`,
 listed on the hub at `https://toolkit.noppu.com/opencode`. For example,
-`https://toolkit.noppu.com/opencode/opencode-cache-manager`. The page comes from
+`https://toolkit.noppu.com/plugins/opencode-cache-manager`. The page comes from
 one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
 This repo copies both at each npm release. [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md)
 explains why.

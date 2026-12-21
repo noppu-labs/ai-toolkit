@@ -28,7 +28,7 @@ describe("openCodeCard", () => {
       summary: REVIEWER_PLUGIN.page.summary,
       chips: ["OpenCode V1 + V2", "TUI overlay", "runs headless", "audit log"],
       command: "opencode plugin add @noppu-labs/opencode-permission-reviewer",
-      href: "/opencode/opencode-permission-reviewer",
+      href: "/plugins/opencode-permission-reviewer",
       accentClass: "bg-plugin-opencode-permission-reviewer",
     });
   });

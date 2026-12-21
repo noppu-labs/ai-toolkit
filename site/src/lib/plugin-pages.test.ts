@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_CATALOG } from "@/test/fixture-catalog";
-import { joinPluginPages, morePluginRows } from "./plugin-pages.ts";
+import { joinPluginPages } from "./plugin-pages.ts";
 import { sortPlugins } from "./plugins.ts";
 
 describe("joinPluginPages", () => {
@@ -66,15 +66,5 @@ describe("joinPluginPages", () => {
     ).toThrow(
       "laravel: insideNotes has workflow:pr-reveiw-stages, which the plugin does not ship",
     );
-  });
-});
-
-describe("morePluginRows", () => {
-  it("lists every other plugin, linking to its page", () => {
-    const rows = morePluginRows(FIXTURE_CATALOG.plugins, "laravel");
-
-    expect(rows.map((row) => row.name)).not.toContain("laravel");
-    expect(rows).toHaveLength(FIXTURE_CATALOG.plugins.length - 1);
-    expect(rows.every((row) => row.href === `/plugins/${row.name}`)).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { REVIEWER_PLUGIN } from "@/test/opencode-plugins";
+import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
+import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
   softwareApplicationJsonLd,
@@ -67,33 +68,43 @@ describe("breadcrumbJsonLd", () => {
   });
 });
 
+const NOPPU_LABS = {
+  "@type": "Organization",
+  "@id": "https://noppu.com/#organization",
+  name: "Noppu Labs",
+  url: "https://noppu.com/",
+  sameAs: ["https://github.com/noppu-labs"],
+};
+
+function pluginNamed(name: string): SitePlugin {
+  const found = FIXTURE_SITE_PLUGINS.find((plugin) => plugin.name === name);
+  if (found === undefined) {
+    throw new Error(`no fixture plugin ${name}`);
+  }
+  return found;
+}
+
 describe("softwareApplicationJsonLd", () => {
+  const reviewer: SitePlugin = pluginNamed("opencode-permission-reviewer");
+
   /** `softwareApplicationJsonLd` for the reviewer, with this title and SEO description. */
   function withCopy(title: string, description: string): string {
     return softwareApplicationJsonLd({
-      ...REVIEWER_PLUGIN,
-      page: { title, seo: { title, description } },
+      ...reviewer,
+      title,
+      seo: { title, description },
     });
   }
 
-  it("describes the plugin from its manifest and lock entry", () => {
-    const text = softwareApplicationJsonLd(REVIEWER_PLUGIN);
-    const noppuLabs = {
-      "@type": "Organization",
-      "@id": "https://noppu.com/#organization",
-      name: "Noppu Labs",
-      url: "https://noppu.com/",
-      sameAs: ["https://github.com/noppu-labs"],
-    };
-
-    expect(JSON.parse(text)).toEqual({
+  it("describes a synced plugin from its manifest and lock entry, at its /plugins URL, with its operating systems", () => {
+    expect(JSON.parse(softwareApplicationJsonLd(reviewer))).toEqual({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: "OpenCode Permission Reviewer",
       alternateName: "@noppu-labs/opencode-permission-reviewer",
       description:
         "An OpenCode plugin that sends permission prompts to an AI reviewer. Routine actions run, risky ones are blocked, and unclear ones come to you.",
-      url: "https://toolkit.noppu.com/opencode/opencode-permission-reviewer",
+      url: "https://toolkit.noppu.com/plugins/opencode-permission-reviewer",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Linux, macOS, Windows",
       softwareVersion: "3.4.1",
@@ -101,10 +112,34 @@ describe("softwareApplicationJsonLd", () => {
         "https://github.com/noppu-labs/opencode-permission-reviewer",
         "https://www.npmjs.com/package/@noppu-labs/opencode-permission-reviewer",
       ],
-      author: noppuLabs,
-      publisher: noppuLabs,
+      author: NOPPU_LABS,
+      publisher: NOPPU_LABS,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     });
+  });
+
+  it("describes an in-repo plugin with a package by the repo and the package, and no operating system", () => {
+    const investigate = pluginNamed("investigate");
+    const data = JSON.parse(softwareApplicationJsonLd(investigate));
+
+    expect(data).toMatchObject({
+      name: investigate.title,
+      alternateName: "@noppu-labs/opencode-investigate",
+      url: "https://toolkit.noppu.com/plugins/investigate",
+      softwareVersion: investigate.version,
+      sameAs: [
+        "https://github.com/noppu-labs/ai-toolkit",
+        "https://www.npmjs.com/package/@noppu-labs/opencode-investigate",
+      ],
+    });
+    expect(data).not.toHaveProperty("operatingSystem");
+  });
+
+  it("leaves out the alternate name and the npm link for a plugin with no package", () => {
+    const data = JSON.parse(softwareApplicationJsonLd(pluginNamed("laravel")));
+
+    expect(data).not.toHaveProperty("alternateName");
+    expect(data.sameAs).toEqual(["https://github.com/noppu-labs/ai-toolkit"]);
   });
 
   it("escapes < so a title or description can never close the script element", () => {

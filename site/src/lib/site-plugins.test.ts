@@ -163,7 +163,7 @@ describe("resolveSitePlugins", () => {
       source: "synced",
       platforms: ["opencode"],
       inside: [],
-      path: `/opencode/${REVIEWER_PLUGIN.name}`,
+      path: `/plugins/${REVIEWER_PLUGIN.name}`,
       packageName: REVIEWER_PLUGIN.package,
       sourceUrl: `https://github.com/${REVIEWER_PLUGIN.repo}`,
     });

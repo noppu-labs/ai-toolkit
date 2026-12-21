@@ -1,10 +1,6 @@
 import type { PluginEntry } from "../catalog-types.ts";
 import { type InstallHost, pluginInstallHosts } from "./install-methods.ts";
-import {
-  githubRepoUrl,
-  type OpenCodePlugin,
-  opencodePluginPath,
-} from "./opencode.ts";
+import { githubRepoUrl, type OpenCodePlugin } from "./opencode.ts";
 import type { InRepoPageCopy, SyncedSecurity } from "./page-manifest.ts";
 import type { PlatformId } from "./platforms.ts";
 import type { PluginPage } from "./plugin-pages.ts";
@@ -156,7 +152,7 @@ function resolveSynced<P extends SyncedPageFields>(
     repo,
     sourceUrl: githubRepoUrl(repo),
     packageName: plugin.package,
-    path: opencodePluginPath(name),
+    path: pluginPath(name),
     accentClass: pluginColorClass(name),
     hosts: page.install.hosts,
     platforms: platformsOf(page.install.hosts),
