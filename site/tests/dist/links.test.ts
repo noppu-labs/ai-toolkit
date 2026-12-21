@@ -30,8 +30,10 @@ function htmlFilesUnder(dir: string): string[] {
 }
 
 function hrefsIn(html: string): string[] {
-  return [...html.matchAll(/<a\b[^>]*?\shref=(?:"([^"]*)"|'([^']*)')/g)].map(
-    ([, double, single]) => (double ?? single ?? "").replaceAll("&amp;", "&"),
+  return [
+    ...html.matchAll(/<(?:a|link)\b[^>]*?\shref=(?:"([^"]*)"|'([^']*)')/g),
+  ].map(([, double, single]) =>
+    (double ?? single ?? "").replaceAll("&amp;", "&"),
   );
 }
 
@@ -68,6 +70,14 @@ function isFile(path: string): boolean {
   return existsSync(file) && statSync(file).isFile();
 }
 
+function decoded(fragment: string): string | null {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return null;
+  }
+}
+
 function problemWith(
   { page, href }: Link,
   redirects: Set<string>,
@@ -92,8 +102,14 @@ function problemWith(
 
   const key = `/${relative(DIST, targetFile)}#${fragment}`;
 
+  const id = decoded(fragment);
+
+  if (id === null) {
+    return `${page}: ${href} has a malformed percent sequence in its fragment`;
+  }
+
   if (
-    idsIn(readFileSync(targetFile, "utf8")).has(decodeURIComponent(fragment)) ||
+    idsIn(readFileSync(targetFile, "utf8")).has(id) ||
     HYDRATION_ONLY_FRAGMENTS.includes(key)
   ) {
     return null;
@@ -119,7 +135,11 @@ function internalLinks(): Link[] {
 
 describe("internal links in the built site", () => {
   it("scans the built pages", () => {
-    expect(internalLinks().length).toBeGreaterThan(0);
+    const links = internalLinks();
+
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.map(({ page }) => page)).toContain("404.html");
+    expect(links.some(({ href }) => href.includes("#"))).toBe(true);
   });
 
   it("resolve to a built page, a file or a redirect, with every fragment an id on its target", () => {
