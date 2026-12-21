@@ -4,7 +4,6 @@ import {
   componentIds,
   isLanguageAgnostic,
   PLUGIN_ORDER,
-  pluginChipLabels,
   pluginColorClass,
   pluginColorVar,
   pluginPressedColorClass,
@@ -133,48 +132,6 @@ describe("isLanguageAgnostic", () => {
     expect(isLanguageAgnostic("investigate")).toBe(true);
     expect(isLanguageAgnostic("laravel")).toBe(false);
     expect(isLanguageAgnostic("inertia-react")).toBe(false);
-  });
-});
-
-describe("pluginChipLabels", () => {
-  it("counts skills, agents and rules, not workflows, hooks or commands", () => {
-    const laravel = FIXTURE_CATALOG.plugins.find(
-      (plugin) => plugin.name === "laravel",
-    );
-    if (laravel === undefined) {
-      throw new Error("the fixture has no laravel plugin");
-    }
-
-    expect(laravel.inside.workflows).toHaveLength(1);
-    expect(laravel.inside.hooks).toHaveLength(1);
-    expect(pluginChipLabels(laravel)).toEqual([
-      "2 skills",
-      "1 agent",
-      "4 rules",
-    ]);
-  });
-
-  it("drops empty counts and marks a language-agnostic plugin", () => {
-    const skill = FIXTURE_CATALOG.plugins[0]?.skills[0];
-    if (skill === undefined) {
-      throw new Error("the fixture has no skill");
-    }
-
-    expect(
-      pluginChipLabels({
-        name: "review",
-        description: "",
-        version: "1.0.0",
-        inside: {
-          workflows: [],
-          hooks: [],
-          agents: [],
-          commands: [],
-          rules: [],
-        },
-        skills: [skill],
-      }),
-    ).toEqual(["1 skill", "any language"]);
   });
 });
 

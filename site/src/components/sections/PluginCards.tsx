@@ -10,9 +10,10 @@ import {
   INSTALL_METHOD_LABELS,
   pluginInstallSteps,
 } from "@/lib/install-methods";
-import { pluginChipLabels, pluginColorClass, sortPlugins } from "@/lib/plugins";
+import { pluginColorClass, sortPlugins } from "@/lib/plugins";
 import { pluralize } from "@/lib/pluralize";
 import { pluginSkillsPath } from "@/lib/site";
+import { entryChips } from "@/lib/site-plugins";
 import { cn } from "@/lib/utils";
 import {
   INSTALL_METHODS,
@@ -66,7 +67,7 @@ function PluginCard({
           aria-label="Contents"
           className="flex flex-wrap gap-1.5 md:mt-auto md:gap-2"
         >
-          {pluginChipLabels(plugin).map((label) => (
+          {entryChips(plugin).map((label) => (
             <li
               className="rounded-full border-2 border-edge bg-background px-2.5 py-0.75 text-[13px] font-bold md:px-3 md:py-1.25 md:text-sm"
               key={label}
