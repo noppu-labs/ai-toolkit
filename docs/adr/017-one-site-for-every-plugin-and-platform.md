@@ -97,9 +97,12 @@ the existing plugin pages. The second moves every plugin to one page template an
 catalogue, the skills page, the security page, the platform pages and the new home. The third
 adds the Orca plugin. A plan is written after the one before it merges.
 
-Not built yet: the navigation's Install and OpenCode entries still point at home-page sections
-and the old hub, the build failure on a platform slug clash and the platform pages. Later
-plans build them. The `/security` page is built: it states the standard a project is held to
+Not built yet: the navigation's Install entry still points at a home-page section. A later plan
+replaces it. The platform pages are built: `/opencode` is made from
+`site/src/content/platforms/opencode.yaml` and the plugin model, the footer's Platforms column
+links each platform that has a page (the navigation no longer has an OpenCode entry), and the
+build fails, naming the id, when a platform page's id is a reserved top-level path or disagrees
+with the platform registry. The `/security` page is built: it states the standard a project is held to
 and lists, per repo, the Scorecard and Best Practices evidence its plugins declare. The
 navigation's Security entry points at it, and the home page keeps its own security section
 until the new home replaces it. The `/skills` catalogue is built: it moved off the

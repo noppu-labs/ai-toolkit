@@ -430,10 +430,11 @@ links:
 
 4. Run `npm run sync:opencode -w site`. It fills in the rest of the entry and copies the
    files. Commit both.
-5. Update the copy that counts or names the plugins, since the sync doesn't touch it: the
-   hub's lede in `site/src/components/opencode/HubHero.tsx`, the hub's meta description
-   (`OPENCODE_HUB_HEAD` in `site/src/lib/pages.ts`) and the home page's OpenCode section in
-   `site/src/components/sections/OpenCodeSection.tsx`.
+5. Check the copy that names the plugins. The sync doesn't touch it. The platform pages and the
+   catalogue list plugins from the model, so a new plugin appears on its platforms' pages with
+   no edit. Only authored text can go stale: a `tagline`, `card` or `heading` in
+   `site/src/content/platforms/<id>.yaml` that counts or names the plugins, and the
+   `description` in `PLUGINS_HEAD` in `site/src/lib/pages.ts`.
 
 The sync stops with an error that names the plugin and the field when something is wrong,
 and it writes nothing for that plugin.
@@ -443,7 +444,7 @@ and it writes nothing for that plugin.
 Delete the plugin's entry from `site/opencode-lock.json` and its folder under
 `site/src/content/opencode/`. The sync only writes the plugins the lock lists, so it never
 deletes a folder whose entry is gone. Until the folder is deleted, `--check` and the site
-build fail. Then update the same three places as in step 5 of adding one.
+build fail. Then check the same copy as in step 5 of adding one.
 
 ### Previewing an unreleased manifest
 
@@ -461,6 +462,49 @@ any version. CI fails while an entry is pinned to a ref, so put it back with a p
 
 `npm run sync:opencode -w site -- --check` runs offline. It lists every copy that differs
 from the lock and every entry that isn't on its release tag.
+
+## Platform pages
+
+A platform that has its own page, `/opencode` today, gets it from one file:
+`site/src/content/platforms/<id>.yaml`, where `<id>` is a platform id from
+`site/src/lib/platforms.ts`. `site/src/pages/[platform].astro` builds a page for each file.
+The cards on the page come from the plugin model, so the file holds only the words around
+them. The schema is `platformPageSchema` in `site/src/lib/platform-page.ts`.
+
+| Field | Limits | Where it shows |
+| --- | --- | --- |
+| `title` | 3 to 60 characters; must contain the platform's label | The `h1`; the label is highlighted |
+| `seo.title`, `seo.description` | 10 to 47 and 70 to 160 characters | The `<title>` (the site adds " · AI Toolkit") and the meta description |
+| `chip` | 3 to 40 characters | The chip above the `h1` |
+| `tagline` | 20 to 400 characters | The paragraph under the `h1` |
+| `card` | 20 to 160 characters | The platform's line on the home page |
+| `sections` | 0 to 4 entries of `body` (20 to 600) and an optional `heading` (3 to 80) | Paragraphs between the hero and the blocks |
+| `blocks` | 1 to 3 entries, each kind once: `kind`, `heading` (3 to 80), optional `lede` (10 to 220) | The numbered blocks, in the file's order |
+| `outro` | `text` (10 to 200) and `linkLabel` (3 to 40) | The band at the bottom, which links `/plugins` |
+
+Text fields follow the copy rule in [Text in copy files](#text-in-copy-files): backticks and
+nothing else. Keep counts out of the copy; the cards and lists show them.
+
+A block `kind` picks its entries from the plugin model, and a block with no entries is left
+out, with the numbering closing up:
+
+- `built-for`: the plugins whose only platform is this one, as cards with the platform's
+  install command and a Copy button. The eyebrow reads `0N — Built for <label>`.
+- `also-on`: the plugins that install here and elsewhere, as cards with their platform tags
+  and no command. The eyebrow reads `0N — Also on <label>`.
+- `skills`: the skills of the in-repo plugins that have a host for the platform, each a link to
+  `/skills/<name>`. The eyebrow reads `0N — Skills you can load`. The build fails when a
+  platform that does not load skills (`loadsSkills` is false in the registry) has one.
+
+To add a platform page:
+
+1. Give the platform a `pagePath` of `/<id>` in `site/src/lib/platforms.ts`. The footer's
+   Platforms column and the plugin pages' "More for <label>" links follow from it.
+2. Write `site/src/content/platforms/<id>.yaml`.
+3. Build. The build fails, naming the id, when the file has no registry `pagePath` or the
+   registry has a `pagePath` and no file, when the `pagePath` is not `/<id>`, and when `<id>`
+   is a path another page or the Worker owns: `api`, `plugins`, `privacy`, `security`,
+   `skills` or `tools` (`RESERVED_PATHS`).
 
 ## Version 1
 
