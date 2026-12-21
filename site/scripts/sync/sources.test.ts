@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { commitOf, newWorld } from "./fixtures.ts";
+import { commitOf, newWorld, setLatestRelease } from "./fixtures.ts";
 import {
   fetchRepoFile,
+  latestReleaseTag,
   MAX_FILE_BYTES,
   npmLatestVersion,
   resolveCommit,
@@ -27,6 +28,71 @@ describe("npmLatestVersion", () => {
     );
     await expect(npmLatestVersion("opencode-x", world.fetcher)).rejects.toThrow(
       "opencode-x: npm registry returned 500",
+    );
+  });
+});
+
+describe("latestReleaseTag", () => {
+  const repo = "noppu-labs/orca-x";
+  const url = `https://github.com/${repo}/releases/latest`;
+
+  it("reads the tag from the redirect of the latest release", async () => {
+    const world = newWorld();
+    setLatestRelease(world, repo, "v0.10.0");
+    await expect(latestReleaseTag(repo, world.fetcher)).resolves.toBe(
+      "v0.10.0",
+    );
+  });
+
+  it("accepts a prerelease version tag", async () => {
+    const world = newWorld();
+    setLatestRelease(world, repo, "v1.0.0-rc.1");
+    await expect(latestReleaseTag(repo, world.fetcher)).resolves.toBe(
+      "v1.0.0-rc.1",
+    );
+  });
+
+  it("asks without following the redirect", async () => {
+    const world = newWorld();
+    setLatestRelease(world, repo, "v0.10.0");
+    const calls: [unknown, RequestInit | undefined][] = [];
+    const fetcher = ((input: string, init?: RequestInit) => {
+      calls.push([input, init]);
+      return world.fetcher(input, init);
+    }) as typeof fetch;
+    await latestReleaseTag(repo, fetcher);
+    expect(calls).toEqual([[url, { redirect: "manual" }]]);
+  });
+
+  it.each([
+    ["a 404", { body: "", status: 404 }, 404],
+    ["a 200", { body: "page", status: 200 }, 200],
+    [
+      "a redirect to the releases list",
+      {
+        body: "",
+        status: 302,
+        headers: { location: `https://github.com/${repo}/releases` },
+      },
+      302,
+    ],
+    [
+      "a redirect to a tag that is not a version",
+      {
+        body: "",
+        status: 302,
+        headers: {
+          location: `https://github.com/${repo}/releases/tag/nightly`,
+        },
+      },
+      302,
+    ],
+    ["a redirect with no location", { body: "", status: 302 }, 302],
+  ])("throws for %s", async (_label, reply, status) => {
+    const world = newWorld();
+    world.routes.set(url, reply);
+    await expect(latestReleaseTag(repo, world.fetcher)).rejects.toThrow(
+      `${repo}: no published GitHub release (${status})`,
     );
   });
 });

@@ -38,10 +38,17 @@ export function breadcrumbJsonLd(
 /** What the plugin's JSON-LD reads. */
 type SoftwareSource = Pick<
   SitePluginBase,
-  "name" | "title" | "seo" | "version" | "repo" | "packageName" | "path"
+  | "name"
+  | "title"
+  | "seo"
+  | "version"
+  | "repo"
+  | "packageName"
+  | "path"
+  | "platforms"
 > & { source: "in-repo" | "synced" };
 
-/** `alternateName` (the scoped npm package) and `sameAs` (repository and package) tell the plugin apart from same-named projects elsewhere. `operatingSystem` is for synced plugins, each checked by hand on all three systems. */
+/** `alternateName` (the scoped npm package) and `sameAs` (repository and package) tell the plugin apart from same-named projects elsewhere. `operatingSystem` is for synced plugins on the `opencode` platform, each checked by hand on all three systems. */
 export function softwareApplicationJsonLd(plugin: SoftwareSource): string {
   const { packageName } = plugin;
 
@@ -53,7 +60,7 @@ export function softwareApplicationJsonLd(plugin: SoftwareSource): string {
     description: plugin.seo.description,
     url: canonicalUrl(plugin.path),
     applicationCategory: "DeveloperApplication",
-    ...(plugin.source === "synced"
+    ...(plugin.source === "synced" && plugin.platforms.includes("opencode")
       ? { operatingSystem: OPENCODE_OPERATING_SYSTEMS }
       : {}),
     softwareVersion: plugin.version,

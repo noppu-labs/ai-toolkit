@@ -7,6 +7,7 @@ import type { GitRunner } from "./sources.ts";
 export interface Reply {
   body: string | Uint8Array;
   status?: number;
+  headers?: Record<string, string>;
 }
 
 /** An in-memory npm registry, GitHub raw host and `git ls-remote`. */
@@ -120,7 +121,10 @@ export function newWorld(): World {
       return Promise.resolve(new Response("not found", { status: 404 }));
     }
     return Promise.resolve(
-      new Response(reply.body as BodyInit, { status: reply.status ?? 200 }),
+      new Response(reply.body as BodyInit, {
+        status: reply.status ?? 200,
+        ...(reply.headers === undefined ? {} : { headers: reply.headers }),
+      }),
     );
   }) as typeof fetch;
   const git: GitRunner = (args: readonly string[]): Promise<string> => {
@@ -189,4 +193,55 @@ export function release(
     commit,
     pluginFiles(name, version),
   );
+}
+
+/** Makes `repo`'s latest release `tag`: the 302 GitHub answers `/releases/latest` with. */
+export function setLatestRelease(
+  world: World,
+  repo: string,
+  tag: string,
+): void {
+  world.routes.set(`${GITHUB}${repo}/releases/latest`, {
+    body: "",
+    status: 302,
+    headers: { location: `${GITHUB}${repo}/releases/tag/${tag}` },
+  });
+}
+
+/** The files of a healthy plugin repo with no npm package at `version`. */
+export function releaseFiles(
+  name: string,
+  version: string,
+): Record<string, string | Uint8Array> {
+  return {
+    ...pluginFiles(name, version),
+    "package.json": JSON.stringify({ name, version, license: "MIT" }),
+  };
+}
+
+/** Registers `name` as released on GitHub only: the latest release, the tag and its files. */
+export function releaseWithoutNpm(
+  world: World,
+  name: string,
+  version: string,
+  commit: string,
+): void {
+  setLatestRelease(world, `noppu-labs/${name}`, `v${version}`);
+  setRepo(
+    world,
+    `noppu-labs/${name}`,
+    `v${version}`,
+    commit,
+    releaseFiles(name, version),
+  );
+}
+
+/** A fetcher that fails the test when the sync asks npm for anything. */
+export function withoutNpm(world: World): typeof fetch {
+  return ((input: string | URL | Request): Promise<Response> => {
+    if (String(input).startsWith("https://registry.npmjs.org")) {
+      return Promise.reject(new Error(`npm was asked for ${String(input)}`));
+    }
+    return world.fetcher(input);
+  }) as typeof fetch;
 }

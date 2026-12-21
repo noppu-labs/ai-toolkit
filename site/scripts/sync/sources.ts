@@ -26,6 +26,31 @@ export async function npmLatestVersion(
   return distTagsSchema.parse(await response.json()).latest;
 }
 
+const RELEASE_TAG_PATTERN =
+  /\/releases\/tag\/(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
+const REDIRECT = 302;
+
+/** The tag of a repo's latest published GitHub release, read from where `/releases/latest` redirects. */
+export async function latestReleaseTag(
+  repo: string,
+  fetcher: Fetcher,
+): Promise<string> {
+  const response = await fetcher(`https://github.com/${repo}/releases/latest`, {
+    redirect: "manual",
+  });
+  const location = response.headers.get("location") ?? "";
+  const tag =
+    response.status === REDIRECT
+      ? RELEASE_TAG_PATTERN.exec(location)?.[1]
+      : undefined;
+  if (tag === undefined) {
+    throw new Error(
+      `${repo}: no published GitHub release (${response.status})`,
+    );
+  }
+  return tag;
+}
+
 function refCommit(lines: readonly string[], ref: string): string | undefined {
   const match = lines.find((line) => line.endsWith(`\t${ref}`));
   return match?.split("\t")[0];

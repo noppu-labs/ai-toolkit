@@ -10,15 +10,15 @@ const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const repo = z.string().regex(REPO_PATTERN);
 const packageName = z.string().min(1);
 
-/** What the sync reads for each plugin: where it lives and what it publishes. */
+/** What the sync reads for each plugin: where it lives and, when npm publishes it, its package. */
 export const lockSourceSchema = z
-  .object({ repo, package: packageName })
+  .object({ repo, package: packageName.optional() })
   .loose();
 
 export const lockEntrySchema = z
   .object({
     repo,
-    package: packageName,
+    package: packageName.optional(),
     version: z.string().regex(VERSION_PATTERN),
     tag: z.string().min(1),
     commit: z.string().regex(COMMIT_PATTERN),

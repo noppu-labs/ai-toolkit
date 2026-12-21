@@ -15,6 +15,7 @@ import {
   type Fetcher,
   fetchRepoFile,
   type GitRunner,
+  latestReleaseTag,
   npmLatestVersion,
   resolveCommit,
 } from "./sources.ts";
@@ -32,7 +33,7 @@ interface Deps {
 
 interface Source {
   repo: string;
-  package: string;
+  package?: string | undefined;
 }
 
 interface FetchedImage {
@@ -70,9 +71,10 @@ function readPackageJson(
   bytes: Uint8Array,
 ): z.infer<typeof packageJsonSchema> {
   const pkg = packageJsonSchema.parse(JSON.parse(decoder.decode(bytes)));
-  if (pkg.name !== source.package) {
+  const expected = source.package ?? name;
+  if (pkg.name !== expected) {
     throw new Error(
-      `${name}: package.json name is ${pkg.name}, expected ${source.package}`,
+      `${name}: package.json name is ${pkg.name}, expected ${expected}`,
     );
   }
   if (ref === undefined && `v${pkg.version}` !== tag) {
@@ -170,7 +172,7 @@ function lockEntry(
   const { pkg, tag, commit, ref, files } = details;
   const result = lockEntrySchema.safeParse({
     repo: source.repo,
-    package: source.package,
+    ...(source.package === undefined ? {} : { package: source.package }),
     version: pkg.version,
     tag,
     commit,
@@ -190,6 +192,14 @@ function lockEntry(
   return result.data;
 }
 
+/** The tag of the plugin's latest release: npm's `latest` when it has a package, else its GitHub release. */
+async function releaseTag(source: Source, fetcher: Fetcher): Promise<string> {
+  if (source.package === undefined) {
+    return latestReleaseTag(source.repo, fetcher);
+  }
+  return `v${await npmLatestVersion(source.package, fetcher)}`;
+}
+
 /** Reads one plugin at its release (or `ref`) and checks everything the page needs. */
 export async function fetchPlugin(
   name: string,
@@ -198,7 +208,7 @@ export async function fetchPlugin(
   ref?: string,
 ): Promise<FetchedPlugin> {
   assertRepoName(name, source.repo);
-  const tag = ref ?? `v${await npmLatestVersion(source.package, deps.fetcher)}`;
+  const tag = ref ?? (await releaseTag(source, deps.fetcher));
   const commit = await resolveCommit(source.repo, tag, deps.git);
   const read = (path: string): Promise<Uint8Array> =>
     fetchRepoFile(source.repo, commit, path, deps.fetcher);

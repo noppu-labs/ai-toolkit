@@ -1,9 +1,12 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { commitOf, sha256 } from "./fixtures.ts";
 import { LOCK_FILE, readLock, readLockSources, writeLock } from "./lockfile.ts";
+
+const SITE_DIR = fileURLToPath(new URL("../..", import.meta.url));
 
 let dir = "";
 
@@ -44,6 +47,24 @@ describe("lockfile", () => {
   it("reads full entries with readLock", () => {
     put({ "opencode-x": full("opencode-x") });
     expect(readLock(dir).plugins["opencode-x"]?.version).toBe("1.0.0");
+  });
+
+  it("reads a full entry without a package with readLock", () => {
+    const { package: _package, ...bare } = full("orca-x");
+    put({ "orca-x": bare });
+    const entry = readLock(dir).plugins["orca-x"];
+    expect(entry?.version).toBe("1.0.0");
+    expect(entry && "package" in entry).toBe(false);
+  });
+
+  it("keeps the npm package on the shipped OpenCode entries", () => {
+    const shipped = readLock(SITE_DIR).plugins;
+    expect(shipped["opencode-permission-reviewer"]?.package).toBe(
+      "@noppu-labs/opencode-permission-reviewer",
+    );
+    expect(shipped["opencode-cache-manager"]?.package).toBe(
+      "@noppu-labs/opencode-cache-manager",
+    );
   });
 
   it("throws from readLock while an entry is a bare source", () => {

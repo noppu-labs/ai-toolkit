@@ -16,9 +16,12 @@ import {
   pluginFiles,
   png,
   release,
+  releaseFiles,
+  releaseWithoutNpm,
   setRepo,
   sha256,
   type World,
+  withoutNpm,
 } from "./fixtures.ts";
 
 const NAME = "opencode-x";
@@ -212,6 +215,70 @@ describe("fetchPlugin", () => {
     const big = released({ [HERO_PATH]: new Uint8Array(1_048_577) });
     await expect(run(big)).rejects.toThrow(`${NAME}: image.src: `);
     await expect(run(big)).rejects.toThrow("is over 1 MiB");
+  });
+});
+
+describe("fetchPlugin without an npm package", () => {
+  const name = "orca-x";
+  const source = { repo: `noppu-labs/${name}` };
+
+  function run(world: World): ReturnType<typeof fetchPlugin> {
+    return fetchPlugin(name, source, {
+      fetcher: withoutNpm(world),
+      git: world.git,
+    });
+  }
+
+  function shipped(files: Record<string, string | Uint8Array> = {}): World {
+    const world = newWorld();
+    releaseWithoutNpm(world, name, "0.8.1", commitOf("a"));
+    setRepo(world, source.repo, "v0.8.1", commitOf("a"), {
+      ...releaseFiles(name, "0.8.1"),
+      ...files,
+    });
+    return world;
+  }
+
+  it("takes the version from the latest release and writes no package key", async () => {
+    const { entry } = await run(shipped());
+    expect(entry).toMatchObject({
+      repo: source.repo,
+      version: "0.8.1",
+      tag: "v0.8.1",
+      commit: commitOf("a"),
+      license: "MIT",
+    });
+    expect("package" in entry).toBe(false);
+  });
+
+  it("never asks npm", async () => {
+    await expect(run(shipped())).resolves.toBeDefined();
+  });
+
+  it("rejects a package.json with another name", async () => {
+    const world = shipped({
+      "package.json": JSON.stringify({
+        name: "orca-x-y",
+        version: "0.8.1",
+        license: "MIT",
+      }),
+    });
+    await expect(run(world)).rejects.toThrow(
+      `${name}: package.json name is orca-x-y, expected ${name}`,
+    );
+  });
+
+  it("rejects a package.json without a license", async () => {
+    const world = shipped({
+      "package.json": JSON.stringify({ name, version: "0.8.1" }),
+    });
+    await expect(run(world)).rejects.toThrow();
+  });
+
+  it("fails with the plugin name when the repo has no release", async () => {
+    await expect(run(newWorld())).rejects.toThrow(
+      `${source.repo}: no published GitHub release (404)`,
+    );
   });
 });
 

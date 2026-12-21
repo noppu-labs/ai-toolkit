@@ -71,7 +71,7 @@ run `seed <plugin>/<name>`), and finish with `verify`.
 ## The plugin sync pull request
 
 The pages of plugins from other repos, at `/plugins/<name>`, are copies of each plugin's
-`docs/toolkit-page.yaml` and images, taken at its latest npm release.
+`docs/toolkit-page.yaml` and images, taken at its latest release (npm, or GitHub for a plugin with no package).
 `.github/workflows/plugin-sync.yml` runs the sync every day and opens a pull request from
 `chore/plugin-sync` when a copy changed. The format and the CLI are in
 [plugin-pages.md](plugin-pages.md#plugins-from-other-repos), and the reasons are in

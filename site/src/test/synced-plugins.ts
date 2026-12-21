@@ -58,3 +58,23 @@ export const CACHE_MANAGER_PLUGIN: SyncedPlugin<SyncedPage> = {
   license: "MIT",
   page: collectionPage(cacheManagerYaml),
 };
+
+/** A synced plugin with no npm package, on Orca only: its version comes from a GitHub release. */
+export const RELEASE_ONLY_PLUGIN: SyncedPlugin<SyncedPage> = {
+  name: "orca-reviewer",
+  repo: "noppu-labs/orca-reviewer",
+  version: "0.8.1",
+  license: "MIT",
+  page: {
+    ...CACHE_MANAGER_PLUGIN.page,
+    install: {
+      hosts: [
+        {
+          label: "Orca",
+          platform: "orca",
+          commands: ["orca plugin install noppu-labs/orca-reviewer"],
+        },
+      ],
+    },
+  },
+};

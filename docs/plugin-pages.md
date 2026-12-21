@@ -230,10 +230,15 @@ explains why.
 
 ### What gets synced
 
-`npm run sync:plugins -w site` reads the `latest` dist-tag of the plugin's npm package and
-fetches the repo at the tag `v<version>`. That tag has to exist, and the `package.json` at
-the tag has to name the same package and carry the same version. The page shows the version
-and license from that `package.json`. A change to the manifest appears on the site after the
+`npm run sync:plugins -w site` finds the plugin's latest release and fetches the repo at the
+tag `v<version>`. A lock entry with a `package` reads the `latest` dist-tag of that npm
+package. An entry without one, for a plugin that has no npm package, takes the tag its
+repo's latest GitHub release points at: the sync asks `https://github.com/<repo>/releases/latest`
+without following the redirect and reads the tag from its `Location`. A repo with no
+release, or a release whose tag is not `vX.Y.Z`, fails that plugin and the others still
+sync. That tag has to exist, and the `package.json` at the tag has to carry the same version
+and a license. Its `name` is the npm package, or the plugin name when the entry has none.
+The page shows the version and license from that `package.json`. A change to the manifest appears on the site after the
 next release of the plugin, and after a maintainer merges the sync pull request.
 
 ### Fields
@@ -419,7 +424,8 @@ links:
    after the plugin: the page's URL and the lock key are the repo name, in lowercase letters,
    digits and single hyphens.
 2. Put `docs/toolkit-page.yaml` and its images in the plugin repo, and release them.
-3. Add an entry to `site/synced-lock.json` with only the repo and the package:
+3. Add an entry to `site/synced-lock.json` with only the repo and the package (leave out
+   `package` for a plugin that is not on npm):
 
    ```json
    "opencode-example": {
@@ -451,7 +457,7 @@ build fail. Then check the same copy as in step 5 of adding one.
 
 ### Previewing an unreleased manifest
 
-`--ref <name>=<ref>` syncs one plugin from a tag, branch or commit instead of its npm
+`--ref <name>=<ref>` syncs one plugin from a tag, branch or commit instead of its latest
 release:
 
 ```sh
