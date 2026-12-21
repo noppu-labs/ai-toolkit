@@ -20,7 +20,7 @@ function emitted(path: string, width: number, height: number): ImageMetadata {
   };
 }
 
-/** A manifest as the `opencode` collection reads it, with its images resolved. */
+/** A manifest as the `synced` collection reads it, with its images resolved. */
 function collectionPage(source: string): SyncedPage {
   const raw: RawSyncedManifest = rawSyncedManifestSchema.parse(
     parse(source, YAML_OPTIONS),
