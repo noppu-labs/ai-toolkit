@@ -11,6 +11,8 @@ export interface Platform {
   id: PlatformId;
   label: string;
   tagLabel: string;
+  /** Whether the toolkit's skills load on this platform. */
+  loadsSkills: boolean;
   /** The platform's own page, when it has one. */
   pagePath?: string;
 }
@@ -20,19 +22,22 @@ export const PLATFORMS: Readonly<Record<PlatformId, Platform>> = {
     id: "claude-code",
     label: "Claude Code",
     tagLabel: "Claude Code",
+    loadsSkills: true,
   },
   "skills-cli": {
     id: "skills-cli",
     label: "skills CLI",
     tagLabel: "Other agents (skills CLI)",
+    loadsSkills: true,
   },
   opencode: {
     id: "opencode",
     label: "OpenCode",
     tagLabel: "OpenCode",
+    loadsSkills: true,
     pagePath: "/opencode",
   },
-  orca: { id: "orca", label: "Orca", tagLabel: "Orca" },
+  orca: { id: "orca", label: "Orca", tagLabel: "Orca", loadsSkills: false },
 };
 
 export function isPlatformId(value: unknown): value is PlatformId {

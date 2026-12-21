@@ -48,3 +48,11 @@ describe("platformsWithPages", () => {
     expect(platformsWithPages(["opencode", "opencode"])).toHaveLength(1);
   });
 });
+
+describe("loadsSkills", () => {
+  it("is true for every platform but Orca", () => {
+    expect(PLATFORM_IDS.filter((id) => !PLATFORMS[id].loadsSkills)).toEqual([
+      "orca",
+    ]);
+  });
+});
