@@ -180,4 +180,46 @@ describe("resolveSitePlugins", () => {
       `plugin review is both in this repo and synced from ${REVIEWER_PLUGIN.repo}`,
     );
   });
+
+  it("uses a copy file's chips instead of the counts", () => {
+    const [first, ...rest] = FIXTURE_IN_REPO_PAGES;
+    if (first === undefined) {
+      throw new Error("the fixture has no pages");
+    }
+    const withChips = {
+      ...first,
+      copy: { ...first.copy, chips: ["only this"] },
+    };
+
+    expect(resolveSitePlugins([withChips, ...rest], [])[0]?.chips).toEqual([
+      "only this",
+    ]);
+  });
+
+  it("carries a synced plugin's install note, and omits it when there is none", () => {
+    const noted = resolveSitePlugins([], [CACHE_MANAGER_PLUGIN])[0];
+    const { note: _note, ...install } = CACHE_MANAGER_PLUGIN.page.install;
+    const bare = resolveSitePlugins(
+      [],
+      [
+        {
+          ...CACHE_MANAGER_PLUGIN,
+          page: { ...CACHE_MANAGER_PLUGIN.page, install },
+        },
+      ],
+    )[0];
+
+    expect(CACHE_MANAGER_PLUGIN.page.install.note).toBeDefined();
+    expect(noted?.installNote).toBe(CACHE_MANAGER_PLUGIN.page.install.note);
+    expect(bare).not.toHaveProperty("installNote");
+  });
+
+  it("takes an in-repo plugin's on-your-machine list from its copy", () => {
+    const review = FIXTURE_SITE_PLUGINS[0];
+
+    expect(review?.security.onYourMachine).toEqual(
+      FIXTURE_IN_REPO_PAGES[0]?.copy.security.onYourMachine,
+    );
+    expect(review?.security.onYourMachine.length).toBeGreaterThan(0);
+  });
 });
