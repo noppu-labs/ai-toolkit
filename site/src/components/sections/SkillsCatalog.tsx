@@ -275,7 +275,6 @@ interface SkillsCatalogProps {
 }
 
 export function SkillsCatalog({ plugins }: SkillsCatalogProps): ReactElement {
-  const headingId = useId();
   const paneId = useId();
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const leftDesktop = useLeftDesktop(desktop);
@@ -350,26 +349,16 @@ export function SkillsCatalog({ plugins }: SkillsCatalogProps): ReactElement {
   const stepper = useStepper(filtered, groups, selected, choose, expand);
 
   return (
-    // biome-ignore lint/correctness/useUniqueElementIds: the in-page anchor the nav links to; the section renders once.
+    // biome-ignore lint/correctness/useUniqueElementIds: the in-page anchor a `/skills#skills` link lands on; the section renders once.
     <section
-      aria-labelledby={headingId}
+      aria-label="Skills catalogue"
       className="scroll-mt-header border-y-3 border-edge bg-secondary-background outline-hidden"
       id="skills"
-      // Focusable from script, so following a plugin card's skills link moves focus here.
+      // Focusable from script, so a fragment landing here moves focus to it.
       tabIndex={-1}
     >
-      <div className="mx-auto max-w-300 px-4 pt-10 pb-10 sm:px-6 md:pt-22 md:pb-24">
-        <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">
-          04 — Skills
-        </p>
-        <h2
-          className="mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] md:mt-3 md:text-5xl md:leading-none"
-          id={headingId}
-        >
-          The whole catalog.
-        </h2>
-
-        <div className="mt-2 md:mt-5 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start lg:gap-8">
+      <div className="mx-auto max-w-300 px-4 py-10 sm:px-6 md:py-16">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start lg:gap-8">
           <div className="min-w-0">
             <SkillFilterBar
               chips={chips}

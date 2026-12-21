@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Page } from "playwright";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { buildCatalog } from "../../scripts/build-catalog.ts";
 import { catalogSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl } from "../../src/lib/head.ts";
 import { pageHead, skillPages } from "../../src/lib/pages.ts";
 import { REPO_URL } from "../../src/lib/repo.ts";
-import { pluginPath, skillPath } from "../../src/lib/site.ts";
+import { pluginPath, SKILLS_PATH, skillPath } from "../../src/lib/site.ts";
 import {
+  belowHeader,
   type OpenedPage,
   type OpenPageOptions,
   openPage,
@@ -192,7 +192,7 @@ describe.each(PAGES)(
         .locator('nav[aria-label="Breadcrumb"] a')
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-      expect(hrefs).toEqual(["/#skills", pluginPath(skill.plugin)]);
+      expect(hrefs).toEqual([SKILLS_PATH, pluginPath(skill.plugin)]);
     });
 
     it("links the plugin's other skills, in catalog order", async () => {
@@ -215,7 +215,7 @@ describe.each(PAGES)(
         .locator('header a[href*="#"]')
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-      expect(hrefs).toEqual(["/#install", "/#skills", "/#security"]);
+      expect(hrefs).toEqual(["/#install", "/#security"]);
     });
 
     it("hydrates the header, the skill's detail, the footer and the consent banner only", async () => {
@@ -253,17 +253,6 @@ describe("a skill page with scripts", () => {
     // Fail on a missing element well before the test's own timeout.
     page.page.setDefaultTimeout(5000);
     return page;
-  }
-
-  /** How far `selector`'s top sits below the sticky header's bottom, in CSS pixels. */
-  function belowHeader(page: Page, selector: string): Promise<number> {
-    return page.evaluate((target: string): number => {
-      const header = document.querySelector("header")?.getBoundingClientRect();
-      const element = document.querySelector(target)?.getBoundingClientRect();
-      return header === undefined || element === undefined
-        ? Number.NaN
-        : element.top - header.bottom;
-    }, selector);
   }
 
   it("lands the home page's Install section just below the sticky header", async () => {

@@ -2,10 +2,11 @@ import {
   type Browser,
   type BrowserContextOptions,
   chromium,
+  type Locator,
   type Page,
   type Response,
 } from "playwright";
-import { afterAll, inject } from "vitest";
+import { afterAll, afterEach, inject } from "vitest";
 
 export interface OpenPageOptions {
   javaScript?: boolean;
@@ -138,6 +139,65 @@ export function settle(page: Page): Promise<void> {
     await idle();
     await idle();
   });
+}
+
+/** How far `selector`'s top sits below the sticky header's bottom, in CSS pixels. */
+export function belowHeader(page: Page, selector: string): Promise<number> {
+  return page.evaluate((target: string): number => {
+    const header = document.querySelector("header")?.getBoundingClientRect();
+    const element = document.querySelector(target)?.getBoundingClientRect();
+    return header === undefined || element === undefined
+      ? Number.NaN
+      : element.top - header.bottom;
+  }, selector);
+}
+
+/** Whether the element is the page's focused element. */
+export function isFocused(element: Locator): Promise<boolean> {
+  return element.evaluate(
+    (node: Element): boolean => node === document.activeElement,
+  );
+}
+
+/** Waits until Astro has handed every island to React. */
+export async function hydrated(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => document.querySelector("astro-island[ssr]") === null,
+  );
+}
+
+/** Opens and tracks pages for a test file: `afterEach` closes every one it opened. */
+export interface PageTracker {
+  /** Has `afterEach` close the page. */
+  track: (page: OpenedPage) => OpenedPage;
+  /** Opens `path` of the built site and waits until it has hydrated and settled. */
+  open: (path: string, options?: OpenPageOptions) => Promise<OpenedPage>;
+}
+
+/** Call once at the top of a test file. */
+export function trackPages(): PageTracker {
+  const opened: OpenedPage[] = [];
+
+  afterEach(async () => {
+    await Promise.all(opened.splice(0).map((page) => page.close()));
+  });
+
+  const track = (page: OpenedPage): OpenedPage => {
+    opened.push(page);
+    // Fail on a missing element well before the test's own timeout.
+    page.page.setDefaultTimeout(5000);
+    return page;
+  };
+  const open = async (
+    path: string,
+    options: OpenPageOptions = {},
+  ): Promise<OpenedPage> => {
+    const page = track(await openPage(path, options));
+    await settle(page.page);
+    return page;
+  };
+
+  return { track, open };
 }
 
 /** How far past its limit an element's right edge may sit: rounding. */

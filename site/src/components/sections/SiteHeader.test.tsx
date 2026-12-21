@@ -98,7 +98,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#install", "/plugins", "#skills", "#security"]);
+    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "#security"]);
     await expect.element(menuButton).not.toBeInTheDocument();
   });
 
@@ -115,7 +115,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["/#install", "/plugins", "/#skills", "/#security"]);
+    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/#security"]);
   });
 
   it.each(["", "/"] as const)(
@@ -165,6 +165,24 @@ describe("SiteHeader on wide screens", () => {
       const link = page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: "Plugins", exact: true });
+      await expect.element(link).toBeVisible();
+      expect(link.element().getAttribute("aria-current")).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["/skills", "page"],
+    ["/skills/deep", "page"],
+    ["/skillsx", null],
+    ["/", null],
+  ])(
+    "sets aria-current on the Skills link at %s: %s",
+    async (currentPath, expected) => {
+      renderHeader({ currentPath });
+
+      const link = page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "Skills", exact: true });
       await expect.element(link).toBeVisible();
       expect(link.element().getAttribute("aria-current")).toBe(expected);
     },
@@ -312,7 +330,7 @@ describe("SiteHeader on phones", () => {
       ["01Install", "#install"],
       ["02Plugins", "/plugins"],
       ["03OpenCode", "/opencode"],
-      ["04Skills", "#skills"],
+      ["04Skills", "/skills"],
       ["05Security", "#security"],
     ]);
     for (const link of links) {
@@ -354,18 +372,18 @@ describe("SiteHeader on phones", () => {
     render(
       <>
         <SiteHeader />
-        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the skills section. */}
-        <section id="skills">
+        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the security section. */}
+        <section id="security">
           <button type="button">In the section</button>
         </section>
       </>,
     );
 
     await menuButton.click();
-    await menu.getByRole("link", { name: /Skills/ }).click();
+    await menu.getByRole("link", { name: /Security/ }).click();
 
     await expect.element(menu).not.toBeInTheDocument();
-    expect(window.location.hash).toBe("#skills");
+    expect(window.location.hash).toBe("#security");
     await expect.element(menuButton).not.toHaveFocus();
     await userEvent.tab();
     await expect

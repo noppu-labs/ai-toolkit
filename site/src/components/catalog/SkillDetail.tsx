@@ -9,6 +9,7 @@ import {
 } from "react";
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
+import { CardLink } from "@/components/opencode/CardParts";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { CatalogSkill } from "@/lib/catalog";
 import {
@@ -17,7 +18,7 @@ import {
   otherInstallMethod,
   pluginInstallSteps,
 } from "@/lib/install-methods";
-import { skillPath, skillShareUrl } from "@/lib/site";
+import { pluginPath, skillPath, skillShareUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
 
@@ -163,7 +164,7 @@ function SkillInstall({ plugin }: { plugin: string }): ReactElement {
 interface SkillDetailBodyProps {
   skill: CatalogSkill;
   surface: DetailSurface;
-  /** Adds a link to the skill's own page. Leave it off on that page. */
+  /** Adds links to the skill's own page and its plugin's page. Leave it off on the skill's page, which has both in its breadcrumb. */
   pageLink?: boolean;
 }
 
@@ -238,6 +239,13 @@ export function SkillDetailBody({
           Read the full skill<span className="sr-only"> of {skill.name}</span>
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2.5} />
         </a>
+      ) : null}
+      {pageLink ? (
+        <div className="mt-3">
+          <CardLink href={pluginPath(skill.plugin)}>
+            Part of {skill.plugin}
+          </CardLink>
+        </div>
       ) : null}
     </>
   );

@@ -42,7 +42,7 @@ describe("SkillPage", () => {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect
       .element(crumbs.getByRole("link", { name: "Skills" }))
-      .toHaveAttribute("href", "/#skills");
+      .toHaveAttribute("href", "/skills");
     await expect
       .element(crumbs.getByRole("link", { name: "laravel" }))
       .toHaveAttribute("href", "/plugins/laravel");

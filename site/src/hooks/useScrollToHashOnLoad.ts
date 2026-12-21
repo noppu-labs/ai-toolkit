@@ -25,7 +25,7 @@ function whenIdle(callback: () => void): () => void {
 }
 
 /**
- * The browser jumps to a URL fragment's target (`/#skills`) in the prerendered
+ * The browser jumps to a URL fragment's target (`/skills#skills`) in the prerendered
  * page, but hydration then moves it: the catalog collapses its long groups, and
  * islands that hydrate later, on idle, can change height (a saved skills CLI
  * preference shortens the install section and the plugin cards). So this waits

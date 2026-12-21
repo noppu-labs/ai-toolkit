@@ -21,7 +21,7 @@ describe("404.html", () => {
     );
 
     expect(doc.querySelector("h1")?.textContent).toBe("This page wandered off");
-    expect(links).toEqual(["/", "/", "/#skills", REPO_URL]);
+    expect(links).toEqual(["/", "/", "/skills", REPO_URL]);
     const local = [...doc.querySelectorAll("[src], link[href]")].map(
       (element) => element.getAttribute("src") ?? element.getAttribute("href"),
     );

@@ -7,13 +7,14 @@ import {
   useId,
   useRef,
 } from "react";
+import { CardLink } from "@/components/opencode/CardParts";
 import {
   type CatalogSkill,
   SKILL_ROW_ATTRIBUTE,
   type SkillGroup,
 } from "@/lib/catalog";
 import { pluginColorClass } from "@/lib/plugins";
-import { skillPath } from "@/lib/site";
+import { pluginPath, skillPath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { CountBadge } from "./CountBadge.tsx";
 
@@ -142,6 +143,14 @@ function SkillGroupList({
             count={group.skills.length}
           />
         </h3>
+        <div className="ml-auto">
+          <CardLink
+            href={pluginPath(group.plugin)}
+            label={`Plugin page of ${group.plugin}`}
+          >
+            Plugin page
+          </CardLink>
+        </div>
       </div>
       <ul
         aria-labelledby={headingId}
