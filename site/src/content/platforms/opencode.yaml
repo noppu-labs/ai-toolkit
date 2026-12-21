@@ -20,7 +20,7 @@ blocks:
   - kind: also-on
     heading: The toolkit's skills, packaged for OpenCode.
   - kind: skills
-    heading: Skills you can load
+    heading: Load the toolkit's skills in OpenCode.
 outro:
-  text: Using Claude Code, Orca or another agent? Every plugin lists the agents it installs on.
+  text: Using Claude Code or another agent? Every plugin lists the agents it installs on.
   linkLabel: All plugins

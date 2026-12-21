@@ -8,7 +8,12 @@ import {
   skillsOn,
 } from "../../src/lib/platform-pages.ts";
 import { PLATFORMS, platformsWithPages } from "../../src/lib/platforms.ts";
-import { PLUGINS_PATH, pluginPath, skillPath } from "../../src/lib/site.ts";
+import {
+  PLUGINS_PATH,
+  pluginPath,
+  SKILLS_PATH,
+  skillPath,
+} from "../../src/lib/site.ts";
 import { openPage, pastTheRightEdge, settle, trackPages } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 
@@ -57,7 +62,7 @@ describe("the OpenCode platform page", () => {
     expect(await page.locator("main h2").allTextContents()).toEqual([
       "Fewer prompts, cheaper sessions.",
       "The toolkit's skills, packaged for OpenCode.",
-      "Skills you can load",
+      "Load the toolkit's skills in OpenCode.",
     ]);
     expect(
       await page.locator("main section > p.uppercase").allTextContents(),
@@ -229,6 +234,9 @@ describe("every page type", () => {
   const PHONE_PATHS = [
     OPENCODE_PATH,
     ...PLUGINS.map(({ name }) => pluginPath(name)),
+    "/",
+    PLUGINS_PATH,
+    SKILLS_PATH,
   ];
 
   it.each(PHONE_PATHS)(
