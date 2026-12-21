@@ -1,0 +1,191 @@
+import { describe, expect, it } from "vitest";
+import { canonicalUrl } from "../../src/lib/head.ts";
+import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
+import {
+  alsoOn,
+  builtFor,
+  platformCommand,
+  skillsOn,
+} from "../../src/lib/platform-pages.ts";
+import { PLUGINS_PATH, pluginPath, skillPath } from "../../src/lib/site.ts";
+import { openPage, pastTheRightEdge, settle, trackPages } from "./browser.ts";
+import { distSitePlugins } from "./site-model.ts";
+
+const PLUGINS = distSitePlugins();
+const REVIEWER = "opencode-permission-reviewer";
+const BUILT_FOR = builtFor(PLUGINS, "opencode");
+const ALSO_ON = alsoOn(PLUGINS, "opencode");
+const SKILLS = skillsOn(PLUGINS, "opencode");
+
+const { open, track } = trackPages();
+
+function componentName(url: string | null): string {
+  return (url ?? "").split("/").pop()?.split(".")[0] ?? "";
+}
+
+describe("the OpenCode platform page", () => {
+  const TITLE = "Plugins for OpenCode · AI Toolkit";
+
+  it("keeps the /opencode URL, with its own title, description and canonical URL", async () => {
+    const { page, response } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+    const description = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+
+    expect(response?.status()).toBe(200);
+    expect(await page.title()).toBe(TITLE);
+    expect(description).toContain("permission reviewer");
+    expect(description).toContain("cache manager");
+    expect(description).toContain("review and investigate");
+    expect(description?.length).toBeLessThanOrEqual(160);
+    expect(
+      await page.locator('link[rel="canonical"]').getAttribute("href"),
+    ).toBe(canonicalUrl(OPENCODE_PATH));
+  });
+
+  it("has one h1, the three numbered blocks and a breadcrumb back home", async () => {
+    const { page } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+
+    expect(await page.locator("h1").allTextContents()).toEqual([
+      "Plugins for OpenCode.",
+    ]);
+    expect(await page.locator("main h2").allTextContents()).toEqual([
+      "Fewer prompts, cheaper sessions.",
+      "The toolkit's skills, packaged for OpenCode.",
+      "Skills you can load",
+    ]);
+    expect(
+      await page.locator("main section > p.uppercase").allTextContents(),
+    ).toEqual([
+      "01 — Built for OpenCode",
+      "02 — Also on OpenCode",
+      "03 — Skills you can load",
+    ]);
+    expect(
+      await page
+        .getByRole("navigation", { name: "Breadcrumb" })
+        .getByRole("link")
+        .evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+    ).toEqual(["/"]);
+  });
+
+  it("lists the built-for plugins with their opencode plugin add commands", async () => {
+    const { page } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+    const hrefs = await page
+      .locator("main article h3 a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const commands = await page.locator("main article code").allTextContents();
+
+    expect(BUILT_FOR.map(({ name }) => name)).toEqual([
+      REVIEWER,
+      "opencode-cache-manager",
+    ]);
+    for (const plugin of BUILT_FOR) {
+      expect(hrefs).toContain(pluginPath(plugin.name));
+      expect(commands).toContain(platformCommand(plugin, "opencode"));
+      expect(platformCommand(plugin, "opencode")).toMatch(
+        /^opencode plugin add /,
+      );
+    }
+  });
+
+  it("lists review and investigate as also on OpenCode, with their platform tags and no command of their own", async () => {
+    const { page } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+    const hrefs = await page
+      .locator("main article h3 a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(ALSO_ON.map(({ name }) => name)).toEqual(["review", "investigate"]);
+    for (const plugin of ALSO_ON) {
+      expect(hrefs).toContain(pluginPath(plugin.name));
+    }
+    expect(await page.locator("main article").count()).toBe(
+      BUILT_FOR.length + ALSO_ON.length,
+    );
+    expect(await page.locator("main article code").count()).toBe(
+      BUILT_FOR.length,
+    );
+  });
+
+  it("lists the nine skills OpenCode loads, each linking to its page", async () => {
+    const { page } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+    const hrefs = await page
+      .locator("main ul a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(SKILLS).toHaveLength(9);
+    expect(hrefs).toEqual(SKILLS.map(({ name }) => skillPath(name)));
+  });
+
+  it("ends with a band that links the plugin catalogue", async () => {
+    const { page } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+    const link = page.locator(`main a[href="${PLUGINS_PATH}"]`).last();
+
+    expect((await link.textContent())?.trim()).toBe("All plugins");
+  });
+
+  it("describes its breadcrumb as JSON-LD", async () => {
+    const { page } = track(
+      await openPage(OPENCODE_PATH, { javaScript: false }),
+    );
+    const scripts = await page
+      .locator('script[type="application/ld+json"]')
+      .allTextContents();
+
+    expect(scripts).toHaveLength(1);
+    expect(JSON.parse(scripts[0] ?? "").itemListElement).toMatchObject([
+      { position: 1, name: "Home", item: canonicalUrl("/") },
+      { position: 2, name: "OpenCode", item: canonicalUrl(OPENCODE_PATH) },
+    ]);
+  });
+
+  it("hydrates the header, the built-for cards, the footer and the consent banner only", async () => {
+    const { page, errors } = await open(OPENCODE_PATH);
+    const islands = await page
+      .locator("astro-island")
+      .evaluateAll((elements) =>
+        elements.map((island) => island.getAttribute("component-url")),
+      );
+
+    expect(islands.map(componentName)).toEqual([
+      "ConsentBanner",
+      "HeaderIsland",
+      "PlatformBlocks",
+      "Footer",
+    ]);
+    expect(await page.locator("astro-island h1").count()).toBe(0);
+    expect(await page.locator("astro-island[ssr]").count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe("every page type", () => {
+  const PHONE = { width: 390, height: 844 } as const;
+  const PHONE_PATHS = [
+    OPENCODE_PATH,
+    ...PLUGINS.map(({ name }) => pluginPath(name)),
+  ];
+
+  it.each(PHONE_PATHS)(
+    "has nothing past the right edge at 390px: %s",
+    async (path) => {
+      const phone = track(await openPage(path, PHONE));
+      await settle(phone.page);
+
+      expect(await pastTheRightEdge(phone.page)).toEqual([]);
+      expect(phone.errors).toEqual([]);
+    },
+  );
+});

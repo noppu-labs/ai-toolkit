@@ -1,6 +1,7 @@
 import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
-import { OPENCODE_PATH } from "./opencode.ts";
+import type { PlatformPageCopy } from "./platform-page.ts";
+import { PLATFORMS, type PlatformId } from "./platforms.ts";
 import { pluralize } from "./pluralize.ts";
 import {
   PLUGINS_PATH,
@@ -21,7 +22,7 @@ import {
 export interface PageHead {
   title: string;
   description: string;
-  /** Root-relative, with no trailing slash past the root: `/`, `/privacy`, `/skills/<name>`, `/plugins`, `/plugins/<name>` or `/opencode`. */
+  /** Root-relative, with no trailing slash past the root: `/`, `/privacy`, `/skills/<name>`, `/plugins`, `/plugins/<name>` or a platform's page such as `/opencode`. */
   path: string;
   /** The link preview's image; the site's social card when left out. */
   image?: SocialImage;
@@ -47,14 +48,6 @@ export const HOME_HEAD: PageHead = {
   description: HOME_DESCRIPTION,
   path: "/",
   jsonLd: [websiteJsonLd(HOME_DESCRIPTION)],
-};
-
-export const OPENCODE_HUB_HEAD: PageHead = {
-  title:
-    "OpenCode plugins for permission review and prompt caching · AI Toolkit",
-  description:
-    "Four OpenCode plugins from Noppu Labs: an AI permission reviewer, a prompt cache manager, and the toolkit's review and investigate packages.",
-  path: OPENCODE_PATH,
 };
 
 export const PLUGINS_HEAD: PageHead = {
@@ -122,6 +115,23 @@ export function pluginHead(plugin: SitePlugin, image?: SocialImage): PageHead {
         { name: plugin.name, path: plugin.path },
       ]),
       softwareApplicationJsonLd(plugin),
+    ],
+  };
+}
+
+/** The head of a platform's page, at `/<id>`. */
+export function platformHead(id: PlatformId, copy: PlatformPageCopy): PageHead {
+  const path = `/${id}`;
+
+  return {
+    title: `${copy.seo.title} · AI Toolkit`,
+    description: copy.seo.description,
+    path,
+    jsonLd: [
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: PLATFORMS[id].label, path },
+      ]),
     ],
   };
 }

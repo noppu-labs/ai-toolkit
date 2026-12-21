@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_SITE_PLUGINS } from "../test/site-plugins.ts";
+import type { PlatformPageCopy } from "./platform-page.ts";
 import {
   alsoOn,
   builtFor,
   platformCommand,
   skillsOn,
+  titleParts,
+  visibleBlocks,
 } from "./platform-pages.ts";
 
 function names(plugins: readonly { name: string }[]): string[] {
@@ -67,5 +70,70 @@ describe("platformCommand", () => {
     expect(() => platformCommand(find("laravel"), "opencode")).toThrow(
       /laravel/,
     );
+  });
+});
+
+describe("titleParts", () => {
+  it("splits the title around the platform label", () => {
+    expect(titleParts("Plugins for OpenCode.", "OpenCode")).toEqual({
+      before: "Plugins for ",
+      after: ".",
+    });
+  });
+
+  it("splits at the first match", () => {
+    expect(titleParts("OpenCode, for OpenCode", "OpenCode")).toEqual({
+      before: "",
+      after: ", for OpenCode",
+    });
+  });
+
+  it("throws when the title lacks the label", () => {
+    expect(() => titleParts("Plugins", "OpenCode")).toThrow(/OpenCode/);
+  });
+});
+
+describe("visibleBlocks", () => {
+  const BLOCKS: PlatformPageCopy["blocks"] = [
+    { kind: "built-for", heading: "One." },
+    { kind: "also-on", heading: "Two.", lede: "A lede for two." },
+    { kind: "skills", heading: "Three." },
+  ];
+
+  it("numbers each block and names it after the platform", () => {
+    expect(
+      visibleBlocks(BLOCKS, "OpenCode", {
+        "built-for": 2,
+        "also-on": 2,
+        skills: 9,
+      }),
+    ).toEqual([
+      {
+        kind: "built-for",
+        heading: "One.",
+        eyebrow: "01 — Built for OpenCode",
+      },
+      {
+        kind: "also-on",
+        heading: "Two.",
+        lede: "A lede for two.",
+        eyebrow: "02 — Also on OpenCode",
+      },
+      {
+        kind: "skills",
+        heading: "Three.",
+        eyebrow: "03 — Skills you can load",
+      },
+    ]);
+  });
+
+  it("leaves out a block with no entries and numbers the rest from 01", () => {
+    expect(
+      visibleBlocks(BLOCKS, "OpenCode", {
+        "built-for": 0,
+        "also-on": 2,
+        skills: 0,
+      }).map((block) => block.eyebrow),
+    ).toEqual(["01 — Also on OpenCode"]);
   });
 });
