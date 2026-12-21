@@ -8,6 +8,29 @@ import { resetPreferences } from "@/test/preferences";
 import { SiteHeader, type SiteHeaderProps } from "./SiteHeader.tsx";
 
 const SECTIONS = ["Install", "Plugins", "Skills", "Security"] as const;
+/** Each page link, the paths that mark it current, and paths that must not. */
+const CURRENT_PAGE_CASES: readonly {
+  label: string;
+  current: readonly string[];
+  not: readonly string[];
+}[] = [
+  {
+    label: "OpenCode",
+    current: ["/opencode", "/opencode/x"],
+    not: ["/", "/opencodes", "/skills/deep"],
+  },
+  {
+    label: "Plugins",
+    current: ["/plugins", "/plugins/review"],
+    not: ["/pluginsx", "/"],
+  },
+  {
+    label: "Skills",
+    current: ["/skills", "/skills/deep"],
+    not: ["/skillsx", "/"],
+  },
+];
+
 const OPENCODE_LINK = { name: "OpenCode", exact: true } as const;
 
 function renderHeader(props: SiteHeaderProps = {}): void {
@@ -133,56 +156,27 @@ describe("SiteHeader on wide screens", () => {
     },
   );
 
-  it.each([
-    ["/opencode", "page"],
-    ["/opencode/x", "page"],
-    ["/", null],
-    ["/opencodes", null],
-    ["/skills/deep", null],
-  ])(
-    "sets aria-current on the OpenCode link at %s: %s",
-    async (currentPath, expected) => {
+  it.each(
+    CURRENT_PAGE_CASES.flatMap(({ label, current, not }) => [
+      ...current.map((path): [string, string, "page" | null] => [
+        label,
+        path,
+        "page",
+      ]),
+      ...not.map((path): [string, string, "page" | null] => [
+        label,
+        path,
+        null,
+      ]),
+    ]),
+  )(
+    "sets aria-current on the %s link at %s: %s",
+    async (label, currentPath, expected) => {
       renderHeader({ currentPath });
 
       const link = page
         .getByRole("navigation", { name: "Main" })
-        .getByRole("link", OPENCODE_LINK);
-      await expect.element(link).toBeVisible();
-      expect(link.element().getAttribute("aria-current")).toBe(expected);
-    },
-  );
-
-  it.each([
-    ["/plugins", "page"],
-    ["/plugins/review", "page"],
-    ["/pluginsx", null],
-    ["/", null],
-  ])(
-    "sets aria-current on the Plugins link at %s: %s",
-    async (currentPath, expected) => {
-      renderHeader({ currentPath });
-
-      const link = page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "Plugins", exact: true });
-      await expect.element(link).toBeVisible();
-      expect(link.element().getAttribute("aria-current")).toBe(expected);
-    },
-  );
-
-  it.each([
-    ["/skills", "page"],
-    ["/skills/deep", "page"],
-    ["/skillsx", null],
-    ["/", null],
-  ])(
-    "sets aria-current on the Skills link at %s: %s",
-    async (currentPath, expected) => {
-      renderHeader({ currentPath });
-
-      const link = page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "Skills", exact: true });
+        .getByRole("link", { name: label, exact: true });
       await expect.element(link).toBeVisible();
       expect(link.element().getAttribute("aria-current")).toBe(expected);
     },
