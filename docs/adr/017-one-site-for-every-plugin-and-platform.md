@@ -97,8 +97,10 @@ the existing plugin pages. The second moves every plugin to one page template an
 catalogue, the skills page, the security page, the platform pages and the new home. The third
 adds the Orca plugin. A plan is written after the one before it merges.
 
-Not built yet: the navigation, the build failure on a platform slug clash, the platform pages,
-the `/skills` catalogue and the `/security` page. Later plans build them. The `/plugins`
+Not built yet: the build failure on a platform slug clash, the platform pages and the
+`/security` page. Later plans build them. The `/skills` catalogue is built: it moved off the
+home page, and a small script on the home page sends an old `/?skill=`, `/?plugin=` or `/?q=`
+link to `/skills` with the same parameters. The `/plugins`
 catalogue with its platform chips and filter is built, and so is every plugin at
 `/plugins/<name>`, with the 301 lines in `site/public/_redirects` for the two old `/opencode/`
 addresses and the build failure on a duplicate plugin name.

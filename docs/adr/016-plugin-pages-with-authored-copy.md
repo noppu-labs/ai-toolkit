@@ -45,9 +45,10 @@ what a release packages, so site copy kept there would ship to users.
 
 ### `/?plugin=` stays as view state
 
-The catalog's filter chips still write `?plugin=<name>` to the home page's address, and the
-home page keeps its canonical link. The URL is not redirected, because it is the catalog's
-own view state.
+The catalog's filter chips still write `?plugin=<name>` to the catalogue's address. The URL is
+not redirected, because it is the catalog's own view state. The catalogue itself moved from the
+home page to `/skills` ([ADR-017](017-one-site-for-every-plugin-and-platform.md)); an old
+`/?plugin=` link on the home page is sent there by a script.
 
 ### Rejected
 
