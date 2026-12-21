@@ -17,7 +17,8 @@ export function Breadcrumb({
     <nav aria-label="Breadcrumb">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] font-bold md:text-sm">
         {crumbs.map((crumb, index) => (
-          <Fragment key={crumb.label}>
+          // biome-ignore lint/suspicious/noArrayIndexKey: two crumbs can share a label, so the position is part of the key
+          <Fragment key={`${index}:${crumb.label}`}>
             {index > 0 ? <li aria-hidden="true">/</li> : null}
             {crumb.href === undefined ? (
               <li className="min-w-0 break-words">

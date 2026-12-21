@@ -44,10 +44,12 @@ export function PluginCard({
             copyLabel={`Copy the ${name} install command`}
           />
         )}
-        <CardChips
-          chips={platforms.map((id) => PLATFORMS[id].tagLabel)}
-          label="Installs on"
-        />
+        {platforms.length === 0 ? null : (
+          <CardChips
+            chips={platforms.map((id) => PLATFORMS[id].tagLabel)}
+            label="Installs on"
+          />
+        )}
       </div>
     </CardFrame>
   );

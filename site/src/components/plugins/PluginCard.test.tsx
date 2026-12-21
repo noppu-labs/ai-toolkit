@@ -53,4 +53,10 @@ describe("PluginCard", () => {
     expect(container.textContent).toContain("v0.16.0");
     expect(container.textContent).not.toContain("·");
   });
+
+  it("leaves out the Installs on list when no platform is given", async () => {
+    await render(<PluginCard {...BASE} platforms={[]} />);
+
+    expect(document.querySelector('[aria-label="Installs on"]')).toBeNull();
+  });
 });
