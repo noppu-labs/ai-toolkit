@@ -321,13 +321,19 @@ describe("/skills", () => {
     // The desktop pane appears on the catalog's first render with the
     // browser's values, so the catalog's effects have run by then.
     await page.getByRole("complementary", { name: "Skill details" }).waitFor();
+    const scrollY = (): Promise<number> => page.evaluate(() => window.scrollY);
+    const jumped = await scrollY();
     await page.mouse.wheel(0, -600);
+    await expect.poll(scrollY).toBeLessThan(jumped);
+    const scrolled = await scrollY();
     footer.resolve();
     await hydrated(page);
     await settle(page);
 
+    // Measured at 1440 × 900: the fragment jump leaves scrollY at 305; the wheel takes it to 0, where it must stay.
     expect(held).toBe(true);
-    expect(await belowHeader(page, "#skills")).toBeGreaterThan(100);
+    expect(jumped).toBeGreaterThan(0);
+    expect(await scrollY()).toBe(scrolled);
     expect(errors).toEqual([]);
   });
 });
