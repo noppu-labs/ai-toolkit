@@ -1,19 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { pluginCardProps } from "@/lib/plugin-card";
 import { PLATFORM_PARAM, readSearchParam } from "@/lib/url-state";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { PluginCatalogue } from "./PluginCatalogue.tsx";
 
-const CARDS = FIXTURE_SITE_PLUGINS.map((plugin) => ({
-  name: plugin.name,
-  href: plugin.path,
-  version: plugin.version,
-  summary: plugin.summary,
-  accentClass: plugin.accentClass,
-  platforms: plugin.platforms,
-  inside: plugin.inside,
-}));
+const CARDS = FIXTURE_SITE_PLUGINS.map(pluginCardProps);
 
 const group = page.getByRole("group", { name: "Filter plugins by agent" });
 
