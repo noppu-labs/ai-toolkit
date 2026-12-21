@@ -156,8 +156,8 @@ site adds that.
 Text is literal. The only formatting is inline code between backticks, so `pr-review` renders as
 code. HTML, Markdown links, emphasis and any other markup show up as typed. An unmatched
 backtick shows as a backtick. Backticks render as code in the `tagline`, the section headings,
-the highlight titles and bodies, the steps, the requirements, the `insideNotes` and the questions
-and answers.
+the highlight titles and bodies, the steps, the requirements, the `insideNotes`, the questions
+and answers, and the `security.onYourMachine` items.
 `title`, `seo.title`, `seo.description` and the highlight and link labels are plain text, so
 leave backticks out of them. Name a skill in backticks, and only name skills the plugin ships.
 
@@ -300,7 +300,7 @@ renders as code, and only in these fields:
 - `howItWorks.heading`, `howItWorks.steps` and `howItWorks.figure.caption`
 - `requirements.items`
 - `faq[].q` and `faq[].a`
-- `inside[].body` and `security.onYourMachine`
+- `inside[].title`, `inside[].body`, `security.onYourMachine` and `security.verify.note`
 
 Every other field shows backticks as typed. HTML, Markdown links, emphasis and any other
 markup show up as typed everywhere. An unmatched backtick shows as a backtick.
