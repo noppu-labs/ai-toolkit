@@ -342,7 +342,7 @@ describe("SkillsCatalog list", () => {
     render(<SkillsCatalog plugins={PLUGINS} />);
 
     await expect
-      .element(page.getByRole("region", { name: "The whole catalog." }))
+      .element(page.getByRole("region", { name: "Skills catalogue" }))
       .toHaveAttribute("id", "skills");
     const headings = page
       .getByRole("heading", { level: 3 })
@@ -357,6 +357,38 @@ describe("SkillsCatalog list", () => {
     await expect
       .element(page.getByRole("list", { name: "investigate 3 skills" }))
       .toBeVisible();
+  });
+
+  it("leaves the page's own heading to the page: no h1 or h2 of its own", async () => {
+    await onDesktop();
+    render(<SkillsCatalog plugins={PLUGINS} />);
+
+    expect(page.getByRole("heading", { level: 1 }).elements()).toHaveLength(0);
+    expect(page.getByRole("heading", { level: 2 }).elements()).toHaveLength(0);
+  });
+
+  it("links each plugin group's header to the plugin's page", async () => {
+    await onDesktop();
+    render(<SkillsCatalog plugins={PLUGINS} />);
+
+    await expect
+      .element(page.getByRole("link", { name: "Plugin page of investigate" }))
+      .toHaveAttribute("href", "/plugins/investigate");
+    await expect
+      .element(page.getByRole("link", { name: "Plugin page of review" }))
+      .toHaveAttribute("href", "/plugins/review");
+  });
+
+  it("links the skill in the pane back to its plugin's page", async () => {
+    await onDesktop();
+    render(<SkillsCatalog plugins={PLUGINS} />);
+
+    await expect
+      .element(page.getByRole("complementary", { name: "Skill details" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Part of review" }))
+      .toHaveAttribute("href", "/plugins/review");
   });
 
   it("links each row to the skill's own page", async () => {

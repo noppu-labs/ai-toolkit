@@ -3,7 +3,14 @@ import { FIXTURE_CATALOG } from "@/test/fixture-catalog";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { type CatalogSkill, catalogSkills } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
-import { HOME_HEAD, pageHead, pluginHead, skillPages } from "./pages.ts";
+import {
+  HOME_HEAD,
+  pageHead,
+  pluginHead,
+  SKILLS_HEAD,
+  skillPages,
+  skillsLede,
+} from "./pages.ts";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
@@ -71,6 +78,35 @@ describe("HOME_HEAD", () => {
   });
 });
 
+describe("SKILLS_HEAD", () => {
+  it("has a description of 70 to 160 characters", () => {
+    expect(SKILLS_HEAD.description.length).toBeGreaterThanOrEqual(70);
+    expect(SKILLS_HEAD.description.length).toBeLessThanOrEqual(160);
+  });
+
+  it("is the page at /skills, with a Home > Skills breadcrumb", () => {
+    expect(SKILLS_HEAD.path).toBe("/skills");
+    expect(SKILLS_HEAD.jsonLd?.map((text) => JSON.parse(text))).toEqual([
+      JSON.parse(
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Skills", path: "/skills" },
+        ]),
+      ),
+    ]);
+  });
+});
+
+describe("skillsLede", () => {
+  it("counts the skills and the plugins it is given", () => {
+    expect(skillsLede(31, 6)).toMatch(/^All 31 skills across 6 plugins\. /);
+  });
+
+  it("keeps the singular for one", () => {
+    expect(skillsLede(1, 1)).toMatch(/^All 1 skill across 1 plugin\. /);
+  });
+});
+
 describe("pageHead", () => {
   it("gives the home page the home head", () => {
     expect(pageHead({ kind: "home" })).toBe(HOME_HEAD);
@@ -85,6 +121,7 @@ describe("pageHead", () => {
         jsonLd: [
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
+            { name: "Skills", path: "/skills" },
             { name: "laravel", path: "/plugins/laravel" },
             { name: "laravel-dtos", path: "/skills/laravel-dtos" },
           ]),

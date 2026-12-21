@@ -8,6 +8,29 @@ import { resetPreferences } from "@/test/preferences";
 import { SiteHeader, type SiteHeaderProps } from "./SiteHeader.tsx";
 
 const SECTIONS = ["Install", "Plugins", "Skills", "Security"] as const;
+/** Each page link, the paths that mark it current, and paths that must not. */
+const CURRENT_PAGE_CASES: readonly {
+  label: string;
+  current: readonly string[];
+  not: readonly string[];
+}[] = [
+  {
+    label: "OpenCode",
+    current: ["/opencode", "/opencode/x"],
+    not: ["/", "/opencodes", "/skills/deep"],
+  },
+  {
+    label: "Plugins",
+    current: ["/plugins", "/plugins/review"],
+    not: ["/pluginsx", "/"],
+  },
+  {
+    label: "Skills",
+    current: ["/skills", "/skills/deep"],
+    not: ["/skillsx", "/"],
+  },
+];
+
 const OPENCODE_LINK = { name: "OpenCode", exact: true } as const;
 
 function renderHeader(props: SiteHeaderProps = {}): void {
@@ -98,7 +121,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#install", "/plugins", "#skills", "#security"]);
+    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "#security"]);
     await expect.element(menuButton).not.toBeInTheDocument();
   });
 
@@ -115,7 +138,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["/#install", "/plugins", "/#skills", "/#security"]);
+    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/#security"]);
   });
 
   it.each(["", "/"] as const)(
@@ -133,38 +156,27 @@ describe("SiteHeader on wide screens", () => {
     },
   );
 
-  it.each([
-    ["/opencode", "page"],
-    ["/opencode/x", "page"],
-    ["/", null],
-    ["/opencodes", null],
-    ["/skills/deep", null],
-  ])(
-    "sets aria-current on the OpenCode link at %s: %s",
-    async (currentPath, expected) => {
+  it.each(
+    CURRENT_PAGE_CASES.flatMap(({ label, current, not }) => [
+      ...current.map((path): [string, string, "page" | null] => [
+        label,
+        path,
+        "page",
+      ]),
+      ...not.map((path): [string, string, "page" | null] => [
+        label,
+        path,
+        null,
+      ]),
+    ]),
+  )(
+    "sets aria-current on the %s link at %s: %s",
+    async (label, currentPath, expected) => {
       renderHeader({ currentPath });
 
       const link = page
         .getByRole("navigation", { name: "Main" })
-        .getByRole("link", OPENCODE_LINK);
-      await expect.element(link).toBeVisible();
-      expect(link.element().getAttribute("aria-current")).toBe(expected);
-    },
-  );
-
-  it.each([
-    ["/plugins", "page"],
-    ["/plugins/review", "page"],
-    ["/pluginsx", null],
-    ["/", null],
-  ])(
-    "sets aria-current on the Plugins link at %s: %s",
-    async (currentPath, expected) => {
-      renderHeader({ currentPath });
-
-      const link = page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "Plugins", exact: true });
+        .getByRole("link", { name: label, exact: true });
       await expect.element(link).toBeVisible();
       expect(link.element().getAttribute("aria-current")).toBe(expected);
     },
@@ -312,7 +324,7 @@ describe("SiteHeader on phones", () => {
       ["01Install", "#install"],
       ["02Plugins", "/plugins"],
       ["03OpenCode", "/opencode"],
-      ["04Skills", "#skills"],
+      ["04Skills", "/skills"],
       ["05Security", "#security"],
     ]);
     for (const link of links) {
@@ -354,18 +366,18 @@ describe("SiteHeader on phones", () => {
     render(
       <>
         <SiteHeader />
-        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the skills section. */}
-        <section id="skills">
+        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the security section. */}
+        <section id="security">
           <button type="button">In the section</button>
         </section>
       </>,
     );
 
     await menuButton.click();
-    await menu.getByRole("link", { name: /Skills/ }).click();
+    await menu.getByRole("link", { name: /Security/ }).click();
 
     await expect.element(menu).not.toBeInTheDocument();
-    expect(window.location.hash).toBe("#skills");
+    expect(window.location.hash).toBe("#security");
     await expect.element(menuButton).not.toHaveFocus();
     await userEvent.tab();
     await expect

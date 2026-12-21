@@ -9,9 +9,12 @@ export const PRIVACY_PATH = "/privacy";
 /** The catalogue of every plugin. */
 export const PLUGINS_PATH = "/plugins";
 
+/** The catalogue of every skill. */
+export const SKILLS_PATH = "/skills";
+
 /** A skill's own page, which the build prerenders. */
 export function skillPath(skill: string): string {
-  return `/skills/${encodeURIComponent(skill)}`;
+  return `${SKILLS_PATH}/${encodeURIComponent(skill)}`;
 }
 
 /** A plugin's own page, which the build prerenders. */

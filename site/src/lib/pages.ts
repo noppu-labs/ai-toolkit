@@ -1,7 +1,14 @@
 import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
 import { OPENCODE_PATH } from "./opencode.ts";
-import { PLUGINS_PATH, PRIVACY_PATH, pluginPath, skillPath } from "./site.ts";
+import { pluralize } from "./pluralize.ts";
+import {
+  PLUGINS_PATH,
+  PRIVACY_PATH,
+  pluginPath,
+  SKILLS_PATH,
+  skillPath,
+} from "./site.ts";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
@@ -62,6 +69,24 @@ export const PLUGINS_HEAD: PageHead = {
   ],
 };
 
+export const SKILLS_HEAD: PageHead = {
+  title: "Agent skills catalogue · AI Toolkit",
+  description:
+    "Every skill across the plugins. Open one to read what your agent reads, copy its install command, or go to the plugin that ships it.",
+  path: SKILLS_PATH,
+  jsonLd: [
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Skills", path: SKILLS_PATH },
+    ]),
+  ],
+};
+
+/** The skills page's lede, with the counts the catalogue has. */
+export function skillsLede(skillCount: number, pluginCount: number): string {
+  return `All ${pluralize(skillCount, "skill")} across ${pluralize(pluginCount, "plugin")}. Open one to read what your agent reads, copy its install command, or go to the plugin that ships it.`;
+}
+
 export const PRIVACY_HEAD: PageHead = {
   title: "Privacy · AI Toolkit",
   description:
@@ -112,6 +137,7 @@ export function pageHead(page: SitePage): PageHead {
     jsonLd: [
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
+        { name: "Skills", path: SKILLS_PATH },
         {
           name: skill.plugin,
           path: pluginPath(skill.plugin),

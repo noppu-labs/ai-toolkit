@@ -1,10 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildCatalog } from "../../scripts/build-catalog.ts";
-import { skillPath } from "../../src/lib/site.ts";
 import { type OpenedPage, openPage } from "./browser.ts";
-
-const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 let opened: OpenedPage;
 
@@ -33,28 +28,10 @@ describe("the home page, before any script runs", () => {
 
   it("lays the sections out in the header's order", async () => {
     const ids = await opened.page
-      .locator("#install, #plugins, #opencode, #skills, #security")
+      .locator("#install, #plugins, #opencode, #security")
       .evaluateAll((sections) => sections.map((section) => section.id));
 
-    expect(ids).toEqual([
-      "install",
-      "plugins",
-      "opencode",
-      "skills",
-      "security",
-    ]);
-  });
-
-  it("links every skill's page once", async () => {
-    const hrefs = await opened.page
-      .locator('a[href^="/skills/"]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-    const skills = buildCatalog(REPO_ROOT).plugins.flatMap((plugin) =>
-      plugin.skills.map((skill) => skillPath(skill.name)),
-    );
-
-    expect(skills.length).toBeGreaterThan(0);
-    expect(hrefs.toSorted()).toEqual(skills.toSorted());
+    expect(ids).toEqual(["install", "plugins", "opencode", "security"]);
   });
 
   it("hydrates the interactive sections only, leaving the hero static", async () => {
@@ -70,7 +47,6 @@ describe("the home page, before any script runs", () => {
       "InstallSection",
       "PluginCards",
       "OpenCodeSection",
-      "CatalogIsland",
       "SecuritySection",
       "Footer",
     ]);

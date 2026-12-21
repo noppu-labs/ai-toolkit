@@ -40,7 +40,7 @@ describe("Hero", () => {
       .toBeVisible();
   });
 
-  it("links the calls to action to the install and skills sections", async () => {
+  it("links the calls to action to the install section and the skills page", async () => {
     renderHero();
 
     await expect
@@ -48,7 +48,7 @@ describe("Hero", () => {
       .toHaveAttribute("href", "#install");
     await expect
       .element(page.getByRole("link", { name: "Browse 3 skills" }))
-      .toHaveAttribute("href", "#skills");
+      .toHaveAttribute("href", "/skills");
   });
 
   it("captions the mascot with the plugin count", async () => {

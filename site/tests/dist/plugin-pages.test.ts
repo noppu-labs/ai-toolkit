@@ -17,6 +17,7 @@ import {
   PLUGINS_PATH,
   pluginPath,
   SITE_URL,
+  SKILLS_PATH,
   skillPath,
 } from "../../src/lib/site.ts";
 import type {
@@ -298,14 +299,16 @@ describe.each(PLUGINS)(
       ]);
     });
 
-    it("sends the header's section links to the home page and the Plugins link to the catalogue", async () => {
+    it("sends the header's section links to the home page and the Plugins and Skills links to their pages", async () => {
       expect(await hrefsOf('header a[href*="#"]')).toEqual([
         "/#install",
-        "/#skills",
         "/#security",
       ]);
       expect(await hrefsOf('header nav a[href="/plugins"]')).toEqual([
         PLUGINS_PATH,
+      ]);
+      expect(await hrefsOf('header nav a[href="/skills"]')).toEqual([
+        SKILLS_PATH,
       ]);
     });
 

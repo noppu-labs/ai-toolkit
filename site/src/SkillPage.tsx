@@ -3,7 +3,7 @@ import { Breadcrumb } from "./components/Breadcrumb.tsx";
 import { SkillRows } from "./components/SkillRows.tsx";
 import type { CatalogSkill } from "./lib/catalog.ts";
 import { pluginColorClass } from "./lib/plugins.ts";
-import { pluginPath } from "./lib/site.ts";
+import { pluginPath, SKILLS_PATH } from "./lib/site.ts";
 import { cn } from "./lib/utils.ts";
 
 interface SkillPageProps {
@@ -78,7 +78,8 @@ export function SkillPage({
     <div className="mx-auto max-w-200 px-4 pt-8 pb-14 sm:px-6 md:pt-14 md:pb-22">
       <Breadcrumb
         crumbs={[
-          { label: "Skills", href: "/#skills" },
+          { label: "Home", href: "/" },
+          { label: "Skills", href: SKILLS_PATH },
           { label: skill.plugin, href: pluginPath(skill.plugin) },
           { label: skill.name },
         ]}

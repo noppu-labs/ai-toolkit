@@ -1,39 +1,29 @@
-import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "playwright";
-import { afterEach, describe, expect, it } from "vitest";
-import { buildCatalog } from "../../scripts/build-catalog.ts";
-import type { PluginEntry } from "../../src/catalog-types.ts";
-import {
-  type CatalogSkill,
-  catalogSkills,
-  groupSkills,
-} from "../../src/lib/catalog.ts";
+import { describe, expect, it } from "vitest";
 import { pluginInstallCommand } from "../../src/lib/install-methods.ts";
 import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
-import { PLUGIN_ORDER, sortPlugins } from "../../src/lib/plugins.ts";
+import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
 import { pluginPath } from "../../src/lib/site.ts";
 import {
+  belowHeader,
+  hydrated,
+  isFocused,
   type OpenedPage,
   type OpenPageOptions,
   openPage,
   pastTheRightEdge,
   settle,
+  trackPages,
 } from "./browser.ts";
 
-const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const PLUGINS: PluginEntry[] = buildCatalog(REPO_ROOT).plugins;
 /** The standalone OpenCode plugins, whose pages the home page links to. */
 const OPENCODE_PLUGINS = [
   "opencode-permission-reviewer",
   "opencode-cache-manager",
 ] as const;
-const SKILLS: CatalogSkill[] = catalogSkills(PLUGINS);
 
 const DESKTOP = { width: 1440, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
-
-/** `SkillsCatalog`'s `COLLAPSED_ROWS.phone`: the rows a long group shows on a phone before "Show more". */
-const PHONE_ROWS = 4;
 
 /** The preferences store's entry for a visitor who chose the skills CLI. */
 const SKILLS_CLI_SAVED = {
@@ -41,56 +31,20 @@ const SKILLS_CLI_SAVED = {
     '{"state":{"installMethod":"skills-cli"},"version":1}',
 } as const;
 
-const opened: OpenedPage[] = [];
+const { open, track } = trackPages();
 
-afterEach(async () => {
-  await Promise.all(opened.splice(0).map((page) => page.close()));
-});
-
-/** Waits until Astro has handed the catalog island to React, which hydrates it next. */
-async function catalogHydrating(page: Page): Promise<void> {
-  await page.waitForFunction(
-    () =>
-      document.querySelector(
-        'astro-island[component-export="CatalogIsland"]:not([ssr])',
-      ) !== null,
-  );
-}
-
-/** Waits until Astro has handed every island to React. */
-async function hydrated(page: Page): Promise<void> {
-  await page.waitForFunction(
-    () => document.querySelector("astro-island[ssr]") === null,
-  );
-}
-
-/** Has `afterEach` close the page. */
-function track(page: OpenedPage): OpenedPage {
-  opened.push(page);
-  // Fail on a missing element well before the test's own timeout.
-  page.page.setDefaultTimeout(5000);
-  return page;
-}
-
-/** Opens `path` of the built site and waits until it has hydrated and settled. */
-async function open(
+/** Opens a legacy home-page link and waits until it has landed on `/skills`, hydrated and settled. */
+async function openRedirected(
   path: string,
   options: OpenPageOptions = {},
 ): Promise<OpenedPage> {
-  const page = track(await openPage(path, options));
-  await settle(page.page);
-  return page;
-}
-
-/** How far `selector`'s top sits below the sticky header's bottom, in CSS pixels. */
-function belowHeader(page: Page, selector: string): Promise<number> {
-  return page.evaluate((target: string): number => {
-    const header = document.querySelector("header")?.getBoundingClientRect();
-    const element = document.querySelector(target)?.getBoundingClientRect();
-    return header === undefined || element === undefined
-      ? Number.NaN
-      : element.top - header.bottom;
-  }, selector);
+  const opened = track(
+    await openPage(path, { ...options, waitForHydration: false }),
+  );
+  await opened.page.waitForURL((url) => url.pathname === "/skills");
+  await hydrated(opened.page);
+  await settle(opened.page);
+  return opened;
 }
 
 /** Whether any of the element lies inside the viewport's width. */
@@ -99,29 +53,6 @@ function onScreen(element: Locator): Promise<boolean> {
     const { left, right } = node.getBoundingClientRect();
     return right > 0 && left < window.innerWidth;
   });
-}
-
-function isFocused(element: Locator): Promise<boolean> {
-  return element.evaluate(
-    (node: Element): boolean => node === document.activeElement,
-  );
-}
-
-/** The first skill a phone hides until its group's "Show more", by the catalog's own grouping. */
-function pastThePhoneFold(): string {
-  const groups = groupSkills(
-    SKILLS,
-    sortPlugins(PLUGINS).map((plugin) => plugin.name),
-    { collapseAt: PHONE_ROWS, expanded: new Set(), pinned: null },
-  );
-  const collapsed = groups.find(
-    (group) => group.shown.length < group.skills.length,
-  );
-  const skill = collapsed?.skills[collapsed.shown.length];
-  if (skill === undefined) {
-    throw new Error("No group of the catalog collapses on a phone");
-  }
-  return skill.name;
 }
 
 function skillsLink(page: Page, plugin: string): Locator {
@@ -136,29 +67,6 @@ describe.each([DESKTOP, PHONE])(
     it("hydrates the bare page", async () => {
       const { errors } = await open("/", viewport);
 
-      expect(errors).toEqual([]);
-    });
-
-    it("hydrates a deep link to a skill", async () => {
-      const { page, errors } = await open("/?skill=deep#skills", viewport);
-
-      // The desktop pane's title, or the phone sheet's.
-      expect(
-        await page
-          .getByRole("heading", { name: "deep", exact: true })
-          .isVisible(),
-      ).toBe(true);
-      expect(errors).toEqual([]);
-    });
-
-    it("hydrates a filtered catalog", async () => {
-      const { page, errors } = await open("/?q=review#skills", viewport);
-
-      expect(
-        await page
-          .getByRole("searchbox", { name: "Filter skills" })
-          .inputValue(),
-      ).toBe("review");
       expect(errors).toEqual([]);
     });
 
@@ -263,43 +171,51 @@ describe("the home page", () => {
     expect(errors).toEqual([]);
   });
 
-  it("still filters the catalog for an old /?plugin= link", async () => {
-    const { page, errors } = await open("/?plugin=laravel#skills", {
-      reducedMotion: true,
-    });
-    const catalog = page.getByRole("region", { name: "The whole catalog." });
-    const laravel = catalog
-      .getByRole("group", { name: "Filter by plugin" })
-      .getByRole("button", { name: /^laravel \d+ skills$/ });
+  it("stays on the home page for a query string the catalogue does not use", async () => {
+    const { page, errors } = await open("/?other=1");
 
-    // The catalog reads the URL after hydrating, so the first read can come too early.
-    await expect.poll(() => laravel.getAttribute("aria-pressed")).toBe("true");
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).search).toBe("?other=1");
     expect(errors).toEqual([]);
   });
 
-  it("selects a deep-linked skill and still scrolls to the catalog", async () => {
-    const investigate = SKILLS.filter(
-      (skill) => skill.plugin === "investigate",
-    );
-    const place = investigate.findIndex((skill) => skill.name === "deep") + 1;
-    const { page, errors } = await open(
-      "/?skill=deep&plugin=investigate#skills",
-      { width: 1280, height: 900, reducedMotion: true },
-    );
+  it("has no skills section: the catalogue is at /skills", async () => {
+    const { page, errors } = await open("/");
 
+    expect(await page.locator("#skills").count()).toBe(0);
+    expect(
+      await page.locator('a[href="/skills"]').evaluateAll((l) => l.length),
+    ).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+
+  it("sends an old /?skill= link to /skills with that skill open", async () => {
+    const { page, errors } = await openRedirected("/?skill=pr-review", {
+      width: 1280,
+      height: 900,
+    });
+
+    expect(new URL(page.url()).search).toBe("?skill=pr-review");
     await expect
-      .poll(async () => Math.abs(await belowHeader(page, "#skills")))
-      .toBeLessThanOrEqual(2);
-    expect(
-      await page
-        .getByRole("link", { name: /^deep\b/ })
-        .getAttribute("aria-current"),
-    ).toBe("true");
-    expect(
-      await page
-        .getByRole("complementary", { name: "Skill details" })
-        .textContent(),
-    ).toContain(`investigate${place} of ${investigate.length}`);
+      .poll(() =>
+        page
+          .getByRole("complementary", { name: "Skill details" })
+          .textContent(),
+      )
+      .toContain("pr-review");
+    expect(errors).toEqual([]);
+  });
+
+  it("sends an old /?plugin= link to /skills filtered to that plugin", async () => {
+    const { page, errors } = await openRedirected("/?plugin=laravel", {
+      reducedMotion: true,
+    });
+    const laravel = page
+      .getByRole("group", { name: "Filter by plugin" })
+      .getByRole("button", { name: /^laravel \d+ skills$/ });
+
+    expect(new URL(page.url()).search).toBe("?plugin=laravel");
+    await expect.poll(() => laravel.getAttribute("aria-pressed")).toBe("true");
     expect(errors).toEqual([]);
   });
 
@@ -325,109 +241,6 @@ describe("the home page", () => {
     ).toBeLessThanOrEqual(360);
     // The frame clips sideways overflow instead of scrolling it.
     expect(await pastTheRightEdge(page)).toEqual([]);
-    expect(errors).toEqual([]);
-  });
-
-  it("returns focus to a phone deep link's row past the fold", async () => {
-    const skill = pastThePhoneFold();
-    const { page, errors } = await open(`/?skill=${skill}#skills`, PHONE);
-    const sheet = page.getByRole("dialog", { name: skill });
-    await sheet.waitFor();
-    // The fragment's late scroll leaves focus in the modal sheet.
-    expect(
-      await page.evaluate(
-        () => document.activeElement?.closest("[role=dialog]") != null,
-      ),
-    ).toBe(true);
-
-    await page.keyboard.press("Escape");
-
-    await sheet.waitFor({ state: "detached" });
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => document.activeElement?.getAttribute("data-skill-row") ?? null,
-        ),
-      )
-      .toBe(skill);
-    expect(errors).toEqual([]);
-  });
-
-  it("dims the header under the phone sheet", async () => {
-    const { page, errors } = await open("/?skill=deep#skills", PHONE);
-    await page.getByRole("dialog", { name: "deep" }).waitFor();
-
-    const covered = await page.evaluate((): boolean => {
-      const header = document.querySelector("header");
-      if (header === null) {
-        return false;
-      }
-      const { left, top, width, height } = header.getBoundingClientRect();
-      const hit = document.elementFromPoint(left + width / 2, top + height / 2);
-      return hit !== null && !header.contains(hit);
-    });
-
-    expect(covered).toBe(true);
-    expect(errors).toEqual([]);
-  });
-
-  it("lands a fragment after late islands hydrate", async () => {
-    const { page, errors } = await open("/#skills", {
-      reducedMotion: true,
-      storage: SKILLS_CLI_SAVED,
-    });
-
-    expect(Math.abs(await belowHeader(page, "#skills"))).toBeLessThanOrEqual(2);
-    expect(errors).toEqual([]);
-  });
-
-  it("leaves focus where the visitor put it while a fragment waits to land", async () => {
-    const { page, errors } = track(
-      await openPage("/#skills", {
-        storage: SKILLS_CLI_SAVED,
-        waitForHydration: false,
-      }),
-    );
-    const search = page.getByRole("searchbox", { name: "Filter skills" });
-
-    await catalogHydrating(page);
-    await search.focus();
-    await hydrated(page);
-    await settle(page);
-
-    expect(await isFocused(search)).toBe(true);
-    expect(errors).toEqual([]);
-  });
-
-  it("leaves the page where the visitor scrolled it while a fragment waits to land", async () => {
-    // The footer's script is held until the visitor has scrolled, so the
-    // fragment's late scroll, which waits for every island, is still pending.
-    const footer = Promise.withResolvers<void>();
-    let held = false;
-    const { page, errors } = track(
-      await openPage("/#skills", {
-        reducedMotion: true,
-        waitForHydration: false,
-        beforeLoad: async (opening: Page): Promise<void> => {
-          await opening.route("**/_astro/Footer.*.js", async (route) => {
-            held = true;
-            await footer.promise;
-            await route.continue();
-          });
-        },
-      }),
-    );
-
-    // The desktop pane appears on the catalog's first render with the
-    // browser's values, so the catalog's effects have run by then.
-    await page.getByRole("complementary", { name: "Skill details" }).waitFor();
-    await page.mouse.wheel(0, -600);
-    footer.resolve();
-    await hydrated(page);
-    await settle(page);
-
-    expect(held).toBe(true);
-    expect(await belowHeader(page, "#skills")).toBeGreaterThan(300);
     expect(errors).toEqual([]);
   });
 

@@ -6,7 +6,6 @@ import { InstallSection } from "../components/sections/InstallSection.tsx";
 import { OpenCodeSection } from "../components/sections/OpenCodeSection.tsx";
 import { PluginCards } from "../components/sections/PluginCards.tsx";
 import { SecuritySection } from "../components/sections/SecuritySection.tsx";
-import { CatalogIsland } from "../islands/CatalogIsland.tsx";
 import Base from "../layouts/Base.astro";
 import { type HomeProps, homeProps } from "../lib/home.ts";
 import { loadCatalog } from "../lib/load-catalog.ts";
@@ -27,6 +26,15 @@ const { hero, band, plugins }: HomeProps = homeProps(catalog);
   <InstallSection client:idle />
   <PluginCards client:idle plugins={plugins} />
   <OpenCodeSection client:idle cards={cards} />
-  <CatalogIsland client:load plugins={plugins} />
   <SecuritySection client:idle />
 </Base>
+
+<script>
+import { legacySkillsUrl } from "../lib/legacy-links.ts";
+
+// Old catalogue links (`/?skill=`, `/?plugin=`, `/?q=`) now live at /skills.
+const target: string | null = legacySkillsUrl(location.search);
+if (target !== null) {
+  location.replace(target);
+}
+</script>

@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { LOGO_SRC } from "@/lib/assets";
 import { pluralize } from "@/lib/pluralize";
 import { REPO_SLUG } from "@/lib/repo";
+import { SKILLS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 // Full-width and stacked on phones, so both fit the first screen; side by side from `sm`.
@@ -62,7 +63,7 @@ export function Hero({
           </a>
           <a
             className={cn(buttonVariants({ variant: "neutral" }), CTA_CLASSES)}
-            href="#skills"
+            href={SKILLS_PATH}
           >
             Browse {pluralize(skillCount, "skill")}
           </a>
