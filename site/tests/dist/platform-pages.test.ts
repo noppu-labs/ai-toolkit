@@ -6,7 +6,11 @@ import {
   platformCommand,
   skillsOn,
 } from "../../src/lib/platform-pages.ts";
-import { PLATFORMS, platformsWithPages } from "../../src/lib/platforms.ts";
+import {
+  PLATFORMS,
+  type PlatformId,
+  platformsWithPages,
+} from "../../src/lib/platforms.ts";
 import {
   PLUGINS_PATH,
   pluginPath,
@@ -18,8 +22,19 @@ import { openPage, pastTheRightEdge, settle, trackPages } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 
 const PLUGINS = distSitePlugins();
-const ORCA_PATH: string = PLATFORMS.orca.pagePath ?? "";
-const CLAUDE_CODE_PATH: string = PLATFORMS["claude-code"].pagePath ?? "";
+
+/** The page path of a platform that has one; throws when the registry gives it none. */
+function pagePathOf(id: PlatformId): string {
+  const { pagePath } = PLATFORMS[id];
+  if (pagePath === undefined) {
+    throw new Error(`the platform "${id}" has no pagePath`);
+  }
+
+  return pagePath;
+}
+
+const ORCA_PATH: string = pagePathOf("orca");
+const CLAUDE_CODE_PATH: string = pagePathOf("claude-code");
 const REVIEWER = "opencode-permission-reviewer";
 const BUILT_FOR = builtFor(PLUGINS, "opencode");
 const ALSO_ON = alsoOn(PLUGINS, "opencode");
@@ -371,7 +386,7 @@ describe("the footer on every page", () => {
 describe("every page type", () => {
   const PHONE = { width: 390, height: 844 } as const;
   const PHONE_PATHS = [
-    ...platformsWithPages().map(({ pagePath }) => pagePath ?? ""),
+    ...platformsWithPages().map(({ pagePath }) => pagePath),
     ...PLUGINS.map(({ name }) => pluginPath(name)),
     "/",
     PLUGINS_PATH,

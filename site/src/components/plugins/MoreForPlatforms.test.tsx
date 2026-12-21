@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { PLATFORMS } from "@/lib/platforms";
+import { platformsWithPages } from "@/lib/platforms";
 import { MoreForPlatforms } from "./MoreForPlatforms.tsx";
 
 function linksOf(container: HTMLElement): (string | null)[][] {
@@ -14,7 +14,7 @@ function linksOf(container: HTMLElement): (string | null)[][] {
 describe("MoreForPlatforms", () => {
   it("links each platform's page, then all plugins, in a labelled nav", async () => {
     const { container } = await render(
-      <MoreForPlatforms platforms={[PLATFORMS.opencode]} />,
+      <MoreForPlatforms platforms={platformsWithPages(["opencode"])} />,
     );
 
     await expect

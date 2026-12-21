@@ -14,7 +14,12 @@ import {
   skillsLede,
 } from "./pages.ts";
 import type { PlatformPageCopy } from "./platform-page.ts";
-import { PLATFORMS } from "./platforms.ts";
+import {
+  hasPage,
+  PLATFORMS,
+  type PlatformId,
+  type PlatformWithPage,
+} from "./platforms.ts";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
@@ -225,6 +230,15 @@ describe("pluginHead", () => {
   });
 });
 
+function pageOf(id: PlatformId): PlatformWithPage {
+  const platform = PLATFORMS[id];
+  if (!hasPage(platform)) {
+    throw new Error(`the platform "${id}" has no page`);
+  }
+
+  return platform;
+}
+
 describe("platformHead", () => {
   const copy: PlatformPageCopy = {
     title: "Plugins for OpenCode.",
@@ -240,21 +254,21 @@ describe("platformHead", () => {
   };
 
   it("takes the title and description from the page's seo", () => {
-    const head = platformHead(PLATFORMS.opencode, copy);
+    const head = platformHead(pageOf("opencode"), copy);
 
     expect(head.title).toBe("Plugins for OpenCode · AI Toolkit");
     expect(head.description).toBe(copy.seo.description);
   });
 
   it("takes the canonical path from the platform's pagePath", () => {
-    expect(platformHead(PLATFORMS.orca, copy).path).toBe("/orca");
-    expect(canonicalUrl(platformHead(PLATFORMS.orca, copy).path)).toBe(
+    expect(platformHead(pageOf("orca"), copy).path).toBe("/orca");
+    expect(canonicalUrl(platformHead(pageOf("orca"), copy).path)).toBe(
       "https://toolkit.noppu.com/orca",
     );
   });
 
   it("is the page at /<id>, with a Home > label breadcrumb", () => {
-    const head = platformHead(PLATFORMS.opencode, copy);
+    const head = platformHead(pageOf("opencode"), copy);
 
     expect(head.path).toBe("/opencode");
     expect(head.jsonLd?.map((text) => JSON.parse(text))).toEqual([

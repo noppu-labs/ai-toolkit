@@ -66,7 +66,7 @@ describe("homeProps", () => {
     );
   });
 
-  it("names Orca in the platforms and PHP editing in the topics once a plugin installs on Orca", () => {
+  it("names Orca in the platforms once a plugin installs on Orca, with PHP editing in the topics as always", () => {
     const [first, ...rest] = FIXTURE_SITE_PLUGINS;
     if (first === undefined) {
       throw new Error("no fixture plugins");

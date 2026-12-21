@@ -22,6 +22,7 @@ import {
   visibleBlocks,
 } from "../lib/platform-pages.ts";
 import {
+  hasPage,
   isPlatformId,
   PLATFORMS,
   type Platform,
@@ -56,6 +57,9 @@ export async function getStaticPaths(): Promise<
 
 const { id, copy }: Props = Astro.props;
 const platform: Platform = PLATFORMS[id];
+if (!hasPage(platform)) {
+  throw new Error(`the platform "${id}" has no page`);
+}
 const plugins: SitePlugin<SyncedPage>[] = await loadSitePlugins();
 const builtForCards: PluginCardProps[] = builtFor(plugins, id).map(
   (plugin) => ({

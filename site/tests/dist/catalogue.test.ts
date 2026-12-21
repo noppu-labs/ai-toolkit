@@ -84,6 +84,7 @@ describe("/plugins with scripts", () => {
   });
 
   it("shows only the plugins that install on OpenCode for ?platform=opencode, and hydrates without errors", async () => {
+    await opened?.close();
     opened = await openPage(`${PLUGINS_PATH}?platform=opencode`);
     opened.page.setDefaultTimeout(5000);
     await settle(opened.page);
@@ -98,6 +99,7 @@ describe("/plugins with scripts", () => {
   });
 
   it("shows an Orca chip counting one plugin, and only the orca-phpantom card for ?platform=orca", async () => {
+    await opened?.close();
     opened = await openPage(`${PLUGINS_PATH}?platform=orca`);
     opened.page.setDefaultTimeout(5000);
     await settle(opened.page);

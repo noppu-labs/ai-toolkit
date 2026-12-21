@@ -51,6 +51,18 @@ function isSyncedOpenCode(plugin: SitePlugin<RawSyncedManifest>): boolean {
   return plugin.source === "synced" && plugin.platforms.includes("opencode");
 }
 
+const ORIGIN = "https://toolkit.example";
+
+/** The host of a link's href, read against a placeholder origin so relative links get the page's own. */
+function hostOf(href: string | null): string {
+  return new URL(href ?? "", ORIGIN).hostname;
+}
+
+/** The path of a link's href. */
+function pathOf(href: string | null): string {
+  return new URL(href ?? "", ORIGIN).pathname;
+}
+
 /** The file name an island loads its component from, without the build's hash. */
 function componentName(url: string | null): string | undefined {
   return url?.split("/").at(-1)?.split(".")[0];
@@ -562,7 +574,11 @@ describe("the page for orca-phpantom, before any script runs", () => {
   it("has no npm button and no npm link", async () => {
     const hrefs = await hrefsOf("main a");
 
-    expect(hrefs.filter((href) => href?.includes("npmjs.com"))).toEqual([]);
+    expect(
+      hrefs.filter((href) =>
+        ["npmjs.com", "www.npmjs.com"].includes(hostOf(href)),
+      ),
+    ).toEqual([]);
     expect(
       await opened()
         .page.locator("main")
@@ -577,19 +593,36 @@ describe("the page for orca-phpantom, before any script runs", () => {
       .locator("a")
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-    expect(hrefs.some((href) => href?.includes("scorecard.dev/viewer"))).toBe(
-      true,
-    );
-    expect(hrefs.some((href) => href?.includes("/projects/17318"))).toBe(true);
-    expect(hrefs.some((href) => href?.includes("baseline"))).toBe(true);
     expect(
-      await section
-        .getByText(
-          "gh attestation verify orca-phpantom-0.8.1.tar.gz --repo noppu-labs/orca-phpantom",
-          { exact: true },
-        )
-        .count(),
-    ).toBeGreaterThan(0);
+      hrefs.some(
+        (href) =>
+          hostOf(href) === "scorecard.dev" &&
+          pathOf(href).startsWith("/viewer"),
+      ),
+    ).toBe(true);
+    expect(
+      hrefs.some(
+        (href) =>
+          hostOf(href) === "www.bestpractices.dev" &&
+          pathOf(href).startsWith("/projects/17318"),
+      ),
+    ).toBe(true);
+    expect(hrefs.some((href) => href?.includes("baseline"))).toBe(true);
+    const commands = plugin?.security.verify?.commands ?? [];
+
+    expect(commands.length).toBeGreaterThan(0);
+    expect(
+      commands.every((command) =>
+        command.endsWith("--repo noppu-labs/orca-phpantom"),
+      ),
+    ).toBe(true);
+    const counts = await Promise.all(
+      commands.map((command) =>
+        section.getByText(command, { exact: true }).count(),
+      ),
+    );
+
+    expect(counts.every((count) => count > 0)).toBe(true);
     const items = (await section.locator("ul li").allTextContents()).map(
       (text) => text.trim(),
     );

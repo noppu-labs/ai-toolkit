@@ -1,7 +1,7 @@
 import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
 import type { PlatformPageCopy } from "./platform-page.ts";
-import type { Platform } from "./platforms.ts";
+import type { PlatformWithPage } from "./platforms.ts";
 import { pluralize } from "./pluralize.ts";
 import {
   PLUGINS_PATH,
@@ -121,12 +121,9 @@ export function pluginHead(plugin: SitePlugin, image?: SocialImage): PageHead {
 
 /** The head of a platform's page, at the platform's `pagePath`. */
 export function platformHead(
-  platform: Platform,
+  platform: PlatformWithPage,
   copy: PlatformPageCopy,
 ): PageHead {
-  if (platform.pagePath === undefined) {
-    throw new Error(`the platform "${platform.id}" has no page`);
-  }
   const path = platform.pagePath;
 
   return {

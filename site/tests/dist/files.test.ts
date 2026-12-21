@@ -119,12 +119,12 @@ describe("the built site's files", () => {
 
   it("lists orca-phpantom's page in the sitemap without a date, and gives it no legacy OpenCode redirect", () => {
     const url = `${SITE_URL}${pluginPath("orca-phpantom")}`;
-    const entry = new RegExp(
-      `<url>\\s*<loc>${url}</loc>([\\s\\S]*?)</url>`,
-    ).exec(built("sitemap-0.xml"));
+    const entry = built("sitemap-0.xml")
+      .split("<url>")
+      .find((chunk) => chunk.includes(`<loc>${url}</loc>`));
 
-    expect(entry).not.toBeNull();
-    expect(entry?.[1]).not.toContain("<lastmod>");
+    expect(entry).toBeDefined();
+    expect(entry).not.toContain("<lastmod>");
     expect(built("_redirects")).not.toContain("/opencode/orca-phpantom");
   });
 
