@@ -717,6 +717,21 @@ describe("a plugin page with scripts", () => {
     },
   );
 
+  it("hydrates /plugins/orca-phpantom with opencode stored and shows no tab strip", async () => {
+    const { page, errors } = await open(pluginPath("orca-phpantom"), {
+      storage: {
+        "ai-toolkit-preferences": JSON.stringify({
+          state: { installMethod: "opencode" },
+          version: 1,
+        }),
+      },
+    });
+
+    expect(await page.locator("astro-island[ssr]").count()).toBe(0);
+    expect(await page.getByRole("tab").count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
   it("hydrates /plugins/laravel with opencode stored, which it has no host for, and selects its first host", async () => {
     const laravel = IN_REPO.find(({ name }) => name === "laravel");
     const first = laravel?.hosts[0]?.label;

@@ -23,7 +23,9 @@ const OPENCODE: PlatformPageCopy = platformPageSchema.parse(
 
 describe("platformPageSchema", () => {
   it("accepts the Claude Code, OpenCode and Orca pages", () => {
+    expect(CLAUDE_CODE.title).toBe("Plugins for Claude Code.");
     expect(OPENCODE.title).toBe("Plugins for OpenCode.");
+    expect(ORCA.title).toBe("Plugins for Orca.");
   });
 
   it("rejects a duplicate block kind", () => {

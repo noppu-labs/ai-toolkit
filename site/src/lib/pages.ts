@@ -119,7 +119,7 @@ export function pluginHead(plugin: SitePlugin, image?: SocialImage): PageHead {
   };
 }
 
-/** The head of a platform's page, at `/<id>`. */
+/** The head of a platform's page, at the platform's `pagePath`. */
 export function platformHead(
   platform: Platform,
   copy: PlatformPageCopy,

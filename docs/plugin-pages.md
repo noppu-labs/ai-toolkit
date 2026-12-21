@@ -536,12 +536,15 @@ To add a platform page:
 
 ### Logos
 
-Each platform's `logo` is drawn as its owner publishes it, with only a `<title>` added:
+Each `logo` keeps its owner's paths and colours; only a `<title>` is added, and Orca's white mark
+sits on a `#0a0a0a` tile:
 
 - `site/public/platforms/claude-code.svg` is the Claude mark from `https://claude.ai/favicon.svg`.
 - `site/public/platforms/orca.svg` is Orca's mark from `https://orca.dev/logo.svg`. It is white,
-  so it sits on a `#0a0a0a` rounded square, the way Orca's app icon shows it.
-- `site/public/platforms/opencode.svg` is OpenCode's mark, added with the OpenCode page.
+  so it sits on a `#0a0a0a` rounded square, the way Orca's app icon shows it. `biome.json` turns
+  `noHexColors` off for this file because the mark keeps its hex fill.
+- `site/public/platforms/opencode.svg` is OpenCode's mark from `https://opencode.ai/brand`.
+  OpenCode is a trademark of Anomaly.
 
 The marks belong to their owners and are shown to name the platform, not to suggest an
 endorsement. Take a logo down, and drop the platform's `logo`, if its owner asks.

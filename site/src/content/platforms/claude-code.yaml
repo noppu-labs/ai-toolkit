@@ -5,11 +5,11 @@ seo:
   title: Plugins for Claude Code
   description: >-
     Plugins from Noppu Labs for Claude Code: code review, investigation, and Laravel and React
-    conventions, installed from this repo's marketplace.
+    conventions, installed from the AI Toolkit marketplace.
 chip: Claude Code plugins · noppu-labs
 tagline: >-
   Four plugins for Claude Code: code review, grounded investigation, and conventions for Laravel
-  and for React with Inertia. They install from this repo's marketplace. Add it once with
+  and for React with Inertia. They install from the AI Toolkit marketplace. Add it once with
   `/plugin marketplace add noppu-labs/ai-toolkit`, then install each plugin you want.
 card: >-
   Code review, grounded investigation, and Laravel and React conventions, installed from the
