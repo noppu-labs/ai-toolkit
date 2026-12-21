@@ -22,7 +22,7 @@ const rows: PluginLinkRow[] = [
 function renderList(): ReturnType<typeof render> {
   return render(
     <PluginLinkList
-      allHref="/#plugins"
+      allHref="/plugins"
       allLabel="All plugins"
       heading="More plugins"
       rows={rows}
@@ -55,6 +55,6 @@ describe("PluginLinkList", () => {
 
     await expect
       .element(page.getByRole("link", { name: "All plugins" }))
-      .toHaveAttribute("href", "/#plugins");
+      .toHaveAttribute("href", "/plugins");
   });
 });

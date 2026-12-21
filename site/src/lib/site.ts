@@ -6,6 +6,9 @@ export const SITE_URL = "https://toolkit.noppu.com";
 
 export const PRIVACY_PATH = "/privacy";
 
+/** The catalogue of every plugin. */
+export const PLUGINS_PATH = "/plugins";
+
 /** A skill's own page, which the build prerenders. */
 export function skillPath(skill: string): string {
   return `/skills/${encodeURIComponent(skill)}`;

@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { PLUGINS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "../Breadcrumb.tsx";
 import { CHIP, CTA_CLASSES } from "../opencode/hero-classes.ts";
@@ -41,7 +42,7 @@ export function PluginPageHero({
       className="mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16"
     >
       <Breadcrumb
-        crumbs={[{ label: "Plugins", href: "/#plugins" }, { label: name }]}
+        crumbs={[{ label: "Plugins", href: PLUGINS_PATH }, { label: name }]}
       />
       <div className="mt-5 flex flex-col items-start md:mt-12">
         <ul className="flex flex-wrap gap-2">

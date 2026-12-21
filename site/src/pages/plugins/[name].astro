@@ -21,6 +21,7 @@ import { pluginHead } from "../../lib/pages.ts";
 import { morePluginRows, type PluginPage } from "../../lib/plugin-pages.ts";
 import { pluginColorClass } from "../../lib/plugins.ts";
 import { pluginSourceUrl } from "../../lib/repo.ts";
+import { PLUGINS_PATH } from "../../lib/site.ts";
 import { entryChips } from "../../lib/site-plugins.ts";
 
 interface Props {
@@ -92,7 +93,7 @@ const skills: CatalogSkill[] = catalogSkills([plugin]);
   />
   <Questions eyebrow="05 — Questions" faq={copy.faq} />
   <PluginLinkList
-    allHref="/#plugins"
+    allHref={PLUGINS_PATH}
     allLabel="All plugins"
     heading="More plugins"
     rows={morePluginRows(plugins, name)}

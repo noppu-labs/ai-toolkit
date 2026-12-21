@@ -98,7 +98,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#install", "#plugins", "#skills", "#security"]);
+    expect(hrefs).toEqual(["#install", "/plugins", "#skills", "#security"]);
     await expect.element(menuButton).not.toBeInTheDocument();
   });
 
@@ -115,7 +115,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["/#install", "/#plugins", "/#skills", "/#security"]);
+    expect(hrefs).toEqual(["/#install", "/plugins", "/#skills", "/#security"]);
   });
 
   it.each(["", "/"] as const)(
@@ -147,6 +147,24 @@ describe("SiteHeader on wide screens", () => {
       const link = page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", OPENCODE_LINK);
+      await expect.element(link).toBeVisible();
+      expect(link.element().getAttribute("aria-current")).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["/plugins", "page"],
+    ["/plugins/review", "page"],
+    ["/pluginsx", null],
+    ["/", null],
+  ])(
+    "sets aria-current on the Plugins link at %s: %s",
+    async (currentPath, expected) => {
+      renderHeader({ currentPath });
+
+      const link = page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "Plugins", exact: true });
       await expect.element(link).toBeVisible();
       expect(link.element().getAttribute("aria-current")).toBe(expected);
     },
@@ -292,7 +310,7 @@ describe("SiteHeader on phones", () => {
       links.map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
       ["01Install", "#install"],
-      ["02Plugins", "#plugins"],
+      ["02Plugins", "/plugins"],
       ["03OpenCode", "/opencode"],
       ["04Skills", "#skills"],
       ["05Security", "#security"],
@@ -336,18 +354,18 @@ describe("SiteHeader on phones", () => {
     render(
       <>
         <SiteHeader />
-        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the plugins section. */}
-        <section id="plugins">
+        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the skills section. */}
+        <section id="skills">
           <button type="button">In the section</button>
         </section>
       </>,
     );
 
     await menuButton.click();
-    await menu.getByRole("link", { name: /Plugins/ }).click();
+    await menu.getByRole("link", { name: /Skills/ }).click();
 
     await expect.element(menu).not.toBeInTheDocument();
-    expect(window.location.hash).toBe("#plugins");
+    expect(window.location.hash).toBe("#skills");
     await expect.element(menuButton).not.toHaveFocus();
     await userEvent.tab();
     await expect

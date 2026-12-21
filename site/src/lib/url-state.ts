@@ -1,5 +1,7 @@
 /** The catalog's plugin filter, as `?plugin=<name>`, so a filtered view can be linked to. */
 export const PLUGIN_PARAM = "plugin";
+/** The plugin catalogue's agent filter, as `?platform=<id>`. */
+export const PLATFORM_PARAM = "platform";
 /** The catalog's search text, as `?q=<text>`. */
 export const QUERY_PARAM = "q";
 /** The skill the catalog shows in detail, as `?skill=<name>`. */
