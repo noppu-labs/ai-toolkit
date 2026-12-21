@@ -78,10 +78,35 @@ function decoded(fragment: string): string | null {
   }
 }
 
-function problemWith(
+function fragmentProblem(
   { page, href }: Link,
-  redirects: Set<string>,
+  targetFile: string | undefined,
+  fragment: string,
 ): string | null {
+  if (!targetFile) {
+    return `${page}: ${href} has a fragment but its target is not a page`;
+  }
+
+  const id = decoded(fragment);
+
+  if (id === null) {
+    return `${page}: ${href} has a malformed percent sequence in its fragment`;
+  }
+
+  const key = `/${relative(DIST, targetFile)}#${fragment}`;
+
+  if (
+    idsIn(readFileSync(targetFile, "utf8")).has(id) ||
+    HYDRATION_ONLY_FRAGMENTS.includes(key)
+  ) {
+    return null;
+  }
+
+  return `${page}: ${href} names no id in ${relative(DIST, targetFile)}`;
+}
+
+function problemWith(link: Link, redirects: Set<string>): string | null {
+  const { page, href } = link;
   const [beforeHash = "", fragment] = href.split("#", 2);
   const path = beforeHash.split("?", 1)[0] ?? "";
   const target = path === "" ? join(DIST, page) : pageFile(path);
@@ -94,28 +119,7 @@ function problemWith(
     return null;
   }
 
-  const targetFile = path === "" ? join(DIST, page) : target;
-
-  if (!targetFile) {
-    return `${page}: ${href} has a fragment but its target is not a page`;
-  }
-
-  const key = `/${relative(DIST, targetFile)}#${fragment}`;
-
-  const id = decoded(fragment);
-
-  if (id === null) {
-    return `${page}: ${href} has a malformed percent sequence in its fragment`;
-  }
-
-  if (
-    idsIn(readFileSync(targetFile, "utf8")).has(id) ||
-    HYDRATION_ONLY_FRAGMENTS.includes(key)
-  ) {
-    return null;
-  }
-
-  return `${page}: ${href} names no id in ${relative(DIST, targetFile)}`;
+  return fragmentProblem(link, target, fragment);
 }
 
 function internalLinks(): Link[] {
