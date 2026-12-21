@@ -14,7 +14,7 @@ if (REVIEW === undefined) {
 }
 
 function linksOf(container: HTMLElement): string[] {
-  return [...container.querySelectorAll("section a")].map(
+  return [...container.querySelectorAll('ul[aria-label="Evidence"] a')].map(
     (link) => link.textContent?.replace(" ↗", "") ?? "",
   );
 }
@@ -30,6 +30,18 @@ describe("SecurityPanel", () => {
     await expect
       .element(page.getByRole("heading", { level: 2 }))
       .toHaveTextContent("Built in CI from a tagged commit, and attested.");
+  });
+
+  it("links the security page's standard", async () => {
+    await render(
+      <SecurityPanel eyebrow={EYEBROW} security={REVIEW.security} />,
+    );
+
+    await expect
+      .element(
+        page.getByRole("link", { name: "The standard every project meets" }),
+      )
+      .toHaveAttribute("href", "/security");
   });
 
   it("links the repo, the policy, Scorecard and Best Practices of an in-repo plugin", async () => {

@@ -54,6 +54,18 @@ describe("SkillPage", () => {
       .toHaveAttribute("aria-current", "page");
   });
 
+  it("links the plugin's security panel", async () => {
+    render(
+      <SkillPage siblings={[enums]} skill={dtos}>
+        <p>body</p>
+      </SkillPage>,
+    );
+
+    await expect
+      .element(page.getByRole("link", { name: "Security & provenance" }))
+      .toHaveAttribute("href", "/plugins/laravel#security");
+  });
+
   it("holds its children in the skill's article, under the plugin and name", async () => {
     render(
       <SkillPage siblings={[enums]} skill={dtos}>

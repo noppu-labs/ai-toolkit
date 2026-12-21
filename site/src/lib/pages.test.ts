@@ -7,6 +7,7 @@ import {
   HOME_HEAD,
   pageHead,
   pluginHead,
+  SECURITY_HEAD,
   SKILLS_HEAD,
   skillPages,
   skillsLede,
@@ -91,6 +92,26 @@ describe("SKILLS_HEAD", () => {
         breadcrumbJsonLd([
           { name: "Home", path: "/" },
           { name: "Skills", path: "/skills" },
+        ]),
+      ),
+    ]);
+  });
+});
+
+describe("SECURITY_HEAD", () => {
+  it("has the title and a description of 70 to 160 characters", () => {
+    expect(SECURITY_HEAD.title).toBe("Security and provenance · AI Toolkit");
+    expect(SECURITY_HEAD.description.length).toBeGreaterThanOrEqual(70);
+    expect(SECURITY_HEAD.description.length).toBeLessThanOrEqual(160);
+  });
+
+  it("is the page at /security, with a Home > Security breadcrumb", () => {
+    expect(SECURITY_HEAD.path).toBe("/security");
+    expect(SECURITY_HEAD.jsonLd?.map((text) => JSON.parse(text))).toEqual([
+      JSON.parse(
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Security", path: "/security" },
         ]),
       ),
     ]);

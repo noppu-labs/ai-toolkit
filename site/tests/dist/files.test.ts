@@ -8,6 +8,7 @@ import {
   PLUGINS_PATH,
   PRIVACY_PATH,
   pluginPath,
+  SECURITY_PATH,
   SITE_URL,
   SKILLS_PATH,
   skillPath,
@@ -46,7 +47,7 @@ describe("the built site's files", () => {
     ).toEqual([]);
   });
 
-  it("lists the home page, the privacy page, the plugin catalogue, the skills catalogue, the OpenCode hub, every in-repo and synced plugin's page and every skill's page in the sitemap, none past the root with a trailing slash and none under /opencode/", () => {
+  it("lists the home page, the privacy page, the plugin catalogue, the skills catalogue, the security page, the OpenCode hub, every in-repo and synced plugin's page and every skill's page in the sitemap, none past the root with a trailing slash and none under /opencode/", () => {
     const urls = locs(built("sitemap-0.xml"));
 
     expect(SYNCED_PLUGIN_NAMES.length).toBeGreaterThan(0);
@@ -56,6 +57,7 @@ describe("the built site's files", () => {
         `${SITE_URL}${PRIVACY_PATH}`,
         `${SITE_URL}${PLUGINS_PATH}`,
         `${SITE_URL}${SKILLS_PATH}`,
+        `${SITE_URL}${SECURITY_PATH}`,
         `${SITE_URL}${OPENCODE_PATH}`,
         ...PLUGIN_ORDER.map((name) => `${SITE_URL}${pluginPath(name)}`),
         ...SKILL_NAMES.map((name) => `${SITE_URL}${skillPath(name)}`),

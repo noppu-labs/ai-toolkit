@@ -121,7 +121,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "#security"]);
+    expect(hrefs).toEqual(["#install", "/plugins", "/skills", "/security"]);
     await expect.element(menuButton).not.toBeInTheDocument();
   });
 
@@ -138,7 +138,7 @@ describe("SiteHeader on wide screens", () => {
         .element()
         .getAttribute("href"),
     );
-    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/#security"]);
+    expect(hrefs).toEqual(["/#install", "/plugins", "/skills", "/security"]);
   });
 
   it.each(["", "/"] as const)(
@@ -177,6 +177,24 @@ describe("SiteHeader on wide screens", () => {
       const link = page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: label, exact: true });
+      await expect.element(link).toBeVisible();
+      expect(link.element().getAttribute("aria-current")).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["/security", "page"],
+    ["/security/", "page"],
+    ["/securityx", null],
+    ["/", null],
+  ])(
+    "sets aria-current on the Security link at %s: %s",
+    async (currentPath, expected) => {
+      renderHeader({ currentPath });
+
+      const link = page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "Security", exact: true });
       await expect.element(link).toBeVisible();
       expect(link.element().getAttribute("aria-current")).toBe(expected);
     },
@@ -325,7 +343,7 @@ describe("SiteHeader on phones", () => {
       ["02Plugins", "/plugins"],
       ["03OpenCode", "/opencode"],
       ["04Skills", "/skills"],
-      ["05Security", "#security"],
+      ["05Security", "/security"],
     ]);
     for (const link of links) {
       expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(56);
@@ -366,18 +384,18 @@ describe("SiteHeader on phones", () => {
     render(
       <>
         <SiteHeader />
-        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the security section. */}
-        <section id="security">
+        {/* biome-ignore lint/correctness/useUniqueElementIds: stands in for the install section. */}
+        <section id="install">
           <button type="button">In the section</button>
         </section>
       </>,
     );
 
     await menuButton.click();
-    await menu.getByRole("link", { name: /Security/ }).click();
+    await menu.getByRole("link", { name: /Install/ }).click();
 
     await expect.element(menu).not.toBeInTheDocument();
-    expect(window.location.hash).toBe("#security");
+    expect(window.location.hash).toBe("#install");
     await expect.element(menuButton).not.toHaveFocus();
     await userEvent.tab();
     await expect

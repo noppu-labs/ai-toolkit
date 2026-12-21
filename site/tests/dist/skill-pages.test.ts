@@ -6,7 +6,12 @@ import { catalogSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl } from "../../src/lib/head.ts";
 import { pageHead, skillPages } from "../../src/lib/pages.ts";
 import { REPO_URL } from "../../src/lib/repo.ts";
-import { pluginPath, SKILLS_PATH, skillPath } from "../../src/lib/site.ts";
+import {
+  pluginPath,
+  pluginSecurityPath,
+  SKILLS_PATH,
+  skillPath,
+} from "../../src/lib/site.ts";
 import {
   belowHeader,
   type OpenedPage,
@@ -210,12 +215,22 @@ describe.each(PAGES)(
       expect(await links.count()).toBe(0);
     });
 
+    it("links the plugin's security panel", async () => {
+      const link = opened.page.locator(
+        'main a:has-text("Security & provenance")',
+      );
+
+      expect(await link.getAttribute("href")).toBe(
+        pluginSecurityPath(skill.plugin),
+      );
+    });
+
     it("sends the header's section links to the home page", async () => {
       const hrefs = await opened.page
         .locator('header a[href*="#"]')
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-      expect(hrefs).toEqual(["/#install", "/#security"]);
+      expect(hrefs).toEqual(["/#install"]);
     });
 
     it("hydrates the header, the skill's detail, the footer and the consent banner only", async () => {
