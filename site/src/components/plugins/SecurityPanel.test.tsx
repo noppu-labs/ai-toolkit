@@ -89,9 +89,13 @@ describe("SecurityPanel", () => {
       `gh attestation verify review-${REVIEW.version}.tgz --repo noppu-labs/ai-toolkit`,
     );
     await expect
-      .element(page.getByRole("button", { name: /Copy/ }))
+      .element(page.getByRole("button", { name: "Copy verify command" }))
       .toBeVisible();
-    expect(page.getByText("Verify a release").elements()).toHaveLength(1);
+    await expect
+      .element(
+        page.getByRole("heading", { level: 3, name: "Verify a release" }),
+      )
+      .toBeVisible();
     await expect
       .element(page.getByRole("heading", { level: 3, name: "On your machine" }))
       .toBeVisible();

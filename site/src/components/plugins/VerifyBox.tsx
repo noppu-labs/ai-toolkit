@@ -1,0 +1,44 @@
+import type { ReactElement } from "react";
+import { CommandLine } from "@/components/CommandText";
+import { CopyButton } from "@/components/CopyButton";
+import { InlineText } from "./InlineText.tsx";
+
+/** A plugin's verify commands in the dark terminal box, under a header bar with one Copy button for all of them. */
+export function VerifyBox({
+  commands,
+  note,
+}: {
+  commands: readonly string[];
+  /** Under the box. */
+  note?: string | undefined;
+}): ReactElement {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="overflow-hidden rounded-xl border-3 border-edge bg-terminal shadow-shadow-lg">
+        <div className="flex items-center justify-between gap-2 border-b-3 border-edge bg-white px-3.5 py-2 text-black">
+          <h3 className="text-base">Verify a release</h3>
+          {/* The ring is black in both themes: the dark theme's light ring would vanish on the white bar. */}
+          <CopyButton
+            aria-label="Copy verify command"
+            className="h-11 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-black focus-visible:ring-offset-white md:h-10 md:px-3 [&>svg]:hidden"
+            content={commands.join("\n")}
+            copiedLabel="Copied!"
+            label="Copy"
+          />
+        </div>
+        <ol className="flex flex-col gap-2 px-3 py-2 text-[12.5px] leading-[1.55] text-terminal-foreground md:px-3.5 md:py-2.5 md:text-sm md:leading-[1.6]">
+          {commands.map((command) => (
+            <li key={command}>
+              <CommandLine command={command} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      {note === undefined ? null : (
+        <p className="text-[15px] leading-normal text-muted-foreground">
+          <InlineText text={note} />
+        </p>
+      )}
+    </div>
+  );
+}

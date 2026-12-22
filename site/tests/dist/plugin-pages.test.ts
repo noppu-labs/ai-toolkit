@@ -674,10 +674,14 @@ describe("a plugin page with scripts", () => {
     path: string,
     {
       settled = true,
-      storage,
-    }: { settled?: boolean; storage?: Record<string, string> } = {},
+      ...options
+    }: {
+      settled?: boolean;
+      storage?: Record<string, string>;
+      colorScheme?: "dark";
+    } = {},
   ): Promise<OpenedPage> {
-    const page = await openPage(path, storage === undefined ? {} : { storage });
+    const page = await openPage(path, options);
     opened.push(page);
     // Fail on a missing element well before the test's own timeout.
     page.page.setDefaultTimeout(5000);
@@ -828,6 +832,36 @@ describe("a plugin page with scripts", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  it("frames orca-phpantom's verify command in a box with its note below, in dark", async () => {
+    const { page, errors } = await open(pluginPath("orca-phpantom"), {
+      colorScheme: "dark",
+    });
+    const section = page.locator('main section[id="security"]');
+    const box = section.locator("div.bg-terminal").filter({
+      has: page.getByRole("heading", { name: "Verify a release" }),
+    });
+    const note = section.getByText(
+      "Download the tarball from the GitHub release first.",
+    );
+
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.classList.contains("dark"),
+      ),
+    ).toBe(true);
+    expect(
+      await box.getByRole("button", { name: "Copy verify command" }).count(),
+    ).toBe(1);
+    expect(await box.getByText("Download the tarball").count()).toBe(0);
+    const frame = await box.boundingBox();
+    const below = await note.boundingBox();
+
+    expect(below?.y).toBeGreaterThanOrEqual(
+      (frame?.y ?? Number.NaN) + (frame?.height ?? Number.NaN),
+    );
+    expect(errors).toEqual([]);
+  });
 
   it("switches the permission reviewer's install box to OpenCode V1", async () => {
     const reviewer = SYNCED.find(({ name }) => name === REVIEWER);
