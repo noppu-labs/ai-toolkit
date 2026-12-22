@@ -1,7 +1,7 @@
 # The page for this plugin on toolkit.noppu.com:
-# https://toolkit.noppu.com/opencode/opencode-cache-manager
+# https://toolkit.noppu.com/plugins/opencode-cache-manager
 # noppu-labs/ai-toolkit copies this file, and the images it names, at each npm release.
-# Format: https://github.com/noppu-labs/ai-toolkit/blob/main/docs/opencode-pages.md
+# Format: https://github.com/noppu-labs/ai-toolkit/blob/main/docs/plugin-pages.md#plugins-from-other-repos
 schemaVersion: 1
 title: OpenCode Cache Manager
 seo:
@@ -133,6 +133,18 @@ faq:
     a: >-
       Use one or the other. With `warming: true` on as well, both would ping the same session and
       you'd pay for every ping twice.
+  - q: What about OpenCode's `cache.ttl` setting?
+    a: >-
+      On Claude the plugin sets every breakpoint to the session's mode, so a `cache.ttl` of `1h`
+      drops to 5m under the default `5m` mode. Pick the TTL with `/cache-manager`, `defaultMode` or a
+      model's `x-cache-ttl` header instead, or set `respectOpenCodeTtl: true` to use `cache.ttl` in
+      place of `defaultMode` and the global mode. A session's own mode and `x-cache-ttl` still win.
+  - q: Why does OpenCode's sidebar show a different cached percentage?
+    a: >-
+      Since 2.6.0 OpenCode's Context section shows its own `% cached` line. It reads the same usage
+      but rounds to the nearest percent, while the plugin rounds down. To keep only the plugin's
+      figure, add `"-opencode.sidebar.context"` to the `plugin` array in
+      `~/.config/opencode/tui.json`; that hides OpenCode's whole Context section.
   - q: Does it work on OpenCode V1?
     a: No. It needs OpenCode V2 2.0.22 or later.
 links:
