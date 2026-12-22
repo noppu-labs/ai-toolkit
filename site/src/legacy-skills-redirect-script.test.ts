@@ -2,12 +2,32 @@ import fc from "fast-check";
 import { describe, expect, it, type Mock, vi } from "vitest";
 import SCRIPT from "./scripts/legacy-skills-redirect.js?raw";
 
-/** Runs the script against a page at `search`, giving back its `location.replace`. */
-function runScript(search: string): Mock<(url: string) => void> {
-  const replace = vi.fn<(url: string) => void>();
-  new Function("location", SCRIPT)({ search, replace });
+interface Run {
+  replace: Mock<(url: string) => void>;
+  /** The root element's `visibility` after the script ran. */
+  visibility: () => string;
+  /** Its `visibility` at each call of `replace`. */
+  hiddenAtReplace: string[];
+}
 
-  return replace;
+/** Runs the script against a page at `search` and `hash`. */
+function runPage(search: string, hash = ""): Run {
+  const style = { visibility: "" };
+  const hiddenAtReplace: string[] = [];
+  const replace = vi.fn<(url: string) => void>(() => {
+    hiddenAtReplace.push(style.visibility);
+  });
+  new Function("location", "document", SCRIPT)(
+    { search, hash, replace },
+    { documentElement: { style } },
+  );
+
+  return { replace, hiddenAtReplace, visibility: () => style.visibility };
+}
+
+/** Runs the script against a page at `search`, giving back its `location.replace`. */
+function runScript(search: string): Run["replace"] {
+  return runPage(search).replace;
 }
 
 describe("the legacy skills redirect script", () => {
@@ -26,11 +46,25 @@ describe("the legacy skills redirect script", () => {
   });
 
   it.each(["", "?utm=x", "?q=", "?other=1&skill=", "?"])(
-    "leaves %j on the home page",
+    "leaves %j on the home page, in view",
     (search) => {
-      expect(runScript(search)).not.toHaveBeenCalled();
+      const run = runPage(search, "#skills");
+
+      expect(run.replace).not.toHaveBeenCalled();
+      expect(run.visibility()).toBe("");
     },
   );
+
+  it.each([
+    ["?plugin=review", "#skills", "/skills?plugin=review#skills"],
+    ["?plugin=review", "", "/skills?plugin=review"],
+  ])("sends %s%s to %s", (search, hash, expected) => {
+    expect(runPage(search, hash).replace.mock.calls).toEqual([[expected]]);
+  });
+
+  it("hides the home page before it asks for /skills", () => {
+    expect(runPage("?skill=pr-review").hiddenAtReplace).toEqual(["hidden"]);
+  });
 
   it("keeps only the three catalogue parameters, in a fixed order", () => {
     fc.assert(
@@ -67,7 +101,10 @@ describe("the legacy skills redirect script", () => {
       fc.property(fc.array(fc.oneof(other, empty)), (pairs) => {
         const search = new URLSearchParams(pairs);
 
-        expect(runScript(`?${search.toString()}`)).not.toHaveBeenCalled();
+        const run = runPage(`?${search.toString()}`);
+
+        expect(run.replace).not.toHaveBeenCalled();
+        expect(run.visibility()).toBe("");
       }),
     );
   });

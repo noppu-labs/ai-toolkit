@@ -129,6 +129,15 @@ describe("the home page", () => {
     expect(errors).toEqual([]);
   });
 
+  it("keeps an old link's #skills on the way to /skills", async () => {
+    const { page, errors } = await openRedirected("/?plugin=laravel#skills");
+    const url = new URL(page.url());
+
+    expect(url.search).toBe("?plugin=laravel");
+    expect(url.hash).toBe("#skills");
+    expect(errors).toEqual([]);
+  });
+
   it("sends an old /?plugin= link to /skills filtered to that plugin", async () => {
     const { page, errors } = await openRedirected("/?plugin=laravel", {
       reducedMotion: true,

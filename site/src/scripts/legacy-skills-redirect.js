@@ -1,6 +1,6 @@
 // Old catalogue links (`/?skill=`, `/?plugin=`, `/?q=`) now live at /skills. Inlined in the home
 // page's head, because Cloudflare's _redirects cannot match a query string and a head script runs
-// before first paint. The parameters are written in the order /skills URLs use.
+// before first paint. The page is hidden first, so a slow /skills response shows no home content.
 (() => {
   const params = new URLSearchParams(location.search);
   const kept = new URLSearchParams();
@@ -13,6 +13,7 @@
 
   const query = kept.toString();
   if (query !== "") {
-    location.replace(`/skills?${query}`);
+    document.documentElement.style.visibility = "hidden";
+    location.replace(`/skills?${query}${location.hash}`);
   }
 })();
