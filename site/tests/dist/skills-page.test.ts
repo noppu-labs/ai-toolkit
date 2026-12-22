@@ -344,6 +344,12 @@ const FOCUS_RING = 4;
 /** More Tab presses than it takes to get from the top of the page into the pane. */
 const TAB_LIMIT = 200;
 
+/** The space between an element and the edges of its scrolling pane. */
+interface Room {
+  above: number;
+  below: number;
+}
+
 /** Presses Tab until `target` has focus, giving up after `presses`. */
 async function tabTo(
   page: Page,
@@ -371,7 +377,7 @@ describe("/skills with the keyboard", () => {
     await tabTo(page, link, TAB_LIMIT);
     expect(await isFocused(link)).toBe(true);
 
-    const room = await link.evaluate((node: Element) => {
+    const room = await link.evaluate((node: Element): Room => {
       const pane = node.closest("aside") as HTMLElement;
       const top = pane.getBoundingClientRect().top + pane.clientTop;
       const bottom = Math.min(top + pane.clientHeight, window.innerHeight);
