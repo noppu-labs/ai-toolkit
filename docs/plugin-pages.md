@@ -63,8 +63,8 @@ turns a plugin's `security` data into these:
 - OpenSSF Best Practices and the Baseline level, when `security.bestPractices` is set. The
   number is the project's id on bestpractices.dev.
 - "On your machine", a list of what the plugin does there, from `security.onYourMachine`.
-- "Verify a release", the commands in `security.verify.commands`, each with a copy button, and
-  `security.verify.note` under them.
+- "Verify a release", a box holding the commands in `security.verify.commands` with one Copy
+  button for all of them, and `security.verify.note` under it.
 - A link to `/security`, the page that states the standard the project is held to.
 
 A synced manifest with no `security` block shows only the repository and the policy link, and
