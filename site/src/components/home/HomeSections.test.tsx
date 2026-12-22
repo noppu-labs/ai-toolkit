@@ -123,6 +123,29 @@ describe("HomeSections", () => {
       .toHaveAttribute("href", "/skills");
   });
 
+  it("starts every featured skill's summary at the same left edge, under its name", async () => {
+    renderSections();
+
+    const list = page.getByRole("list", { name: "Featured skills" });
+    await expect.element(list).toBeVisible();
+    const rows = [...list.element().querySelectorAll("li")];
+    const lefts = rows.map((row) => {
+      const name = row.querySelector("a")?.getBoundingClientRect();
+      const summary = row
+        .querySelector("[data-summary]")
+        ?.getBoundingClientRect();
+      if (name === undefined || summary === undefined) {
+        throw new Error("a featured skill has no name link or summary");
+      }
+      expect(summary.top).toBeGreaterThanOrEqual(name.bottom);
+
+      return summary.left;
+    });
+
+    expect(lefts.length).toBeGreaterThan(1);
+    expect(new Set(lefts).size).toBe(1);
+  });
+
   it("shows one card per platform, the logo beside the title when it has one", async () => {
     renderSections();
 
