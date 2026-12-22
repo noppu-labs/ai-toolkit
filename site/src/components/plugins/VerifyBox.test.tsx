@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { VerifyBox } from "./VerifyBox.tsx";
 
@@ -78,6 +78,19 @@ describe("VerifyBox", () => {
     const lines = [...boxOf(container).querySelectorAll("ol > li code")];
 
     expect(lines.map((line) => line.textContent)).toEqual(COMMANDS);
+  });
+
+  it("lets the keyboard into the command list, to scroll a long command", async () => {
+    await render(<VerifyBox commands={COMMANDS} />);
+    const list = page.getByRole("list", { name: "Verify commands" });
+
+    await userEvent.tab();
+    await userEvent.tab();
+
+    await expect.element(list).toHaveFocus();
+    await expect
+      .element(list)
+      .toHaveClass("focus-visible:ring-inset", "focus-visible:ring-white");
   });
 
   it("shows the note after the box, not inside it", async () => {

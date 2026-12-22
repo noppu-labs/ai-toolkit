@@ -35,7 +35,13 @@ export function VerifyBox({
             label="Copy"
           />
         </div>
-        <ol className="flex flex-col gap-2 overflow-x-auto px-3 py-2 text-[12.5px] leading-[1.55] text-terminal-foreground md:px-3.5 md:py-2.5 md:text-sm md:leading-[1.6]">
+        {/* The ring is inset and follows the box's lower corners, so the box does not clip it. */}
+        <ol
+          aria-label="Verify commands"
+          className="flex flex-col gap-2 overflow-x-auto rounded-b-[calc(var(--radius-xl)-3px)] px-3 py-2 text-[12.5px] leading-[1.55] text-terminal-foreground focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden focus-visible:ring-inset md:px-3.5 md:py-2.5 md:text-sm md:leading-[1.6]"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must take focus so the keyboard can scroll it
+          tabIndex={0}
+        >
           {commands.map((command) => (
             <li key={command}>
               <CommandLine command={command} />
