@@ -25,3 +25,15 @@ export const RING_OFFSET = {
   background: "focus-visible:ring-offset-background",
   "secondary-background": "focus-visible:ring-offset-secondary-background",
 } as const;
+
+/** The frame of a page's hero section: centred, with the page's side padding and less top space than a section. */
+export const HERO_FRAME =
+  "mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16";
+
+/** A hero's `h1`. */
+export const HERO_TITLE =
+  "text-[40px] leading-[1.02] tracking-[-0.04em] text-balance md:text-[clamp(44px,5.5vw,68px)]";
+
+/** A hero's lede, the paragraph under its `h1`. */
+export const HERO_LEDE =
+  "mt-4 max-w-150 text-base leading-normal text-muted-foreground md:mt-5 md:text-lg md:leading-[1.55]";
