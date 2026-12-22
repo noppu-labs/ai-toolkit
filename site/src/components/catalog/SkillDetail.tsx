@@ -10,6 +10,10 @@ import {
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { CardLink } from "@/components/plugins/CardParts";
+import {
+  COPY_BUTTON,
+  COPY_RING_ON_TERMINAL,
+} from "@/components/plugins/copy-button-classes";
 import { RING_OFFSET } from "@/components/plugins/ring-offset";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { CatalogSkill } from "@/lib/catalog";
@@ -142,7 +146,7 @@ function SkillInstall({ plugin }: { plugin: string }): ReactElement {
             />
             <CopyButton
               aria-label={step.copyLabel}
-              className="h-9 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-offset-terminal md:px-3 [&>svg]:hidden"
+              className={cn(COPY_BUTTON, COPY_RING_ON_TERMINAL, "h-9 md:px-3")}
               content={step.command}
               copiedLabel="Copied!"
               key={method}

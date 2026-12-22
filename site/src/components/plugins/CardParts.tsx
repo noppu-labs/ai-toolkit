@@ -4,6 +4,7 @@ import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { COPY_BUTTON, COPY_RING_ON_TERMINAL } from "./copy-button-classes.ts";
 import { RING_OFFSET } from "./ring-offset.ts";
 
 /** A card's frame: an accent header with the mono name and a badge, then the body. */
@@ -90,7 +91,11 @@ export function CardCommand({
       <CommandLine className="min-w-0 flex-1" command={command} />
       <CopyButton
         aria-label={copyLabel}
-        className="h-11 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-offset-terminal md:h-10 md:px-3 [&>svg]:hidden"
+        className={cn(
+          COPY_BUTTON,
+          COPY_RING_ON_TERMINAL,
+          "h-11 md:h-10 md:px-3",
+        )}
         content={command}
         copiedLabel="Copied!"
         label="Copy"

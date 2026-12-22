@@ -37,4 +37,19 @@ describe("SkillDetailBody", () => {
         .toHaveClass(`focus-visible:ring-offset-${offset}`);
     },
   );
+
+  it("gives the install commands' Copy buttons a focus ring that shows on the dark box", async () => {
+    await render(<SkillDetailBody skill={skill} surface="pane" />);
+
+    const buttons = page
+      .getByRole("listitem")
+      .getByRole("button", { name: /^Copy / })
+      .elements();
+
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button.classList).toContain("focus-visible:ring-white");
+      expect(button.classList).not.toContain("focus-visible:ring-ring");
+    }
+  });
 });

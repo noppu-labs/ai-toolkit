@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { CardLink } from "./CardParts.tsx";
+import { CardCommand, CardLink } from "./CardParts.tsx";
 
 const ON_BACKGROUND = "focus-visible:ring-offset-background";
 const ON_SECONDARY = "focus-visible:ring-offset-secondary-background";
@@ -25,5 +25,15 @@ describe("CardLink", () => {
     const link = page.getByRole("link", { name: "All plugins" });
     await expect.element(link).toHaveClass(ON_BACKGROUND);
     await expect.element(link).not.toHaveClass(ON_SECONDARY);
+  });
+});
+
+describe("CardCommand", () => {
+  it("gives its Copy button a focus ring that shows on the dark box in both themes", async () => {
+    await render(<CardCommand command="npm ci" copyLabel="Copy the command" />);
+
+    const button = page.getByRole("button", { name: "Copy the command" });
+    await expect.element(button).toHaveClass("focus-visible:ring-white");
+    await expect.element(button).not.toHaveClass("focus-visible:ring-ring");
   });
 });

@@ -48,6 +48,20 @@ afterEach(() => {
 });
 
 describe("InstallBox", () => {
+  it("gives its Copy button a focus ring that shows on the dark box in both themes", async () => {
+    await render(
+      <InstallBox
+        accentClass={ACCENT}
+        hosts={TWO_HOSTS.slice(0, 1)}
+        plugin={PLUGIN}
+      />,
+    );
+
+    const button = page.getByRole("button", { name: /^Copy the / });
+    await expect.element(button).toHaveClass("focus-visible:ring-white");
+    await expect.element(button).not.toHaveClass("focus-visible:ring-ring");
+  });
+
   it("shows a single host's command with no tabs", async () => {
     const { container } = await render(
       <InstallBox

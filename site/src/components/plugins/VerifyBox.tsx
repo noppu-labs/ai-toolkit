@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
+import { cn } from "@/lib/utils";
+import { COPY_BUTTON } from "./copy-button-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 
 /** A plugin's verify commands in the dark terminal box, under a header bar with one Copy button for all of them. */
@@ -24,7 +26,10 @@ export function VerifyBox({
                 ? "Copy verify commands"
                 : "Copy verify command"
             }
-            className="h-11 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-black focus-visible:ring-offset-white md:h-10 md:px-3 [&>svg]:hidden"
+            className={cn(
+              COPY_BUTTON,
+              "h-11 focus-visible:ring-black focus-visible:ring-offset-white md:h-10 md:px-3",
+            )}
             content={commands.join("\n")}
             copiedLabel="Copied!"
             label="Copy"
