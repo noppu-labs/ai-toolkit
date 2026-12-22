@@ -8,6 +8,8 @@ const COMMANDS = [
   "npm audit signatures",
 ];
 const NOTE = "Download the tarball first.";
+const LONG_COMMAND =
+  "gh attestation verify opencode-permission-reviewer-0.3.0.tgz --repo noppu-labs/opencode-permission-reviewer";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -91,5 +93,22 @@ describe("VerifyBox", () => {
     const { container } = await render(<VerifyBox commands={COMMANDS} />);
 
     expect(boxOf(container).nextElementSibling).toBeNull();
+  });
+
+  it("scrolls a long word inside the box instead of widening it", async () => {
+    // A grid item, as on the plugin page, grows to its longest word unless told not to.
+    const { container } = await render(
+      <div className="grid w-72">
+        <VerifyBox commands={[LONG_COMMAND]} />
+      </div>,
+    );
+    const frame = container.querySelector(".grid");
+    const list = container.querySelector("ol");
+
+    expect(boxOf(container).getBoundingClientRect().right).toBeLessThanOrEqual(
+      frame?.getBoundingClientRect().right ?? 0,
+    );
+    expect(list?.scrollWidth).toBeGreaterThan(list?.clientWidth ?? 0);
+    expect(getComputedStyle(list as Element).overflowX).toBe("auto");
   });
 });

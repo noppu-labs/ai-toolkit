@@ -13,7 +13,7 @@ export function VerifyBox({
   note?: string | undefined;
 }): ReactElement {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
       <div className="overflow-hidden rounded-xl border-3 border-edge bg-terminal shadow-shadow-lg">
         <div className="flex items-center justify-between gap-2 border-b-3 border-edge bg-white px-3.5 py-2 text-black">
           <h3 className="text-base">Verify a release</h3>
@@ -26,7 +26,7 @@ export function VerifyBox({
             label="Copy"
           />
         </div>
-        <ol className="flex flex-col gap-2 px-3 py-2 text-[12.5px] leading-[1.55] text-terminal-foreground md:px-3.5 md:py-2.5 md:text-sm md:leading-[1.6]">
+        <ol className="flex flex-col gap-2 overflow-x-auto px-3 py-2 text-[12.5px] leading-[1.55] text-terminal-foreground md:px-3.5 md:py-2.5 md:text-sm md:leading-[1.6]">
           {commands.map((command) => (
             <li key={command}>
               <CommandLine command={command} />
