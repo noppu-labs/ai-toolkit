@@ -1,5 +1,13 @@
 import fc from "fast-check";
-import { describe, expect, it, type Mock, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from "vitest";
 import SCRIPT from "./scripts/legacy-skills-redirect.js?raw";
 
 interface Run {
@@ -31,6 +39,14 @@ function runScript(search: string): Run["replace"] {
 }
 
 describe("the legacy skills redirect script", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it.each([
     ["?skill=pr-review", "/skills?skill=pr-review"],
     // biome-ignore lint/security/noSecrets: a query string, not a secret.
@@ -64,6 +80,22 @@ describe("the legacy skills redirect script", () => {
 
   it("hides the home page before it asks for /skills", () => {
     expect(runPage("?skill=pr-review").hiddenAtReplace).toEqual(["hidden"]);
+  });
+
+  it("shows the home page again when /skills has not arrived after 3 seconds", () => {
+    const run = runPage("?skill=pr-review");
+
+    expect(run.visibility()).toBe("hidden");
+    vi.advanceTimersByTime(2999);
+    expect(run.visibility()).toBe("hidden");
+    vi.advanceTimersByTime(1);
+    expect(run.visibility()).toBe("");
+  });
+
+  it("schedules nothing when it does not redirect", () => {
+    runPage("?utm=x");
+
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("keeps only the three catalogue parameters, in a fixed order", () => {
