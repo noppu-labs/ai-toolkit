@@ -11,6 +11,7 @@ import type { SyncedPage } from "../lib/load-synced.ts";
 import { HOME_HEAD } from "../lib/pages.ts";
 import { isPlatformId, type PlatformId } from "../lib/platforms.ts";
 import type { SitePlugin } from "../lib/site-plugins.ts";
+import legacySkillsRedirect from "../scripts/legacy-skills-redirect.js?raw";
 
 const plugins: SitePlugin<SyncedPage>[] = await loadSitePlugins();
 const skills: CatalogSkill[] = catalogSkills((await loadCatalog()).plugins);
@@ -29,7 +30,7 @@ for (const entry of await getCollection("platforms")) {
 }
 ---
 
-<Base head={HOME_HEAD}>
+<Base head={HOME_HEAD} headScripts={[legacySkillsRedirect]}>
   <HomeHero {...hero} />
   <HomeSections
     pluginCount={pluginCount}
@@ -39,13 +40,3 @@ for (const entry of await getCollection("platforms")) {
     platforms={platformCards(lines)}
   />
 </Base>
-
-<script>
-import { legacySkillsUrl } from "../lib/legacy-links.ts";
-
-// Old catalogue links (`/?skill=`, `/?plugin=`, `/?q=`) now live at /skills.
-const target: string | null = legacySkillsUrl(location.search);
-if (target !== null) {
-  location.replace(target);
-}
-</script>

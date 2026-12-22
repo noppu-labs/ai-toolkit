@@ -92,6 +92,16 @@ describe("the home page", () => {
     expect(errors).toEqual([]);
   });
 
+  it("leaves the home page in place for /?skill=pr-review with JavaScript off", async () => {
+    const { page, errors } = track(
+      await openPage("/?skill=pr-review", { javaScript: false }),
+    );
+
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(await page.getByRole("main").isVisible()).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   it("has no skills section: the catalogue is at /skills", async () => {
     const { page, errors } = await open("/");
 
