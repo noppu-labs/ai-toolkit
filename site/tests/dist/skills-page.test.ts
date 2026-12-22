@@ -1,4 +1,4 @@
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { describe, expect, it } from "vitest";
 import { catalogSkills, groupSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl } from "../../src/lib/head.ts";
@@ -344,6 +344,20 @@ const FOCUS_RING = 4;
 /** More Tab presses than it takes to get from the top of the page into the pane. */
 const TAB_LIMIT = 200;
 
+/** Presses Tab until `target` has focus, giving up after `presses`. */
+async function tabTo(
+  page: Page,
+  target: Locator,
+  presses: number,
+): Promise<void> {
+  if (presses === 0 || (await isFocused(target))) {
+    return;
+  }
+  await page.keyboard.press("Tab");
+
+  return tabTo(page, target, presses - 1);
+}
+
 describe("/skills with the keyboard", () => {
   it("leaves room for the focus ring of the pane's Part of link", async () => {
     const { page } = await open(SKILLS_PATH, {
@@ -354,13 +368,7 @@ describe("/skills with the keyboard", () => {
       .getByRole("complementary", { name: "Skill details" })
       .getByRole("link", { name: /^Part of / });
 
-    for (
-      let presses = 0;
-      presses < TAB_LIMIT && !(await isFocused(link));
-      presses += 1
-    ) {
-      await page.keyboard.press("Tab");
-    }
+    await tabTo(page, link, TAB_LIMIT);
     expect(await isFocused(link)).toBe(true);
 
     const room = await link.evaluate((node: Element) => {
