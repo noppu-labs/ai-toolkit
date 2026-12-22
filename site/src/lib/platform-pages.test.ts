@@ -111,18 +111,18 @@ describe("visibleBlocks", () => {
       {
         kind: "built-for",
         heading: "One.",
-        eyebrow: "01 — Built for OpenCode",
+        eyebrow: "01 / Built for OpenCode",
       },
       {
         kind: "also-on",
         heading: "Two.",
         lede: "A lede for two.",
-        eyebrow: "02 — Also on OpenCode",
+        eyebrow: "02 / Also on OpenCode",
       },
       {
         kind: "skills",
         heading: "Three.",
-        eyebrow: "03 — Skills you can load",
+        eyebrow: "03 / Skills you can load",
       },
     ]);
   });
@@ -134,6 +134,6 @@ describe("visibleBlocks", () => {
         "also-on": 2,
         skills: 0,
       }).map((block) => block.eyebrow),
-    ).toEqual(["01 — Also on OpenCode"]);
+    ).toEqual(["01 / Also on OpenCode"]);
   });
 });

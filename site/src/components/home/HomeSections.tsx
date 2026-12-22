@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import { type ReactElement, useId } from "react";
+import { makeEyebrow } from "@/lib/eyebrows";
 import type { HomeSkillRow, PlatformCardProps } from "@/lib/home";
 import { pluginColorClass } from "@/lib/plugins";
 import { pluralize } from "@/lib/pluralize";
@@ -29,7 +30,7 @@ function PluginsSection({
           All {pluralize(count, "plugin")} <span aria-hidden="true">→</span>
         </a>
       }
-      eyebrow="01 — Plugins"
+      eyebrow={makeEyebrow(1, "Plugins")}
       heading="Install once, on the agent you use."
     >
       <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-8">
@@ -55,7 +56,7 @@ function SkillsSection({
       <div className="flex flex-wrap items-center gap-8 rounded-2xl border-3 border-edge bg-secondary-background p-5 shadow-shadow-lg md:gap-10 md:p-10 md:shadow-shadow-xl">
         <div className="min-w-0 flex-[1_1_340px]">
           <SectionHeader
-            eyebrow="02 — Skills"
+            eyebrow={makeEyebrow(2, "Skills")}
             heading={`${pluralize(count, "skill")}, one catalogue.`}
             headingId={headingId}
           />
@@ -143,7 +144,7 @@ function PlatformsSection({
 }): ReactElement {
   return (
     <PluginSection
-      eyebrow="03 — Platforms"
+      eyebrow={makeEyebrow(3, "Platforms")}
       heading="Get more out of your agent."
     >
       <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-3 md:gap-8">

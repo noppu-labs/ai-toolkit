@@ -1,4 +1,5 @@
 import { type ReactElement, type ReactNode, useId } from "react";
+import { makeEyebrow } from "@/lib/eyebrows";
 import { cn } from "@/lib/utils";
 import { LINK_BUTTON, SECTION_FRAME } from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
@@ -64,7 +65,7 @@ export function Highlights({
   heading,
   items,
   accentClass,
-  eyebrow = "01 — What it does",
+  eyebrow = makeEyebrow(1, "What it does"),
 }: {
   heading: string;
   items: readonly Highlight[];
@@ -116,7 +117,7 @@ export function HowItWorks({
   heading,
   steps,
   figure,
-  eyebrow = "02 — How it works",
+  eyebrow = makeEyebrow(2, "How it works"),
 }: {
   heading: string;
   steps: readonly string[];
@@ -217,7 +218,7 @@ export function Requirements({
   items,
   config,
   links,
-  eyebrow = "03 — Requirements",
+  eyebrow = makeEyebrow(3, "Requirements"),
 }: {
   items: readonly string[];
   config?: Config | undefined;
@@ -264,7 +265,7 @@ interface Question {
 
 export function Questions({
   faq,
-  eyebrow = "04 — Questions",
+  eyebrow = makeEyebrow(4, "Questions"),
 }: {
   faq?: readonly Question[] | undefined;
   eyebrow?: string | undefined;

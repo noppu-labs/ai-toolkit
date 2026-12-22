@@ -6,7 +6,7 @@ import type { SitePlugin } from "@/lib/site-plugins";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { SecurityPanel } from "./SecurityPanel.tsx";
 
-const EYEBROW = "05 — Security";
+const EYEBROW = "05 / Security";
 const REVIEW: SitePlugin | undefined = FIXTURE_SITE_PLUGINS[0];
 
 if (REVIEW === undefined) {

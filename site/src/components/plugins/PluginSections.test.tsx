@@ -166,19 +166,19 @@ describe("section eyebrows", () => {
       />,
     );
 
-    expect(container.textContent).toContain("01 — What it does");
+    expect(container.textContent).toContain("01 / What it does");
 
     await rerender(
       <Highlights
         accentClass={ACCENT}
-        eyebrow="02 — What it does"
+        eyebrow="02 / What it does"
         heading={highlights.heading}
         items={highlights.items}
       />,
     );
 
-    expect(container.textContent).toContain("02 — What it does");
-    expect(container.textContent).not.toContain("01 — What it does");
+    expect(container.textContent).toContain("02 / What it does");
+    expect(container.textContent).not.toContain("01 / What it does");
   });
 
   it("HowItWorks reads 02 by default and takes another eyebrow", async () => {
@@ -186,18 +186,18 @@ describe("section eyebrows", () => {
       <HowItWorks heading={howItWorks.heading} steps={howItWorks.steps} />,
     );
 
-    expect(container.textContent).toContain("02 — How it works");
+    expect(container.textContent).toContain("02 / How it works");
 
     await rerender(
       <HowItWorks
-        eyebrow="03 — How it works"
+        eyebrow="03 / How it works"
         heading={howItWorks.heading}
         steps={howItWorks.steps}
       />,
     );
 
-    expect(container.textContent).toContain("03 — How it works");
-    expect(container.textContent).not.toContain("02 — How it works");
+    expect(container.textContent).toContain("03 / How it works");
+    expect(container.textContent).not.toContain("02 / How it works");
   });
 
   it("Requirements reads 03 by default and takes another eyebrow", async () => {
@@ -205,25 +205,25 @@ describe("section eyebrows", () => {
       <Requirements items={requirements.items} />,
     );
 
-    expect(container.textContent).toContain("03 — Requirements");
+    expect(container.textContent).toContain("03 / Requirements");
 
     await rerender(
-      <Requirements eyebrow="04 — Requirements" items={requirements.items} />,
+      <Requirements eyebrow="04 / Requirements" items={requirements.items} />,
     );
 
-    expect(container.textContent).toContain("04 — Requirements");
-    expect(container.textContent).not.toContain("03 — Requirements");
+    expect(container.textContent).toContain("04 / Requirements");
+    expect(container.textContent).not.toContain("03 / Requirements");
   });
 
   it("Questions reads 04 by default and takes another eyebrow", async () => {
     const { container, rerender } = await render(<Questions faq={faq} />);
 
-    expect(container.textContent).toContain("04 — Questions");
+    expect(container.textContent).toContain("04 / Questions");
 
-    await rerender(<Questions eyebrow="05 — Questions" faq={faq} />);
+    await rerender(<Questions eyebrow="05 / Questions" faq={faq} />);
 
-    expect(container.textContent).toContain("05 — Questions");
-    expect(container.textContent).not.toContain("04 — Questions");
+    expect(container.textContent).toContain("05 / Questions");
+    expect(container.textContent).not.toContain("04 / Questions");
   });
 });
 

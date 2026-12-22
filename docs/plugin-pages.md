@@ -515,11 +515,11 @@ A block `kind` picks its entries from the plugin model, and a block with no entr
 out, with the numbering closing up:
 
 - `built-for`: the plugins whose only platform is this one, as cards with the platform's
-  install command and a Copy button. The eyebrow reads `0N — Built for <label>`.
+  install command and a Copy button. The eyebrow reads `0N / Built for <label>`.
 - `also-on`: the plugins that install here and elsewhere, as cards with their platform tags
-  and no command. The eyebrow reads `0N — Also on <label>`.
+  and no command. The eyebrow reads `0N / Also on <label>`.
 - `skills`: the skills of the in-repo plugins that have a host for the platform, each a link to
-  `/skills/<name>`. The eyebrow reads `0N — Skills you can load`. The build fails when a
+  `/skills/<name>`. The eyebrow reads `0N / Skills you can load`. The build fails when a
   platform that does not load skills (`loadsSkills` is false in the registry) has one.
 
 To add a platform page:

@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
+import { makeEyebrow } from "@/lib/eyebrows";
 import type { SecurityRow } from "@/lib/security";
 import { pluginSecurityPath } from "@/lib/site";
 import { PluginSection } from "../plugins/PluginSections.tsx";
@@ -111,7 +112,10 @@ export function SecurityProjects({
   rows: readonly SecurityRow[];
 }): ReactElement {
   return (
-    <PluginSection eyebrow="02 — Per project" heading={`${CAPTION}.`}>
+    <PluginSection
+      eyebrow={makeEyebrow(2, "Per project")}
+      heading={`${CAPTION}.`}
+    >
       <div className="mt-6 md:mt-8">
         {/* A keyboard user scrolls a wide table only when its region takes focus. */}
         <section

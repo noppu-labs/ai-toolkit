@@ -1,9 +1,39 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { makeEyebrows } from "./eyebrows.ts";
+import { makeEyebrow, makeEyebrows } from "./eyebrows.ts";
+
+describe("makeEyebrow", () => {
+  it("writes the two-digit number, a slash, then the label", () => {
+    expect(makeEyebrow(1, "Plugins")).toBe("01 / Plugins");
+  });
+
+  it("does not pad a number that already has two digits", () => {
+    expect(makeEyebrow(10, "Questions")).toBe("10 / Questions");
+  });
+
+  it("keeps any label whole, slashes included, and adds no dash", () => {
+    const plain = fc.string().map((text) => text.replaceAll(/[—–]/g, "-"));
+    const slashed = fc.tuple(plain, plain).map((parts) => parts.join(" / "));
+
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 99 }),
+        fc.oneof(plain, slashed),
+        (position, label) => {
+          const eyebrow = makeEyebrow(position, label);
+          const prefix = `${String(position).padStart(2, "0")} / `;
+
+          expect(eyebrow.startsWith(prefix)).toBe(true);
+          expect(eyebrow.endsWith(label)).toBe(true);
+          expect(eyebrow).not.toMatch(/[—–]/);
+        },
+      ),
+    );
+  });
+});
 
 describe("makeEyebrows", () => {
-  it("numbers the present sections from 01, in order, with the label after a dash", () => {
+  it("numbers the present sections from 01, in order, with the label after a slash", () => {
     expect(
       makeEyebrows([
         { id: "what", label: "What it does", present: true },
@@ -11,9 +41,9 @@ describe("makeEyebrows", () => {
         { id: "faq", label: "Questions", present: true },
       ]),
     ).toEqual({
-      what: "01 — What it does",
-      inside: "02 — What's inside",
-      faq: "03 — Questions",
+      what: "01 / What it does",
+      inside: "02 / What's inside",
+      faq: "03 / Questions",
     });
   });
 
@@ -24,8 +54,8 @@ describe("makeEyebrows", () => {
       { id: "how", label: "How it works", present: true },
     ]);
 
-    expect(eyebrows.what).toBe("01 — What it does");
-    expect(eyebrows.how).toBe("02 — How it works");
+    expect(eyebrows.what).toBe("01 / What it does");
+    expect(eyebrows.how).toBe("02 / How it works");
   });
 
   it("pads the number to two digits", () => {
@@ -35,7 +65,7 @@ describe("makeEyebrows", () => {
       present: true,
     }));
 
-    expect(makeEyebrows(slots).s9).toBe("10 — L");
+    expect(makeEyebrows(slots).s9).toBe("10 / L");
   });
 
   it("counts exactly the present sections, whatever is absent", () => {
@@ -52,7 +82,7 @@ describe("makeEyebrows", () => {
           .map((slot) => eyebrows[slot.id]);
 
         expect(numbered).toEqual(
-          numbered.map((_, index) => `0${index + 1} — L`),
+          numbered.map((_, index) => `0${index + 1} / L`),
         );
       }),
     );

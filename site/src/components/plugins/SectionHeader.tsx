@@ -13,7 +13,10 @@ export function SectionHeader({
 }): ReactElement {
   return (
     <>
-      <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm">
+      <p
+        className="font-mono text-xs font-bold tracking-[0.08em] uppercase md:text-sm"
+        data-eyebrow=""
+      >
         {eyebrow}
       </p>
       <h2 className={SECTION_H2} id={headingId}>

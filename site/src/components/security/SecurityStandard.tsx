@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { makeEyebrow } from "@/lib/eyebrows";
 import { GENERIC_VERIFY_COMMAND } from "@/lib/security";
 import { CardCommand } from "../plugins/CardParts.tsx";
 import { PluginSection } from "../plugins/PluginSections.tsx";
@@ -52,7 +53,7 @@ function Label({ children }: { children: string }): ReactElement {
 export function SecurityStandard(): ReactElement {
   return (
     <PluginSection
-      eyebrow="01 — The standard"
+      eyebrow={makeEyebrow(1, "The standard")}
       heading="What a release is held to."
     >
       <ul className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-6 lg:grid-cols-3">

@@ -22,14 +22,14 @@ describe("PlatformCards", () => {
     await render(
       <PlatformCards
         cards={BUILT_FOR}
-        eyebrow="01 — Built for OpenCode"
+        eyebrow="01 / Built for OpenCode"
         heading="Fewer prompts."
         lede="Two plugins."
       />,
     );
 
     await expect
-      .element(page.getByText("01 — Built for OpenCode"))
+      .element(page.getByText("01 / Built for OpenCode"))
       .toBeVisible();
     await expect
       .element(page.getByRole("heading", { level: 2 }))
@@ -40,7 +40,7 @@ describe("PlatformCards", () => {
 
   it("shows each install command when the cards carry one", async () => {
     await render(
-      <PlatformCards cards={BUILT_FOR} eyebrow="01 — x" heading="Fewer." />,
+      <PlatformCards cards={BUILT_FOR} eyebrow="01 / x" heading="Fewer." />,
     );
 
     for (const card of BUILT_FOR) {
@@ -50,7 +50,7 @@ describe("PlatformCards", () => {
 
   it("renders nothing without cards", async () => {
     const { container } = await render(
-      <PlatformCards cards={[]} eyebrow="01 — x" heading="Fewer." />,
+      <PlatformCards cards={[]} eyebrow="01 / x" heading="Fewer." />,
     );
 
     expect(container.innerHTML).toBe("");
@@ -58,7 +58,7 @@ describe("PlatformCards", () => {
 
   it("links each also-on card to its plugin page, with no command", async () => {
     await render(
-      <PlatformCards cards={ALSO_ON} eyebrow="02 — x" heading="Also." />,
+      <PlatformCards cards={ALSO_ON} eyebrow="02 / x" heading="Also." />,
     );
 
     await expect
@@ -77,7 +77,7 @@ describe("PlatformSkills", () => {
   it("links each skill to its page", async () => {
     await render(
       <PlatformSkills
-        eyebrow="03 — Skills you can load"
+        eyebrow="03 / Skills you can load"
         heading="Skills."
         skills={SKILLS}
       />,
@@ -93,7 +93,7 @@ describe("PlatformSkills", () => {
 
   it("renders nothing without skills", async () => {
     const { container } = await render(
-      <PlatformSkills eyebrow="03 — x" heading="Skills." skills={[]} />,
+      <PlatformSkills eyebrow="03 / x" heading="Skills." skills={[]} />,
     );
 
     expect(container.innerHTML).toBe("");

@@ -210,10 +210,10 @@ describe.each(PLUGINS)(
         .page.locator("main section > p:first-child")
         .allTextContents();
       const expected = expectedSections(plugin).map(
-        (label, index) => `${String(index + 1).padStart(2, "0")} — ${label}`,
+        (label, index) => `${String(index + 1).padStart(2, "0")} / ${label}`,
       );
 
-      expect(eyebrows.filter((text) => /^\d\d — /.test(text))).toEqual(
+      expect(eyebrows.filter((text) => /^\d\d \/ /.test(text))).toEqual(
         expected,
       );
     });

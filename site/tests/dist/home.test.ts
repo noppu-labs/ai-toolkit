@@ -94,9 +94,9 @@ describe("the home page, before any script runs", () => {
   it("lays out the numbered sections, then the security strip", async () => {
     const eyebrows = (
       await opened.page.locator("main section p").allTextContents()
-    ).filter((text) => /^0\d — /.test(text));
+    ).filter((text) => /^0\d \/ /.test(text));
 
-    expect(eyebrows).toEqual(["01 — Plugins", "02 — Skills", "03 — Platforms"]);
+    expect(eyebrows).toEqual(["01 / Plugins", "02 / Skills", "03 / Platforms"]);
   });
 
   it("links the catalogues, the security page, the platform guide and every featured page", async () => {

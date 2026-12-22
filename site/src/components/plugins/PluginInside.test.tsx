@@ -5,7 +5,7 @@ import { catalogSkills } from "@/lib/catalog";
 import { EMPTY_INSIDE, FIXTURE_CATALOG } from "@/test/fixture-catalog";
 import { PluginInside } from "./PluginInside.tsx";
 
-const EYEBROW = "02 — What's inside";
+const EYEBROW = "02 / What's inside";
 const [LARAVEL, INERTIA]: (PluginEntry | undefined)[] = FIXTURE_CATALOG.plugins;
 
 if (LARAVEL === undefined || INERTIA === undefined) {

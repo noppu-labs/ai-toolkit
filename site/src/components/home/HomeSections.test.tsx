@@ -76,7 +76,7 @@ describe("HomeSections", () => {
   it("numbers the three sections and labels each by its heading", async () => {
     renderSections();
 
-    const eyebrows = ["01 — Plugins", "02 — Skills", "03 — Platforms"];
+    const eyebrows = ["01 / Plugins", "02 / Skills", "03 / Platforms"];
     await Promise.all(
       eyebrows.map((eyebrow) =>
         expect.element(page.getByText(eyebrow)).toBeVisible(),

@@ -84,9 +84,9 @@ describe("the OpenCode platform page", () => {
     expect(
       await page.locator("main section > p.uppercase").allTextContents(),
     ).toEqual([
-      "01 — Built for OpenCode",
-      "02 — Also on OpenCode",
-      "03 — Skills you can load",
+      "01 / Built for OpenCode",
+      "02 / Also on OpenCode",
+      "03 / Skills you can load",
     ]);
     expect(
       await page
@@ -227,7 +227,7 @@ describe("the Orca platform page", () => {
     expect(hrefs).toEqual([pluginPath("orca-phpantom")]);
     expect(
       await page.locator("main section > p.uppercase").allTextContents(),
-    ).toEqual(["01 — Built for Orca"]);
+    ).toEqual(["01 / Built for Orca"]);
     expect(
       await page.locator("main a", { hasText: "Skills you can load" }).count(),
     ).toBe(0);
@@ -274,7 +274,7 @@ describe("the Claude Code platform page", () => {
     expect(builtFor(PLUGINS, "claude-code")).toEqual([]);
     expect(
       await page.locator("main section > p.uppercase").allTextContents(),
-    ).toEqual(["01 — Also on Claude Code", "02 — Skills you can load"]);
+    ).toEqual(["01 / Also on Claude Code", "02 / Skills you can load"]);
     expect(
       (await page.locator("main h2").allTextContents()).filter(
         (text) => text.trim() === "",
