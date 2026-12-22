@@ -57,14 +57,11 @@ function Tag({ children }: { children: string }): ReactElement {
   );
 }
 
-/** The last card is something to do, not a standard, so it is a dark terminal card. The green border sets it apart in the dark theme, where every card is dark. */
+/** The last card is something to do, not a standard, so it is a dark terminal card. Its border is black in both themes. */
 function VerifyCard(): ReactElement {
   return (
     <li
-      className={cn(
-        CARD,
-        "bg-terminal text-terminal-foreground dark:border-plugin-investigate",
-      )}
+      className={cn(CARD, "border-border bg-terminal text-terminal-foreground")}
     >
       <Tag>verify</Tag>
       <h3 className="text-2xl leading-[1.1]">Check it yourself</h3>

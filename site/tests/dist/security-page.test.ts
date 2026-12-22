@@ -143,16 +143,17 @@ describe.each(["light", "dark"] as const)("/security in %s", (colorScheme) => {
         }),
       );
     const [first, verify] = [cards[0], cards[5]];
+    const mark = await page
+      .locator("h1 span")
+      .evaluate((element) => getComputedStyle(element).borderTopColor);
 
     expect(cards).toHaveLength(6);
     expect(
       new Set(cards.slice(0, 5).map((card) => card.backgroundColor)),
     ).toEqual(new Set([first?.backgroundColor]));
     expect(verify?.backgroundColor).not.toBe(first?.backgroundColor);
-    // Both fills are dark in the dark theme, so the border tells them apart there.
-    expect(verify?.borderTopColor === first?.borderTopColor).toBe(
-      colorScheme === "light",
-    );
+    // Black in both themes, where the other cards' border turns grey in the dark one.
+    expect(verify?.borderTopColor).toBe(mark);
   });
 });
 
