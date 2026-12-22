@@ -242,7 +242,10 @@ export function SkillDetailBody({
       ) : null}
       {pageLink ? (
         <div className="mt-3">
-          <CardLink href={pluginPath(skill.plugin)}>
+          <CardLink
+            href={pluginPath(skill.plugin)}
+            offset={inPane ? "background" : "secondary-background"}
+          >
             Part of {skill.plugin}
           </CardLink>
         </div>

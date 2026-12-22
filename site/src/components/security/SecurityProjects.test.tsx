@@ -21,6 +21,19 @@ describe("SecurityProjects", () => {
     expect(rows).toHaveLength(ROWS.length + 1);
   });
 
+  it("names its scroll region apart from the table", async () => {
+    await render(<SecurityProjects rows={ROWS} />);
+
+    await expect
+      .element(page.getByRole("region", { name: "Scrollable table" }))
+      .toBeInTheDocument();
+    await expect
+      .element(
+        page.getByRole("table", { name: "Where each plugin's evidence lives" }),
+      )
+      .toBeInTheDocument();
+  });
+
   it("links the repo, each plugin, the evidence and the plugin's panel", async () => {
     const { container } = await render(<SecurityProjects rows={ROWS} />);
     const first = container.querySelectorAll("tbody tr")[0];

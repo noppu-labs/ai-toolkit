@@ -46,6 +46,20 @@ describe("SecurityPanel", () => {
       .toHaveAttribute("href", "/security");
   });
 
+  it("offsets the standard link's focus ring with the page background", async () => {
+    await render(
+      <SecurityPanel eyebrow={EYEBROW} security={REVIEW.security} />,
+    );
+
+    await expect
+      .element(
+        page.getByRole("link", {
+          name: "The standard every project is held to",
+        }),
+      )
+      .toHaveClass("focus-visible:ring-offset-background");
+  });
+
   it("links the repo, the policy, Scorecard and Best Practices of an in-repo plugin", async () => {
     const { container } = await render(
       <SecurityPanel eyebrow={EYEBROW} security={REVIEW.security} />,

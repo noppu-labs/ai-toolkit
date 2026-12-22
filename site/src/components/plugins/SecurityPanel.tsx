@@ -103,7 +103,7 @@ export function SecurityPanel({
         )}
       </div>
       <div className="mt-8 md:max-w-sm">
-        <CardLink href={SECURITY_PATH}>
+        <CardLink href={SECURITY_PATH} offset="background">
           The standard every project is held to
         </CardLink>
       </div>

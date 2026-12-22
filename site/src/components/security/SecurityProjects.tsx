@@ -115,7 +115,7 @@ export function SecurityProjects({
       <div className="mt-6 md:mt-8">
         {/* A keyboard user scrolls a wide table only when its region takes focus. */}
         <section
-          aria-label={CAPTION}
+          aria-label="Scrollable table"
           className="relative overflow-x-auto rounded-xl border-3 border-edge bg-secondary-background shadow-[5px_5px_0_0_var(--shadow-color)] md:shadow-shadow-lg"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must take focus so the keyboard can scroll it
           tabIndex={0}
