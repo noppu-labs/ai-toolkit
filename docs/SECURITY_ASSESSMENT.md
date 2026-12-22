@@ -21,7 +21,7 @@ It was last reviewed on 2026-12-09, at `laravel` 0.1.5, `inertia-react` 0.1.3, `
 - A repository that someone else wrote is untrusted input to the brief script, and so is the head of a pull request under review. Its file names, contents and configuration reach the tools the script starts.
 - A reply from context7.com is untrusted input that ends up in a brief an agent reads.
 - A pull request to this repository is untrusted until merged, and its code runs in CI before that.
-- The other plugin repositories that the `/opencode` pages are copied from are untrusted input to the `plugin-sync` workflow.
+- The other plugin repositories whose pages the site copies are untrusted input to the `plugin-sync` workflow. The workflow asks registry.npmjs.org for a package's `latest` dist-tag, and github.com for the redirect of `/releases/latest` of a plugin with no package. It reads only the `Location` header, and only a `vX.Y.Z` tag, with an optional pre-release suffix, from it. The read-only `sync` job also asks `www.bestpractices.dev` for the project a manifest names under `security.bestPractices`, and uses only the `repo_url` from the answer.
 - Requests to the site's Worker come from anyone.
 
 ## Risks

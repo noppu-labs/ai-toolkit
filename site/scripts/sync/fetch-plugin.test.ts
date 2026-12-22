@@ -16,9 +16,13 @@ import {
   pluginFiles,
   png,
   release,
+  releaseFiles,
+  releaseWithoutNpm,
+  setBestPractices,
   setRepo,
   sha256,
   type World,
+  withoutNpm,
 } from "./fixtures.ts";
 
 const NAME = "opencode-x";
@@ -145,9 +149,9 @@ describe("fetchPlugin", () => {
 
   it("fetches and locks a version 2 manifest like a version 1 one", async () => {
     const manifest = fixtureManifestV2();
-    const { entry, files } = await run(
-      released({ "docs/toolkit-page.yaml": manifest }),
-    );
+    const world = released({ "docs/toolkit-page.yaml": manifest });
+    setBestPractices(world, 16186, `https://github.com/${SOURCE.repo}`);
+    const { entry, files } = await run(world);
     expect(entry.files["docs/toolkit-page.yaml"]).toBe(
       sha256(new TextEncoder().encode(manifest)),
     );
@@ -212,6 +216,121 @@ describe("fetchPlugin", () => {
     const big = released({ [HERO_PATH]: new Uint8Array(1_048_577) });
     await expect(run(big)).rejects.toThrow(`${NAME}: image.src: `);
     await expect(run(big)).rejects.toThrow("is over 1 MiB");
+  });
+});
+
+describe("fetchPlugin without an npm package", () => {
+  const name = "orca-x";
+  const source = { repo: `noppu-labs/${name}` };
+
+  function run(world: World): ReturnType<typeof fetchPlugin> {
+    return fetchPlugin(name, source, {
+      fetcher: withoutNpm(world),
+      git: world.git,
+    });
+  }
+
+  function shipped(files: Record<string, string | Uint8Array> = {}): World {
+    const world = newWorld();
+    releaseWithoutNpm(world, name, "0.8.1", commitOf("a"));
+    setRepo(world, source.repo, "v0.8.1", commitOf("a"), {
+      ...releaseFiles(name, "0.8.1"),
+      ...files,
+    });
+    return world;
+  }
+
+  it("takes the version from the latest release and writes no package key", async () => {
+    const { entry } = await run(shipped());
+    expect(entry).toMatchObject({
+      repo: source.repo,
+      version: "0.8.1",
+      tag: "v0.8.1",
+      commit: commitOf("a"),
+      license: "MIT",
+    });
+    expect("package" in entry).toBe(false);
+  });
+
+  it("rejects a package.json with another name", async () => {
+    const world = shipped({
+      "package.json": JSON.stringify({
+        name: "orca-x-y",
+        version: "0.8.1",
+        license: "MIT",
+      }),
+    });
+    await expect(run(world)).rejects.toThrow(
+      `${name}: package.json name is orca-x-y, expected ${name}`,
+    );
+  });
+
+  it("rejects a package.json without a license", async () => {
+    const world = shipped({
+      "package.json": JSON.stringify({ name, version: "0.8.1" }),
+    });
+    await expect(run(world)).rejects.toThrow(/license/);
+  });
+
+  it("fails with the plugin name when the repo has no release", async () => {
+    await expect(run(newWorld())).rejects.toThrow(
+      `${source.repo}: no published GitHub release (404)`,
+    );
+  });
+});
+
+describe("fetchPlugin Best Practices check", () => {
+  const withProject = (repoUrl: string | undefined): World => {
+    const world = released({ "docs/toolkit-page.yaml": fixtureManifestV2() });
+    setBestPractices(world, 16186, repoUrl);
+    return world;
+  };
+
+  it.each([
+    "https://github.com/noppu-labs/opencode-x",
+    "https://github.com/Noppu-Labs/opencode-x/",
+    "https://github.com/noppu-labs/opencode-x.git",
+  ])("accepts %s", async (repoUrl) => {
+    await expect(run(withProject(repoUrl))).resolves.toBeDefined();
+  });
+
+  it("names the project and both URLs when it is for another repo", async () => {
+    await expect(
+      run(withProject("https://github.com/noppu-labs/other")),
+    ).rejects.toThrow(
+      `${NAME}: security.bestPractices: project 16186 is for https://github.com/noppu-labs/other, not https://github.com/${SOURCE.repo}`,
+    );
+  });
+
+  it("fails the plugin when the project cannot be read", async () => {
+    await expect(run(withProject(undefined))).rejects.toThrow(
+      `${NAME}: security.bestPractices: `,
+    );
+    await expect(
+      run(released({ "docs/toolkit-page.yaml": fixtureManifestV2() })),
+    ).rejects.toThrow(
+      `${NAME}: security.bestPractices: Best Practices project 16186 returned 404`,
+    );
+  });
+
+  it("never asks bestpractices.dev for a version 1 manifest or one without a project", async () => {
+    const asked: string[] = [];
+    const watching = (world: World): World => ({
+      ...world,
+      fetcher: ((input: string | URL | Request) => {
+        asked.push(String(input));
+        return world.fetcher(input);
+      }) as typeof fetch,
+    });
+    const noProject = fixtureManifestV2().replace(
+      "  bestPractices: 16186\n",
+      "",
+    );
+    await run(watching(released()));
+    await run(watching(released({ "docs/toolkit-page.yaml": noProject })));
+    expect(
+      asked.filter((url) => new URL(url).hostname === "www.bestpractices.dev"),
+    ).toEqual([]);
   });
 });
 

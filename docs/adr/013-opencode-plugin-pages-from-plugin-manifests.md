@@ -6,6 +6,8 @@ Accepted, amended by [ADR-017](017-one-site-for-every-plugin-and-platform.md). B
 [ADR-012](012-astro-for-the-project-website.md) (the Astro site and its content collections)
 and [ADR-007](007-supply-chain-hardening.md) (workflow hardening).
 
+The sync's files and commands were renamed for every synced plugin in #317 (`synced-lock.json`, `src/content/synced/`, `sync:plugins`, `plugin-sync.yml`), and #318 added the GitHub-release source and the Best Practices repo check; see [plugin-pages.md](../plugin-pages.md#plugins-from-other-repos).
+
 ## Context
 
 The toolkit's OpenCode plugins, `opencode-permission-reviewer` and `opencode-cache-manager`,

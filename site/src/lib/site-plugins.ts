@@ -151,7 +151,6 @@ function resolveSynced<P extends SyncedPageFields>(
     license: plugin.license,
     repo,
     sourceUrl: githubRepoUrl(repo),
-    packageName: plugin.package,
     path: pluginPath(name),
     accentClass: pluginColorClass(name),
     hosts: page.install.hosts,
@@ -160,6 +159,9 @@ function resolveSynced<P extends SyncedPageFields>(
     chips: page.chips,
     security: resolveSecurity(repo, page.security),
   };
+  if (plugin.package !== undefined) {
+    site.packageName = plugin.package;
+  }
   if (page.install.note !== undefined) {
     site.installNote = page.install.note;
   }

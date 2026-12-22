@@ -44,6 +44,12 @@ const IN_REPO: InRepoSitePlugin[] = PLUGINS.filter(
 const SYNCED: SyncedSitePlugin<RawSyncedManifest>[] = PLUGINS.filter(
   (plugin) => plugin.source === "synced",
 );
+
+/** Whether the plugin is a synced OpenCode one, which carries the OpenCode facts (operating systems, hub link, npm package). */
+function isSyncedOpenCode(plugin: SitePlugin<RawSyncedManifest>): boolean {
+  return plugin.source === "synced" && plugin.platforms.includes("opencode");
+}
+
 /** The file name an island loads its component from, without the build's hash. */
 function componentName(url: string | null): string | undefined {
   return url?.split("/").at(-1)?.split(".")[0];
@@ -176,7 +182,7 @@ describe.each(PLUGINS)(
         publisher: NOPPU_LABS,
       });
       expect(application).not.toHaveProperty("downloadUrl");
-      expect("operatingSystem" in application).toBe(plugin.source === "synced");
+      expect("operatingSystem" in application).toBe(isSyncedOpenCode(plugin));
     });
 
     it("has one h1, the plugin's title", async () => {
@@ -487,14 +493,16 @@ describe.each(SYNCED)(
         .allTextContents();
       const application = JSON.parse(scripts[1] ?? "{}");
 
-      expect(application).toMatchObject({
-        alternateName: plugin.packageName,
-        operatingSystem: "Linux, macOS, Windows",
-        sameAs: [
-          githubRepoUrl(plugin.repo),
-          npmPackageUrl(plugin.packageName ?? ""),
-        ],
-      });
+      expect(application.sameAs).toEqual([
+        githubRepoUrl(plugin.repo),
+        ...(plugin.packageName === undefined
+          ? []
+          : [npmPackageUrl(plugin.packageName)]),
+      ]);
+      expect(application.alternateName).toBe(plugin.packageName);
+      expect(application.operatingSystem).toBe(
+        isSyncedOpenCode(plugin) ? "Linux, macOS, Windows" : undefined,
+      );
     });
 
     it("asks visitors to star the plugin's own repository", async () => {
@@ -513,7 +521,9 @@ describe.each(SYNCED)(
     });
 
     it("links the OpenCode hub", async () => {
-      expect(await hrefsOf("main a")).toContain("/opencode");
+      const hrefs = await hrefsOf("main a");
+
+      expect(hrefs.includes("/opencode")).toBe(isSyncedOpenCode(plugin));
     });
   },
 );

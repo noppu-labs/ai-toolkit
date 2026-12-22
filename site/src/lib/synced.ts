@@ -11,7 +11,7 @@ export const SYNCED_PLUGIN_ORDER: readonly string[] = [
 export interface SyncedPlugin<P> {
   name: string;
   repo: string;
-  package: string;
+  package?: string;
   version: string;
   license: string;
   page: P;
@@ -55,7 +55,7 @@ export function joinSyncedPlugins<P>(
       return {
         name: entry.id,
         repo: locks.repo,
-        package: locks.package,
+        ...(locks.package === undefined ? {} : { package: locks.package }),
         version: locks.version,
         license: locks.license,
         page: entry.data,

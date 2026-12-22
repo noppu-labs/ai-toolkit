@@ -12,9 +12,11 @@ import {
 import { type LockEntry, lockEntrySchema } from "../../src/lib/synced-lock.ts";
 import { imageRepoPath } from "./paths.ts";
 import {
+  bestPracticesRepoUrl,
   type Fetcher,
   fetchRepoFile,
   type GitRunner,
+  latestReleaseTag,
   npmLatestVersion,
   resolveCommit,
 } from "./sources.ts";
@@ -32,7 +34,7 @@ interface Deps {
 
 interface Source {
   repo: string;
-  package: string;
+  package?: string | undefined;
 }
 
 interface FetchedImage {
@@ -70,9 +72,10 @@ function readPackageJson(
   bytes: Uint8Array,
 ): z.infer<typeof packageJsonSchema> {
   const pkg = packageJsonSchema.parse(JSON.parse(decoder.decode(bytes)));
-  if (pkg.name !== source.package) {
+  const expected = source.package ?? name;
+  if (pkg.name !== expected) {
     throw new Error(
-      `${name}: package.json name is ${pkg.name}, expected ${source.package}`,
+      `${name}: package.json name is ${pkg.name}, expected ${expected}`,
     );
   }
   if (ref === undefined && `v${pkg.version}` !== tag) {
@@ -93,6 +96,41 @@ function readManifest(name: string, bytes: Uint8Array): RawSyncedManifest {
     throw new Error(`${name}: ${where}: ${issue?.message ?? "invalid"}`);
   }
   return result.data;
+}
+
+function normalizeRepoUrl(url: string): string {
+  return url
+    .toLowerCase()
+    .replace(/\/$/, "")
+    .replace(/\.git$/, "");
+}
+
+/** Fails when the manifest's Best Practices project belongs to another repo. */
+async function assertBestPractices(
+  name: string,
+  repo: string,
+  manifest: RawSyncedManifest,
+  fetcher: Fetcher,
+): Promise<void> {
+  const id = manifest.security?.bestPractices;
+  if (id === undefined) {
+    return;
+  }
+  const expected = `https://github.com/${repo}`;
+  let actual: string;
+  try {
+    actual = await bestPracticesRepoUrl(id, fetcher);
+  } catch (error) {
+    throw new Error(
+      `${name}: security.bestPractices: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
+  if (normalizeRepoUrl(actual) !== normalizeRepoUrl(expected)) {
+    throw new Error(
+      `${name}: security.bestPractices: project ${id} is for ${actual}, not ${expected}`,
+    );
+  }
 }
 
 function anchoredPath(
@@ -170,7 +208,7 @@ function lockEntry(
   const { pkg, tag, commit, ref, files } = details;
   const result = lockEntrySchema.safeParse({
     repo: source.repo,
-    package: source.package,
+    ...(source.package === undefined ? {} : { package: source.package }),
     version: pkg.version,
     tag,
     commit,
@@ -190,6 +228,14 @@ function lockEntry(
   return result.data;
 }
 
+/** The tag of the plugin's latest release: npm's `latest` when it has a package, else its GitHub release. */
+async function releaseTag(source: Source, fetcher: Fetcher): Promise<string> {
+  if (source.package === undefined) {
+    return latestReleaseTag(source.repo, fetcher);
+  }
+  return `v${await npmLatestVersion(source.package, fetcher)}`;
+}
+
 /** Reads one plugin at its release (or `ref`) and checks everything the page needs. */
 export async function fetchPlugin(
   name: string,
@@ -198,7 +244,7 @@ export async function fetchPlugin(
   ref?: string,
 ): Promise<FetchedPlugin> {
   assertRepoName(name, source.repo);
-  const tag = ref ?? `v${await npmLatestVersion(source.package, deps.fetcher)}`;
+  const tag = ref ?? (await releaseTag(source, deps.fetcher));
   const commit = await resolveCommit(source.repo, tag, deps.git);
   const read = (path: string): Promise<Uint8Array> =>
     fetchRepoFile(source.repo, commit, path, deps.fetcher);
@@ -211,6 +257,7 @@ export async function fetchPlugin(
   );
   const manifestBytes = await read(MANIFEST_PATH);
   const manifest = readManifest(name, manifestBytes);
+  await assertBestPractices(name, source.repo, manifest, deps.fetcher);
   const images = await fetchImages(name, manifest, read);
   await assertHeroSize(name, images);
   assertFigureIsInert(name, images);

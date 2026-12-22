@@ -103,7 +103,7 @@ graph TB
 | `fuzz` workflow | Same triggers, plus a weekly run | The property tests at 1,000 runs each, 10,000 on the weekly run |
 | `release` workflow | Runs on a push to `main` that changes a `plugin.json` or a `packages/*/package.json`, and by hand for one existing tag | Creates tags and GitHub releases, signs attestations, publishes to npm |
 | `backfill-release-assets` workflow | Run by hand | Builds and attests a tarball for a release that has none |
-| `plugin-sync` workflow | Daily, and by hand | Copies the OpenCode plugin pages from other repositories and opens a pull request with them |
+| `plugin-sync` workflow | Daily, and by hand | Copies the plugin pages from other repositories and opens a pull request with them. It reads versions from npm or the `releases/latest` redirect on github.com, files from raw.githubusercontent.com, and Best Practices projects from `www.bestpractices.dev` |
 | `preview-checks` workflow | Runs when Cloudflare's check on a pull request completes | Tests the Cloudflare preview and posts a commit status |
 | `scorecard` workflow | Weekly, on pushes to `main`, and when branch protection changes | Runs OpenSSF Scorecard and uploads the result to code scanning |
 | CodeQL | GitHub's default setup, for Actions, JavaScript/TypeScript and Python | Posts a check on pull requests and alerts in code scanning |
@@ -204,7 +204,7 @@ Running the workflow by hand with a tag repeats the npm jobs for that tag withou
 
 ### Publishing the site
 
-Cloudflare Workers Builds builds `site/` with Astro and deploys the result with the Worker on every push to `main`, and deploys a preview for each pull request ([ADR-010](adr/010-project-website-on-cloudflare-workers.md)). No workflow in this repository deploys the site. The pages of plugins from other repositories, at `/plugins/<name>`, are copies of files from those repositories, refreshed by the `plugin-sync` pull request ([plugin-pages.md](plugin-pages.md#plugins-from-other-repos)). The site's pages load Google Analytics depending on the visitor's country and consent choice ([ADR-014](adr/014-site-analytics-behind-consent.md), [ADR-015](adr/015-opt-out-analytics-outside-europe.md)).
+Cloudflare Workers Builds builds `site/` with Astro and deploys the result with the Worker on every push to `main`, and deploys a preview for each pull request ([ADR-010](adr/010-project-website-on-cloudflare-workers.md)). No workflow in this repository deploys the site. The pages of plugins from other repositories, at `/plugins/<name>`, are copies of files from those repositories, refreshed by the `plugin-sync` pull request, which reads from the npm registry, the `releases/latest` redirect and raw files on github.com, and `www.bestpractices.dev` for a manifest's Best Practices project ([plugin-pages.md](plugin-pages.md#plugins-from-other-repos)). The site's pages load Google Analytics depending on the visitor's country and consent choice ([ADR-014](adr/014-site-analytics-behind-consent.md), [ADR-015](adr/015-opt-out-analytics-outside-europe.md)).
 
 ### Keeping dependencies current
 

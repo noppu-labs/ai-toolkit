@@ -1,7 +1,8 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
-import type { SitePlugin } from "./site-plugins.ts";
+import { RELEASE_ONLY_PLUGIN } from "@/test/synced-plugins";
+import { resolveSitePlugins, type SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
   NOPPU_LABS,
@@ -126,6 +127,17 @@ describe("softwareApplicationJsonLd", () => {
       ],
     });
     expect(data).not.toHaveProperty("operatingSystem");
+  });
+
+  it("describes a synced Orca plugin with no package by its repository alone", () => {
+    const [orca] = resolveSitePlugins([], [RELEASE_ONLY_PLUGIN]);
+    const data = JSON.parse(softwareApplicationJsonLd(orca as SitePlugin));
+
+    expect(data).not.toHaveProperty("operatingSystem");
+    expect(data).not.toHaveProperty("alternateName");
+    expect(data.sameAs).toEqual([
+      "https://github.com/noppu-labs/orca-reviewer",
+    ]);
   });
 
   it("leaves out the alternate name and the npm link for a plugin with no package", () => {

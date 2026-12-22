@@ -45,7 +45,7 @@ export function syncSummary(before: LockSources, after: LockSources): string {
       return `| ${name} | ${entryLabel(was)} | ${entryLabel(entry)} | ${changedFiles(was, entry)} |`;
     });
   return [
-    "Synced OpenCode plugin pages from their npm releases.",
+    "Synced plugin pages from their releases.",
     "",
     "| plugin | from | to | changed files |",
     "| --- | --- | --- | --- |",

@@ -71,10 +71,10 @@ run `seed <plugin>/<name>`), and finish with `verify`.
 ## The plugin sync pull request
 
 The pages of plugins from other repos, at `/plugins/<name>`, are copies of each plugin's
-`docs/toolkit-page.yaml` and images, taken at its latest npm release.
-`.github/workflows/plugin-sync.yml` runs the sync every day and opens a pull request from
-`chore/plugin-sync` when a copy changed. The format and the CLI are in
-[plugin-pages.md](plugin-pages.md#plugins-from-other-repos), and the reasons are in
+`docs/toolkit-page.yaml` and images, taken at its latest npm release, or its latest GitHub
+release when it has no npm package. `.github/workflows/plugin-sync.yml` runs the sync every day
+and opens a pull request from `chore/plugin-sync` when a copy changed. The format and the CLI are
+in [plugin-pages.md](plugin-pages.md#plugins-from-other-repos), and the reasons are in
 [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md).
 
 - The workflow needs the repository setting "Allow GitHub Actions to create and approve pull
@@ -97,7 +97,7 @@ The pages of plugins from other repos, at `/plugins/<name>`, are copies of each 
   the plugin and the field, such as a text field over its limit or an image path outside
   `docs/`. The other plugins' updates still reach the pull request, and the failed plugin
   keeps its last synced page until its repo publishes a fix.
-- A fix to a manifest reaches the site only through a new npm release of the plugin, so a
+- A fix to a manifest reaches the site only through a new release of the plugin, so a
   page-only fix needs a patch release.
 
 ## Versioning and releasing plugin changes

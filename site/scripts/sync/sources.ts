@@ -26,6 +26,79 @@ export async function npmLatestVersion(
   return distTagsSchema.parse(await response.json()).latest;
 }
 
+const bestPracticesSchema = z.object({ repo_url: z.string().min(1) }).loose();
+
+/** The `repo_url` a Best Practices project is registered for. */
+export async function bestPracticesRepoUrl(
+  id: number,
+  fetcher: Fetcher,
+): Promise<string> {
+  const response = await fetcher(
+    `https://www.bestpractices.dev/projects/${id}.json`,
+  );
+  if (response.status !== 200) {
+    throw new Error(`Best Practices project ${id} returned ${response.status}`);
+  }
+  const parsed = bestPracticesSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    throw new Error(`Best Practices project ${id} has no repo_url`);
+  }
+  return parsed.data.repo_url;
+}
+
+const RELEASE_TAG_PATTERN = /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const REDIRECT = 302;
+const MOVED_STATUSES: readonly number[] = [301, 308];
+
+function releaseTagOf(repo: string, location: string): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(location);
+  } catch {
+    return undefined;
+  }
+  const prefix = `/${repo}/releases/tag/`.toLowerCase();
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "github.com" ||
+    !url.pathname.toLowerCase().startsWith(prefix)
+  ) {
+    return undefined;
+  }
+  return url.pathname.slice(prefix.length);
+}
+
+/** The tag of a repo's latest published GitHub release, read from where `/releases/latest` redirects. */
+export async function latestReleaseTag(
+  repo: string,
+  fetcher: Fetcher,
+): Promise<string> {
+  const response = await fetcher(`https://github.com/${repo}/releases/latest`, {
+    redirect: "manual",
+  });
+  if (MOVED_STATUSES.includes(response.status)) {
+    throw new Error(
+      `${repo}: github.com answered ${response.status}; has the repo moved?`,
+    );
+  }
+  if (response.status !== REDIRECT) {
+    throw new Error(
+      `${repo}: no published GitHub release (${response.status})`,
+    );
+  }
+  const location = response.headers.get("location") ?? "";
+  const tag = releaseTagOf(repo, location);
+  if (tag === undefined) {
+    throw new Error(
+      `${repo}: latest release redirected to ${location === "" ? "no location" : location}`,
+    );
+  }
+  if (!RELEASE_TAG_PATTERN.test(tag)) {
+    throw new Error(`${repo}: latest release tag ${tag} is not vX.Y.Z`);
+  }
+  return tag;
+}
+
 function refCommit(lines: readonly string[], ref: string): string | undefined {
   const match = lines.find((line) => line.endsWith(`\t${ref}`));
   return match?.split("\t")[0];

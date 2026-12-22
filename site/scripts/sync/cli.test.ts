@@ -16,6 +16,8 @@ import {
   newWorld,
   pluginFiles,
   release,
+  releaseFiles,
+  releaseWithoutNpm,
   setRepo,
   type World,
 } from "./fixtures.ts";
@@ -44,9 +46,9 @@ afterEach(() => {
   }
 });
 
-function setup(): World {
+function setup(seed: object = SEED): World {
   siteDir = mkdtempSync(join(tmpdir(), "synced-cli-"));
-  writeFileSync(join(siteDir, "synced-lock.json"), JSON.stringify(SEED));
+  writeFileSync(join(siteDir, "synced-lock.json"), JSON.stringify(seed));
   logs = [];
   const world = newWorld();
   release(world, "opencode-x", "1.2.3", commitOf("a"));
@@ -182,5 +184,45 @@ describe("main --check", () => {
     logs = [];
     expect(await run(world, "--check")).toBe(1);
     expect(logs.join("\n")).toContain("docs/toolkit-page.yaml differs");
+  });
+});
+
+describe("main sync of a source without an npm package", () => {
+  const seed = {
+    lockfileVersion: 1,
+    plugins: { "orca-x": { repo: "noppu-labs/orca-x" } },
+  };
+
+  function setupBare(): World {
+    const world = setup(seed);
+    releaseWithoutNpm(world, "orca-x", "0.8.1", commitOf("a"));
+    return world;
+  }
+
+  it("writes a lock entry with no package key", async () => {
+    const world = setupBare();
+    expect(await run(world)).toBe(0);
+    const entry = lockOf().plugins["orca-x"];
+    expect(entry).toMatchObject({ version: "0.8.1", tag: "v0.8.1" });
+    expect(entry).not.toHaveProperty("package");
+    expect(await run(world, "--check")).toBe(0);
+  });
+
+  it("records a ref for it, which --check then rejects", async () => {
+    const world = setupBare();
+    setRepo(
+      world,
+      "noppu-labs/orca-x",
+      "feat/y",
+      commitOf("c"),
+      releaseFiles("orca-x", "0.8.1"),
+    );
+    expect(await run(world, "--ref", "orca-x=feat/y")).toBe(0);
+    const entry = lockOf().plugins["orca-x"];
+    expect(entry).toMatchObject({ ref: "feat/y", tag: "feat/y" });
+    expect(entry).not.toHaveProperty("package");
+    logs = [];
+    expect(await run(world, "--check")).toBe(1);
+    expect(logs.join("\n")).toContain("orca-x: pinned to ref feat/y");
   });
 });

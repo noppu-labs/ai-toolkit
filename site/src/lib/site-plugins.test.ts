@@ -9,7 +9,11 @@ import {
   FIXTURE_IN_REPO_PAGES,
   FIXTURE_SITE_PLUGINS,
 } from "@/test/site-plugins";
-import { CACHE_MANAGER_PLUGIN, REVIEWER_PLUGIN } from "@/test/synced-plugins";
+import {
+  CACHE_MANAGER_PLUGIN,
+  RELEASE_ONLY_PLUGIN,
+  REVIEWER_PLUGIN,
+} from "@/test/synced-plugins";
 import { PLATFORM_IDS, type PlatformId } from "./platforms.ts";
 import { inRepoVerifyCommand } from "./security.ts";
 import {
@@ -194,6 +198,14 @@ describe("resolveSitePlugins", () => {
     expect(resolveSitePlugins([withChips, ...rest], [])[0]?.chips).toEqual([
       "only this",
     ]);
+  });
+
+  it("leaves packageName unset for a synced plugin with no npm package", () => {
+    const [orca] = resolveSitePlugins([], [RELEASE_ONLY_PLUGIN]);
+
+    expect(orca).not.toHaveProperty("packageName");
+    expect(orca?.platforms).toEqual(["orca"]);
+    expect(orca?.version).toBe("0.8.1");
   });
 
   it("carries a synced plugin's install note, and omits it when there is none", () => {

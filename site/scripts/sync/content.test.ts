@@ -195,6 +195,16 @@ describe("checkReleased", () => {
       "opencode-y: tag v1.0.0 is not v1.0.1",
     ]);
   });
+
+  it("accepts a release entry that has no npm package", () => {
+    const { lock } = setup();
+    const { package: _package, ...bare } = lock.plugins[
+      "opencode-x"
+    ] as LockEntry;
+    expect(
+      checkReleased({ lockfileVersion: 1, plugins: { "orca-x": bare } }),
+    ).toEqual([]);
+  });
 });
 
 describe("readSyncedPlugins", () => {

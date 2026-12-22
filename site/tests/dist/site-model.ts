@@ -37,7 +37,7 @@ export const SYNCED_PLUGINS: SyncedPlugin<RawSyncedManifest>[] =
   readSyncedPlugins(SITE_DIR).map(({ name, entry, manifest }) => ({
     name,
     repo: entry.repo,
-    package: entry.package,
+    ...(entry.package === undefined ? {} : { package: entry.package }),
     version: entry.version,
     license: entry.license,
     page: manifest,
