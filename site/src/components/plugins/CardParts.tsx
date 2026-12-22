@@ -4,6 +4,8 @@ import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { COPY_BUTTON, COPY_RING_ON_TERMINAL } from "./copy-button-classes.ts";
+import { RING_OFFSET } from "./ring-offset.ts";
 
 /** A card's frame: an accent header with the mono name and a badge, then the body. */
 export function CardFrame({
@@ -89,7 +91,11 @@ export function CardCommand({
       <CommandLine className="min-w-0 flex-1" command={command} />
       <CopyButton
         aria-label={copyLabel}
-        className="h-11 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-offset-terminal md:h-10 md:px-3 [&>svg]:hidden"
+        className={cn(
+          COPY_BUTTON,
+          COPY_RING_ON_TERMINAL,
+          "h-11 md:h-10 md:px-3",
+        )}
         content={command}
         copiedLabel="Copied!"
         label="Copy"
@@ -102,17 +108,23 @@ export function CardCommand({
 export function CardLink({
   href,
   label,
+  offset = "secondary-background",
   children,
 }: {
   href: string;
   /** Names the link for assistive tech, when the visible text is shorter. */
   label?: string;
+  /** The surface behind the link, which the focus ring's offset takes. */
+  offset?: keyof typeof RING_OFFSET;
   children: ReactNode;
 }): ReactElement {
   return (
     <a
       aria-label={label}
-      className="flex min-h-11 items-center justify-between gap-2 rounded-base border-2 border-edge bg-background px-3 py-2 text-[15px] font-heading text-foreground no-underline transition-all hover:translate-x-0.75 hover:translate-y-0.75 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-secondary-background focus-visible:outline-hidden md:px-3.5 md:shadow-shadow-md"
+      className={cn(
+        "flex min-h-11 items-center justify-between gap-2 rounded-base border-2 border-edge bg-background px-3 py-2 text-[15px] font-heading text-foreground no-underline transition-all hover:translate-x-0.75 hover:translate-y-0.75 hover:shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden md:px-3.5 md:shadow-shadow-md",
+        RING_OFFSET[offset],
+      )}
       href={href}
     >
       {children}

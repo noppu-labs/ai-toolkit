@@ -1,5 +1,6 @@
 ---
 import { PageIntro } from "../components/PageIntro.tsx";
+import { SECURITY_ACCENT } from "../components/security/accent.ts";
 import { SecurityProjects } from "../components/security/SecurityProjects.tsx";
 import { SecurityStandard } from "../components/security/SecurityStandard.tsx";
 import Base from "../layouts/Base.astro";
@@ -17,7 +18,8 @@ const rows: SecurityRow[] = securityRows(plugins);
   <PageIntro
     crumbs={[{ label: "Home", href: "/" }, { label: "Security" }]}
     lede="Each plugin lives in a public repo. This page states the standard a project is held to; each plugin's page shows the evidence its project publishes."
-    title="The standard every project is held to."
+    mark={{ text: "meets.", accentClass: SECURITY_ACCENT }}
+    title="The standard every project"
   />
   <SecurityStandard client:idle />
   <SecurityProjects rows={rows} />

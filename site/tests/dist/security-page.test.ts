@@ -43,7 +43,7 @@ describe("/security before any script runs", () => {
       .allTextContents();
 
     expect(await page.locator("h1").allTextContents()).toEqual([
-      "The standard every project is held to.",
+      "The standard every project meets.",
     ]);
     expect(scripts).toHaveLength(1);
     expect(JSON.parse(scripts[0] ?? "").itemListElement).toMatchObject([
@@ -107,6 +107,53 @@ describe("/security before any script runs", () => {
     expect(
       await page.locator('header nav a[aria-current="page"]').allTextContents(),
     ).toEqual(["Security"]);
+  });
+});
+
+describe.each(["light", "dark"] as const)("/security in %s", (colorScheme) => {
+  it("ties the title's mark, the card tags and the table header with one green, in black text", async () => {
+    const { page } = await open(SECURITY_PATH, { colorScheme });
+    const colors = (selector: string): Promise<string[]> =>
+      page.locator(selector).evaluateAll((elements) =>
+        elements.map((element) => {
+          const { backgroundColor, color } = getComputedStyle(element);
+
+          return `${backgroundColor} / ${color}`;
+        }),
+      );
+    const mark = await colors("h1 span");
+    const tags = await colors("main [data-tag]");
+    const header = await colors("main thead tr");
+
+    expect(mark).toHaveLength(1);
+    expect(tags).toHaveLength(6);
+    expect(new Set([...tags, ...header]).size).toBe(1);
+    expect(tags[0]?.split(" / ")[0]).toBe(mark[0]?.split(" / ")[0]);
+  });
+
+  it("sets the verify card apart from the five standards", async () => {
+    const { page } = await open(SECURITY_PATH, { colorScheme });
+    const cards = await page
+      .locator("main li:has([data-tag])")
+      .evaluateAll((elements) =>
+        elements.map((card) => {
+          const { backgroundColor, borderTopColor } = getComputedStyle(card);
+
+          return { backgroundColor, borderTopColor };
+        }),
+      );
+    const [first, verify] = [cards[0], cards[5]];
+    const mark = await page
+      .locator("h1 span")
+      .evaluate((element) => getComputedStyle(element).borderTopColor);
+
+    expect(cards).toHaveLength(6);
+    expect(
+      new Set(cards.slice(0, 5).map((card) => card.backgroundColor)),
+    ).toEqual(new Set([first?.backgroundColor]));
+    expect(verify?.backgroundColor).not.toBe(first?.backgroundColor);
+    // Black in both themes, where the other cards' border turns grey in the dark one.
+    expect(verify?.borderTopColor).toBe(mark);
   });
 });
 

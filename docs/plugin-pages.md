@@ -63,8 +63,8 @@ turns a plugin's `security` data into these:
 - OpenSSF Best Practices and the Baseline level, when `security.bestPractices` is set. The
   number is the project's id on bestpractices.dev.
 - "On your machine", a list of what the plugin does there, from `security.onYourMachine`.
-- "Verify a release", the commands in `security.verify.commands`, each with a copy button, and
-  `security.verify.note` under them.
+- "Verify a release", a box holding the commands in `security.verify.commands` with one Copy
+  button for all of them, and `security.verify.note` under it.
 - A link to `/security`, the page that states the standard the project is held to.
 
 A synced manifest with no `security` block shows only the repository and the policy link, and
@@ -77,9 +77,9 @@ Best Practices project, and a `gh attestation verify` command for the plugin's t
 
 ## The security page
 
-`/security` (`site/src/pages/security.astro`) has two parts. The standard is six cards, each
-worded as what a project is held to, with the generic `gh attestation verify <file> --repo
-<owner/repo>` command and a copy button. The table lists one row per repo: the plugins it
+`/security` (`site/src/pages/security.astro`) has two parts. The standard is five cards, each
+worded as what a project is held to, and a dark sixth card with the generic `gh attestation
+verify <file> --repo <owner/repo>` command and a copy button. The table lists one row per repo: the plugins it
 holds, its Scorecard and Best Practices links, or "Not published", and a link to each plugin's
 panel. `securityRows` in `site/src/lib/security.ts` builds the rows, and the build fails when
 two plugins of one repo declare a different Scorecard or Best Practices project.
@@ -220,13 +220,15 @@ A plugin with no copy file, or a copy file with no plugin, fails the build with
 
 ## Plugins from other repos
 
-Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/plugins/<repo-name>`,
-listed on the hub at `https://toolkit.noppu.com/opencode`. For example,
-`https://toolkit.noppu.com/plugins/opencode-cache-manager`. The first two such pages were once
-under `/opencode/`, which still redirects to them. The page comes from
-one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
-This repo copies both at each release of the plugin, from npm or from GitHub.
-[ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explains why.
+Each plugin that lives in its own repo gets a page at
+`https://toolkit.noppu.com/plugins/<repo-name>`, for example
+`https://toolkit.noppu.com/plugins/opencode-cache-manager`, and is listed on `/plugins`. The first
+two such pages were once under `/opencode/`, which still redirects to them. The page comes from one
+file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names. This repo
+copies both at each release of the plugin, from npm or from GitHub.
+[ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explains why. A platform page
+(`/opencode`, `/claude-code`, `/orca`) also lists the plugin when that page has a `built-for` or
+`also-on` block that matches it.
 
 ### What gets synced
 
@@ -515,11 +517,11 @@ A block `kind` picks its entries from the plugin model, and a block with no entr
 out, with the numbering closing up:
 
 - `built-for`: the plugins whose only platform is this one, as cards with the platform's
-  install command and a Copy button. The eyebrow reads `0N — Built for <label>`.
+  install command and a Copy button. The eyebrow reads `0N / Built for <label>`.
 - `also-on`: the plugins that install here and elsewhere, as cards with their platform tags
-  and no command. The eyebrow reads `0N — Also on <label>`.
+  and no command. The eyebrow reads `0N / Also on <label>`.
 - `skills`: the skills of the in-repo plugins that have a host for the platform, each a link to
-  `/skills/<name>`. The eyebrow reads `0N — Skills you can load`. The build fails when a
+  `/skills/<name>`. The eyebrow reads `0N / Skills you can load`. The build fails when a
   platform that does not load skills (`loadsSkills` is false in the registry) has one.
 
 To add a platform page:

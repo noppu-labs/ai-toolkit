@@ -6,7 +6,7 @@ import type { SitePlugin } from "@/lib/site-plugins";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { SecurityPanel } from "./SecurityPanel.tsx";
 
-const EYEBROW = "05 — Security";
+const EYEBROW = "05 / Security";
 const REVIEW: SitePlugin | undefined = FIXTURE_SITE_PLUGINS[0];
 
 if (REVIEW === undefined) {
@@ -46,6 +46,20 @@ describe("SecurityPanel", () => {
       .toHaveAttribute("href", "/security");
   });
 
+  it("offsets the standard link's focus ring with the page background", async () => {
+    await render(
+      <SecurityPanel eyebrow={EYEBROW} security={REVIEW.security} />,
+    );
+
+    await expect
+      .element(
+        page.getByRole("link", {
+          name: "The standard every project is held to",
+        }),
+      )
+      .toHaveClass("focus-visible:ring-offset-background");
+  });
+
   it("links the repo, the policy, Scorecard and Best Practices of an in-repo plugin", async () => {
     const { container } = await render(
       <SecurityPanel eyebrow={EYEBROW} security={REVIEW.security} />,
@@ -75,9 +89,13 @@ describe("SecurityPanel", () => {
       `gh attestation verify review-${REVIEW.version}.tgz --repo noppu-labs/ai-toolkit`,
     );
     await expect
-      .element(page.getByRole("button", { name: /Copy/ }))
+      .element(page.getByRole("button", { name: "Copy verify command" }))
       .toBeVisible();
-    expect(page.getByText("Verify a release").elements()).toHaveLength(1);
+    await expect
+      .element(
+        page.getByRole("heading", { level: 3, name: "Verify a release" }),
+      )
+      .toBeVisible();
     await expect
       .element(page.getByRole("heading", { level: 3, name: "On your machine" }))
       .toBeVisible();

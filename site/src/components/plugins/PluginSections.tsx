@@ -1,6 +1,7 @@
 import { type ReactElement, type ReactNode, useId } from "react";
+import { makeEyebrow } from "@/lib/eyebrows";
 import { cn } from "@/lib/utils";
-import { LINK_BUTTON, SECTION_FRAME } from "./hero-classes.ts";
+import { CARD_TAG, LINK_BUTTON, SECTION_FRAME } from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 import { SectionHeader } from "./SectionHeader.tsx";
 
@@ -64,7 +65,7 @@ export function Highlights({
   heading,
   items,
   accentClass,
-  eyebrow = "01 — What it does",
+  eyebrow = makeEyebrow(1, "What it does"),
 }: {
   heading: string;
   items: readonly Highlight[];
@@ -80,14 +81,7 @@ export function Highlights({
             className="flex flex-col items-start gap-2 rounded-[10px] border-2 border-edge bg-secondary-background px-4 py-4 shadow-shadow-md md:px-5 md:py-4.5 md:shadow-shadow"
             key={item.title}
           >
-            <span
-              className={cn(
-                "rounded-full border-2 border-border px-2 py-px font-mono text-xs font-bold text-black",
-                accentClass,
-              )}
-            >
-              {item.label}
-            </span>
+            <span className={cn(CARD_TAG, accentClass)}>{item.label}</span>
             <h3 className="text-lg leading-snug tracking-[-0.01em] md:text-[19px]">
               <InlineText text={item.title} />
             </h3>
@@ -116,7 +110,7 @@ export function HowItWorks({
   heading,
   steps,
   figure,
-  eyebrow = "02 — How it works",
+  eyebrow = makeEyebrow(2, "How it works"),
 }: {
   heading: string;
   steps: readonly string[];
@@ -217,7 +211,7 @@ export function Requirements({
   items,
   config,
   links,
-  eyebrow = "03 — Requirements",
+  eyebrow = makeEyebrow(3, "Requirements"),
 }: {
   items: readonly string[];
   config?: Config | undefined;
@@ -264,7 +258,7 @@ interface Question {
 
 export function Questions({
   faq,
-  eyebrow = "04 — Questions",
+  eyebrow = makeEyebrow(4, "Questions"),
 }: {
   faq?: readonly Question[] | undefined;
   eyebrow?: string | undefined;

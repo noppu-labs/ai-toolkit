@@ -108,7 +108,7 @@ export function SkillPage({
         </div>
       </article>
       <div className="mt-4 md:mt-5 md:max-w-xs">
-        <CardLink href={pluginSecurityPath(skill.plugin)}>
+        <CardLink href={pluginSecurityPath(skill.plugin)} offset="background">
           Security &amp; provenance
         </CardLink>
       </div>

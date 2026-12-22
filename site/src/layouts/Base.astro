@@ -18,9 +18,11 @@ import noFlash from "../scripts/no-flash.js?raw";
 
 interface Props {
   head: PageHead;
+  /** Script texts inlined in the head after the no-flash script, in order. */
+  headScripts?: readonly string[];
 }
 
-const { head }: Props = Astro.props;
+const { head, headScripts = [] }: Props = Astro.props;
 const canonical: string = canonicalUrl(head.path);
 const image: SocialImage = head.image ?? SOCIAL_CARD;
 // Set only by a Workers Builds build: the preview checks read it to know which
@@ -50,6 +52,10 @@ const commit: string | null = buildCommit(process.env);
       content={THEME_COLORS.dark}
     >
     <script is:inline set:html={noFlash} />
+    {headScripts.map((text) => (
+      // biome-ignore lint/suspicious/noUnknownAttribute: an Astro directive, which Biome reads as a React prop inside an expression.
+      <script is:inline set:html={text} />
+    ))}
     <meta property="og:type" content="website">
     <meta property="og:site_name" content={SITE_NAME}>
     <meta property="og:url" content={canonical}>

@@ -1,35 +1,47 @@
 import { type ReactElement, type ReactNode, useId } from "react";
+import { cn } from "@/lib/utils";
 import { Breadcrumb, type Crumb } from "./Breadcrumb.tsx";
+import {
+  HERO_FRAME,
+  HERO_LEDE,
+  HERO_TITLE,
+  TITLE_MARK,
+} from "./plugins/hero-classes.ts";
 import { InlineText } from "./plugins/InlineText.tsx";
 
 /** The top of a listing page: breadcrumb, title, lede, then anything the page adds. */
 export function PageIntro({
   crumbs,
   title,
+  mark,
   lede,
   children,
 }: {
   crumbs: readonly Crumb[];
   title: string;
+  /** The title's last words, in a tilted box; `accentClass` is its `bg-*` class. */
+  mark?: { text: string; accentClass: string } | undefined;
   lede: string;
   children?: ReactNode;
 }): ReactElement {
   const titleId = useId();
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16"
-    >
+    <section aria-labelledby={titleId} className={HERO_FRAME}>
       <Breadcrumb crumbs={crumbs} />
       <div className="mt-5 flex flex-col items-start md:mt-12">
-        <h1
-          className="text-[40px] leading-[1.02] tracking-[-0.04em] text-balance md:text-[clamp(44px,5.5vw,68px)]"
-          id={titleId}
-        >
+        <h1 className={HERO_TITLE} id={titleId}>
           {title}
+          {mark === undefined ? null : (
+            <>
+              {" "}
+              <span className={cn(TITLE_MARK, "my-1", mark.accentClass)}>
+                {mark.text}
+              </span>
+            </>
+          )}
         </h1>
-        <p className="mt-4 max-w-150 text-base leading-normal text-muted-foreground md:mt-5 md:text-lg md:leading-[1.55]">
+        <p className={HERO_LEDE}>
           <InlineText text={lede} />
         </p>
         {children}

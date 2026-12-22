@@ -28,10 +28,10 @@ describe("SecurityStandard", () => {
   it("opens with the eyebrow", async () => {
     const { container } = await render(<SecurityStandard />);
 
-    expect(container.textContent).toContain("01 — The standard");
+    expect(container.textContent).toContain("01 / The standard");
   });
 
-  it("words each of the five standards as what a project should do, with no em dash past the eyebrow", async () => {
+  it("words each of the five standards as what a project should do, with no em dash", async () => {
     const { container } = await render(<SecurityStandard />);
     const cards = [...container.querySelectorAll("li")];
     const bodies = cards
@@ -46,9 +46,7 @@ describe("SecurityStandard", () => {
       "A plugin's page should list what it does locally: hooks it installs, processes it starts, files it writes.",
       "The repo should have a SECURITY.md and accept reports through GitHub private vulnerability reporting.",
     ]);
-    for (const element of container.querySelectorAll("h2, h3, li")) {
-      expect(element.textContent).not.toContain("\u2014");
-    }
+    expect(container.textContent).not.toContain("\u2014");
   });
 
   it("shows the generic verify command with a copy button", async () => {

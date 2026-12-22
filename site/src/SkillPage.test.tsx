@@ -66,6 +66,18 @@ describe("SkillPage", () => {
       .toHaveAttribute("href", "/plugins/laravel#security");
   });
 
+  it("offsets the security link's focus ring with the page background", async () => {
+    await render(
+      <SkillPage siblings={[enums]} skill={dtos}>
+        <p>body</p>
+      </SkillPage>,
+    );
+
+    await expect
+      .element(page.getByRole("link", { name: "Security & provenance" }))
+      .toHaveClass("focus-visible:ring-offset-background");
+  });
+
   it("holds its children in the skill's article, under the plugin and name", async () => {
     render(
       <SkillPage siblings={[enums]} skill={dtos}>

@@ -8,7 +8,13 @@ import { npmPackageUrl } from "@/lib/synced";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "../Breadcrumb.tsx";
 import { CardChips } from "./CardParts.tsx";
-import { CHIP, CTA_CLASSES } from "./hero-classes.ts";
+import {
+  CHIP,
+  CTA_CLASSES,
+  HERO_FRAME,
+  HERO_LEDE,
+  HERO_TITLE,
+} from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 
 interface PluginHeroProps {
@@ -35,10 +41,7 @@ export function PluginHero({
   const star = plugin.source === "synced";
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16"
-    >
+    <section aria-labelledby={titleId} className={HERO_FRAME}>
       <Breadcrumb
         crumbs={[
           { label: "Home", href: "/" },
@@ -66,13 +69,10 @@ export function PluginHero({
               </li>
             ))}
           </ul>
-          <h1
-            className="mt-4.5 text-[40px] leading-[1.02] tracking-[-0.04em] text-balance md:mt-6 md:text-[clamp(44px,5.5vw,68px)]"
-            id={titleId}
-          >
+          <h1 className={cn(HERO_TITLE, "mt-4.5 md:mt-6")} id={titleId}>
             {plugin.title}
           </h1>
-          <p className="mt-4 max-w-150 text-base leading-normal text-muted-foreground md:mt-5 md:text-lg md:leading-[1.55]">
+          <p className={HERO_LEDE}>
             <InlineText text={tagline} />
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-5">

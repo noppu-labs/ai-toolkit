@@ -6,6 +6,7 @@ import { usePrerendering } from "@/hooks/usePrerendering";
 import type { InstallHost } from "@/lib/install-methods";
 import { cn } from "@/lib/utils";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
+import { COPY_BUTTON, COPY_RING_ON_TERMINAL } from "./copy-button-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 
 interface InstallBoxProps {
@@ -54,7 +55,7 @@ function HostCommands({
             />
             <CopyButton
               aria-label={copyLabel(plugin, host, index)}
-              className="h-9 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-offset-terminal [&>svg]:hidden"
+              className={cn(COPY_BUTTON, COPY_RING_ON_TERMINAL, "h-9")}
               content={command}
               copiedLabel="Copied!"
               label="Copy"

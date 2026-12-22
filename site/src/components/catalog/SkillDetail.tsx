@@ -10,6 +10,11 @@ import {
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { CardLink } from "@/components/plugins/CardParts";
+import {
+  COPY_BUTTON,
+  COPY_RING_ON_TERMINAL,
+} from "@/components/plugins/copy-button-classes";
+import { RING_OFFSET } from "@/components/plugins/ring-offset";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { CatalogSkill } from "@/lib/catalog";
 import {
@@ -141,7 +146,7 @@ function SkillInstall({ plugin }: { plugin: string }): ReactElement {
             />
             <CopyButton
               aria-label={step.copyLabel}
-              className="h-9 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-offset-terminal md:px-3 [&>svg]:hidden"
+              className={cn(COPY_BUTTON, COPY_RING_ON_TERMINAL, "h-9 md:px-3")}
               content={step.command}
               copiedLabel="Copied!"
               key={method}
@@ -175,6 +180,9 @@ export function SkillDetailBody({
   pageLink = false,
 }: SkillDetailBodyProps): ReactElement {
   const inPane = surface === "pane";
+  const offset: keyof typeof RING_OFFSET = inPane
+    ? "background"
+    : "secondary-background";
 
   return (
     <>
@@ -230,9 +238,7 @@ export function SkillDetailBody({
         <a
           className={cn(
             "mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-sm text-sm font-bold text-foreground underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden",
-            inPane
-              ? "focus-visible:ring-offset-background"
-              : "focus-visible:ring-offset-secondary-background",
+            RING_OFFSET[offset],
           )}
           href={skillPath(skill.name)}
         >
@@ -242,7 +248,7 @@ export function SkillDetailBody({
       ) : null}
       {pageLink ? (
         <div className="mt-3">
-          <CardLink href={pluginPath(skill.plugin)}>
+          <CardLink href={pluginPath(skill.plugin)} offset={offset}>
             Part of {skill.plugin}
           </CardLink>
         </div>

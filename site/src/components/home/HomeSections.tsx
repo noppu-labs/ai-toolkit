@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import { type ReactElement, useId } from "react";
+import { makeEyebrow } from "@/lib/eyebrows";
 import type { HomeSkillRow, PlatformCardProps } from "@/lib/home";
 import { pluginColorClass } from "@/lib/plugins";
 import { pluralize } from "@/lib/pluralize";
@@ -29,7 +30,7 @@ function PluginsSection({
           All {pluralize(count, "plugin")} <span aria-hidden="true">→</span>
         </a>
       }
-      eyebrow="01 — Plugins"
+      eyebrow={makeEyebrow(1, "Plugins")}
       heading="Install once, on the agent you use."
     >
       <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-2 md:gap-8">
@@ -55,7 +56,7 @@ function SkillsSection({
       <div className="flex flex-wrap items-center gap-8 rounded-2xl border-3 border-edge bg-secondary-background p-5 shadow-shadow-lg md:gap-10 md:p-10 md:shadow-shadow-xl">
         <div className="min-w-0 flex-[1_1_340px]">
           <SectionHeader
-            eyebrow="02 — Skills"
+            eyebrow={makeEyebrow(2, "Skills")}
             heading={`${pluralize(count, "skill")}, one catalogue.`}
             headingId={headingId}
           />
@@ -76,25 +77,31 @@ function SkillsSection({
         >
           {rows.map((row) => (
             <li
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-base border-2 border-edge bg-background px-3.5 py-3"
+              className="flex flex-col gap-1.5 rounded-base border-2 border-edge bg-background px-3.5 py-3"
               key={row.name}
             >
-              <a
-                className="font-mono font-bold text-foreground underline-offset-3 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-                href={row.href}
-              >
-                {row.name}
-              </a>
-              <span className="min-w-0 flex-1 text-[15px] text-muted-foreground">
-                {row.summary}
-              </span>
+              {/* Name and plugin on one line, the summary under them, so every summary starts at the same edge. */}
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <a
+                  className="min-w-0 font-mono font-bold break-words text-foreground underline-offset-3 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                  href={row.href}
+                >
+                  {row.name}
+                </a>
+                <span
+                  className={cn(
+                    "rounded-full border-2 border-border px-2.5 py-0.5 font-mono text-xs font-bold text-black",
+                    pluginColorClass(row.plugin),
+                  )}
+                >
+                  {row.plugin}
+                </span>
+              </div>
               <span
-                className={cn(
-                  "rounded-full border-2 border-border px-2.5 py-0.5 font-mono text-xs font-bold text-black",
-                  pluginColorClass(row.plugin),
-                )}
+                className="text-[15px] leading-normal text-muted-foreground"
+                data-summary=""
               >
-                {row.plugin}
+                {row.summary}
               </span>
             </li>
           ))}
@@ -143,7 +150,7 @@ function PlatformsSection({
 }): ReactElement {
   return (
     <PluginSection
-      eyebrow="03 — Platforms"
+      eyebrow={makeEyebrow(3, "Platforms")}
       heading="Get more out of your agent."
     >
       <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-3 md:gap-8">

@@ -21,6 +21,8 @@ export interface World {
 const GITHUB = "https://github.com/";
 const RAW = "https://raw.githubusercontent.com/";
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+/** The Best Practices project the version 2 fixture manifest names. */
+export const BEST_PRACTICES_FIXTURE_ID = 16186;
 
 export function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -83,7 +85,7 @@ export function fixtureManifestV2({
       [
         "security:",
         "  scorecard: true",
-        "  bestPractices: 16186",
+        `  bestPractices: ${BEST_PRACTICES_FIXTURE_ID}`,
         "  verify:",
         "    commands:",
         "      - npm audit signatures",

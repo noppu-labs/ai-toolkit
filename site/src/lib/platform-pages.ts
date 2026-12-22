@@ -1,4 +1,5 @@
 import { type CatalogSkill, catalogSkills } from "./catalog.ts";
+import { makeEyebrow } from "./eyebrows.ts";
 import type { PlatformPageCopy } from "./platform-page.ts";
 import type { PlatformId } from "./platforms.ts";
 import type { SitePlugin } from "./site-plugins.ts";
@@ -70,7 +71,7 @@ export interface VisibleBlock {
   kind: BlockKind;
   heading: string;
   lede?: string | undefined;
-  /** `0N — ...`, counting only the blocks that show. */
+  /** `0N / ...`, counting only the blocks that show. */
   eyebrow: string;
 }
 
@@ -95,6 +96,6 @@ export function visibleBlocks(
     .filter((block) => counts[block.kind] > 0)
     .map((block, index) => ({
       ...block,
-      eyebrow: `${String(index + 1).padStart(2, "0")} — ${eyebrowName(block.kind, label)}`,
+      eyebrow: makeEyebrow(index + 1, eyebrowName(block.kind, label)),
     }));
 }

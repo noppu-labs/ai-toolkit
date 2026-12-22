@@ -1,5 +1,7 @@
 import { type ReactElement, type ReactNode, useId } from "react";
 import { REPO_URL } from "@/lib/repo";
+import { cn } from "@/lib/utils";
+import { TITLE_MARK } from "./plugins/hero-classes.ts";
 
 const LINK =
   "rounded-sm font-bold underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden";
@@ -87,9 +89,7 @@ export function PrivacyPolicy({
           className="text-[40px] leading-[1.02] tracking-[-0.04em] md:text-[clamp(44px,6vw,80px)] md:leading-[0.98]"
           id={headingId}
         >
-          <span className="inline-block -rotate-[1.5deg] rounded-base border-3 border-border bg-main px-2 text-main-foreground shadow-[3px_3px_0_0_var(--color-border)] md:rounded-[8px] md:px-3 md:shadow-[5px_5px_0_0_var(--color-border)]">
-            Privacy
-          </span>
+          <span className={cn(TITLE_MARK, "bg-main")}>Privacy</span>
         </h1>
         <p className="max-w-170 text-base leading-normal text-muted-foreground md:text-xl">
           This site counts visits with Google Analytics. In the EEA, the UK and

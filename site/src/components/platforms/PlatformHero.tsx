@@ -1,7 +1,8 @@
 import { type ReactElement, useId } from "react";
 import { titleParts } from "@/lib/platform-pages";
+import { cn } from "@/lib/utils";
 import { Breadcrumb } from "../Breadcrumb.tsx";
-import { CHIP } from "../plugins/hero-classes.ts";
+import { CHIP, TITLE_MARK } from "../plugins/hero-classes.ts";
 import { InlineText } from "../plugins/InlineText.tsx";
 
 /** The top of a platform's page: breadcrumb, a chip, the title with the platform label highlighted, and the tagline. */
@@ -40,7 +41,7 @@ export function PlatformHero({
         id={headingId}
       >
         {before}
-        <span className="my-1 inline-block -rotate-[1.5deg] rounded-base border-3 border-border bg-main px-2 text-main-foreground shadow-[3px_3px_0_0_var(--color-border)] md:my-1.5 md:rounded-[8px] md:px-3 md:shadow-[5px_5px_0_0_var(--color-border)]">
+        <span className={cn(TITLE_MARK, "my-1 bg-main md:my-1.5")}>
           {label}
         </span>
         {after}

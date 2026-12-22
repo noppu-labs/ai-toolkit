@@ -11,6 +11,10 @@ const NO_FLASH = readFileSync(
   new URL("../../src/scripts/no-flash.js", import.meta.url),
   "utf8",
 );
+const LEGACY_REDIRECT = readFileSync(
+  new URL("../../src/scripts/legacy-skills-redirect.js", import.meta.url),
+  "utf8",
+);
 
 let opened: OpenedPage;
 
@@ -32,6 +36,32 @@ async function attribute(
 ): Promise<string | null> {
   const element = opened.page.locator(selector);
   return (await element.count()) === 0 ? null : element.getAttribute(name);
+}
+
+function headElements({
+  page,
+}: OpenedPage): Promise<
+  { themeColor: boolean; inlineScript: boolean; text: string | undefined }[]
+> {
+  return page.locator("head > *").evaluateAll((elements) =>
+    elements.map((element) => ({
+      themeColor: element.matches('meta[name="theme-color"]'),
+      inlineScript: element.matches(
+        'script:not([src]):not([type="application/ld+json"])',
+      ),
+      text: element.textContent?.trim(),
+    })),
+  );
+}
+
+async function inlineScripts(
+  target: OpenedPage,
+): Promise<(string | undefined)[]> {
+  const head = await headElements(target);
+
+  return head
+    .filter((element) => element.inlineScript)
+    .map((element) => element.text);
 }
 
 /** The `@type` of each JSON-LD block in a built page's HTML. */
@@ -167,22 +197,26 @@ describe("the home page's theme", () => {
     ]);
   });
 
-  it("inlines the no-flash script once, after the theme-color metas it reads", async () => {
-    const head = await opened.page.locator("head > *").evaluateAll((elements) =>
-      elements.map((element) => ({
-        themeColor: element.matches('meta[name="theme-color"]'),
-        inlineScript: element.matches(
-          'script:not([src]):not([type="application/ld+json"])',
-        ),
-        text: element.textContent?.trim(),
-      })),
-    );
-    const scripts = head.filter((element) => element.inlineScript);
+  it("inlines the no-flash script, then the legacy link redirect, after the theme-color metas", async () => {
+    const head = await headElements(opened);
 
-    expect(scripts.map((script) => script.text)).toEqual([NO_FLASH.trim()]);
+    expect(await inlineScripts(opened)).toEqual([
+      NO_FLASH.trim(),
+      LEGACY_REDIRECT.trim(),
+    ]);
     expect(head.findLastIndex((element) => element.themeColor)).toBeLessThan(
       head.findIndex((element) => element.inlineScript),
     );
+  });
+
+  it("inlines only the no-flash script on another page", async () => {
+    const skills = await openPage("/skills", { javaScript: false });
+
+    try {
+      expect(await inlineScripts(skills)).toEqual([NO_FLASH.trim()]);
+    } finally {
+      await skills.close();
+    }
   });
 });
 

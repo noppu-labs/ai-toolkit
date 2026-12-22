@@ -70,7 +70,7 @@ export function SkillSheet({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 bg-black/50 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup
-          className="fixed inset-x-0 bottom-0 mx-auto max-h-[86dvh] max-w-xl overflow-y-auto overscroll-contain rounded-t-[18px] border-t-3 border-border bg-secondary-background px-4 pt-2.5 pb-6 text-foreground shadow-[0_-6px_0_0_var(--sheet-accent)] outline-hidden transition-transform duration-200 data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none min-[36rem]:border-x-3"
+          className="fixed inset-x-0 bottom-0 mx-auto max-h-[86dvh] max-w-xl scroll-py-2 overflow-y-auto overscroll-contain rounded-t-[18px] border-t-3 border-border bg-secondary-background px-4 pt-2.5 pb-6 text-foreground shadow-[0_-6px_0_0_var(--sheet-accent)] outline-hidden transition-transform duration-200 data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none min-[36rem]:border-x-3"
           finalFocus={returnFocus}
           style={accent}
         >

@@ -19,3 +19,23 @@ export const LINK_BUTTON =
 /** A section's `h2`. */
 export const SECTION_H2 =
   "mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]";
+
+/** The frame of a page's hero section: centred, with the page's side padding and less top space than a section. */
+export const HERO_FRAME =
+  "mx-auto max-w-300 px-4 pt-5 pb-10 sm:px-6 md:pt-7 md:pb-16";
+
+/** A hero's `h1`. */
+export const HERO_TITLE =
+  "text-[40px] leading-[1.02] tracking-[-0.04em] text-balance md:text-[clamp(44px,5.5vw,68px)]";
+
+/** The tilted box around part of an `h1`; add the `bg-*` colour where it is used. */
+export const TITLE_MARK =
+  "inline-block -rotate-[1.5deg] rounded-base border-3 border-border px-2 text-main-foreground shadow-[3px_3px_0_0_var(--color-border)] md:rounded-[8px] md:px-3 md:shadow-[5px_5px_0_0_var(--color-border)]";
+
+/** A card's label, as a pill; add the `bg-*` colour where it is used. */
+export const CARD_TAG =
+  "rounded-full border-2 border-border px-2 py-px font-mono text-xs font-bold text-black";
+
+/** A hero's lede, the paragraph under its `h1`. */
+export const HERO_LEDE =
+  "mt-4 max-w-150 text-base leading-normal text-muted-foreground md:mt-5 md:text-lg md:leading-[1.55]";

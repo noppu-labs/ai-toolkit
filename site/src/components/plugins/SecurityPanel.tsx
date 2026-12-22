@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
 import type { PluginSecurity } from "@/lib/security";
 import { SECURITY_PATH } from "@/lib/site";
-import { CardCommand, CardLink } from "./CardParts.tsx";
+import { CardLink } from "./CardParts.tsx";
 import { CHIP } from "./hero-classes.ts";
 import { InlineText } from "./InlineText.tsx";
 import { PluginSection } from "./PluginSections.tsx";
+import { VerifyBox } from "./VerifyBox.tsx";
 
 const SECURITY_ID = "security";
 
@@ -85,25 +86,11 @@ export function SecurityPanel({
           )}
         </div>
         {verify === undefined ? null : (
-          <div className="flex flex-col gap-3">
-            <h3 className="text-xl">Verify a release</h3>
-            {verify.commands.map((command) => (
-              <CardCommand
-                command={command}
-                copyLabel="Copy verify command"
-                key={command}
-              />
-            ))}
-            {verify.note === undefined ? null : (
-              <p className="text-[15px] leading-normal text-muted-foreground">
-                <InlineText text={verify.note} />
-              </p>
-            )}
-          </div>
+          <VerifyBox commands={verify.commands} note={verify.note} />
         )}
       </div>
       <div className="mt-8 md:max-w-sm">
-        <CardLink href={SECURITY_PATH}>
+        <CardLink href={SECURITY_PATH} offset="background">
           The standard every project is held to
         </CardLink>
       </div>

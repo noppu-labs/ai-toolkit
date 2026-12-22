@@ -36,7 +36,7 @@ export function SkillPane({
   return (
     <aside
       aria-label="Skill details"
-      className="sticky top-[calc(var(--header-height)+1.25rem)] max-h-[calc(100dvh-var(--header-height)-2.5rem)] overflow-y-auto overscroll-contain rounded-[12px] border-3 border-edge bg-background shadow-shadow-xl"
+      className="sticky top-[calc(var(--header-height)+1.25rem)] max-h-[calc(100dvh-var(--header-height)-2.5rem)] scroll-py-2 overflow-y-auto overscroll-contain rounded-[12px] border-3 border-edge bg-background shadow-shadow-xl"
       id={id}
     >
       {skill === null ? (

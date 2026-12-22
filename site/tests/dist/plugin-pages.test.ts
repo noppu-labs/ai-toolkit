@@ -31,7 +31,12 @@ import {
   softwareApplicationJsonLd,
 } from "../../src/lib/structured-data.ts";
 import { githubRepoUrl, npmPackageUrl } from "../../src/lib/synced.ts";
-import { type OpenedPage, openPage, settle } from "./browser.ts";
+import {
+  type OpenedPage,
+  type OpenPageOptions,
+  openPage,
+  settle,
+} from "./browser.ts";
 import { CATALOG, distSitePlugins } from "./site-model.ts";
 
 /** The console error Chromium logs for the 404 status of the page's own document. */
@@ -210,10 +215,10 @@ describe.each(PLUGINS)(
         .page.locator("main section > p:first-child")
         .allTextContents();
       const expected = expectedSections(plugin).map(
-        (label, index) => `${String(index + 1).padStart(2, "0")} — ${label}`,
+        (label, index) => `${String(index + 1).padStart(2, "0")} / ${label}`,
       );
 
-      expect(eyebrows.filter((text) => /^\d\d — /.test(text))).toEqual(
+      expect(eyebrows.filter((text) => /^\d\d \/ /.test(text))).toEqual(
         expected,
       );
     });
@@ -674,10 +679,12 @@ describe("a plugin page with scripts", () => {
     path: string,
     {
       settled = true,
-      storage,
-    }: { settled?: boolean; storage?: Record<string, string> } = {},
+      ...options
+    }: Pick<OpenPageOptions, "storage" | "colorScheme"> & {
+      settled?: boolean;
+    } = {},
   ): Promise<OpenedPage> {
-    const page = await openPage(path, storage === undefined ? {} : { storage });
+    const page = await openPage(path, options);
     opened.push(page);
     // Fail on a missing element well before the test's own timeout.
     page.page.setDefaultTimeout(5000);
@@ -828,6 +835,50 @@ describe("a plugin page with scripts", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  it("frames orca-phpantom's verify command in a box with its note below, in dark", async () => {
+    const { page, errors } = await open(pluginPath("orca-phpantom"), {
+      colorScheme: "dark",
+    });
+    const section = page.locator('main section[id="security"]');
+    const box = section.locator("div.bg-terminal").filter({
+      has: page.getByRole("heading", { name: "Verify a release" }),
+    });
+    const note = section.getByText(
+      "Download the tarball from the GitHub release first.",
+    );
+
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.classList.contains("dark"),
+      ),
+    ).toBe(true);
+    // The header bar stays white with black text in the dark theme.
+    expect(
+      await box
+        .getByRole("heading", { name: "Verify a release" })
+        .evaluate((heading: Element): string[] => {
+          const bar = heading.parentElement;
+          if (bar === null) {
+            throw new Error("the heading has no header bar");
+          }
+          const { backgroundColor, color } = getComputedStyle(bar);
+
+          return [backgroundColor, color];
+        }),
+    ).toEqual(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
+    expect(
+      await box.getByRole("button", { name: "Copy verify command" }).count(),
+    ).toBe(1);
+    expect(await box.getByText("Download the tarball").count()).toBe(0);
+    const frame = await box.boundingBox();
+    const below = await note.boundingBox();
+
+    expect(below?.y).toBeGreaterThanOrEqual(
+      (frame?.y ?? Number.NaN) + (frame?.height ?? Number.NaN),
+    );
+    expect(errors).toEqual([]);
+  });
 
   it("switches the permission reviewer's install box to OpenCode V1", async () => {
     const reviewer = SYNCED.find(({ name }) => name === REVIEWER);

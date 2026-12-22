@@ -6,7 +6,7 @@ import { pluralize } from "@/lib/pluralize";
 import { REPO_SLUG } from "@/lib/repo";
 import { PLUGINS_PATH, SKILLS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { CHIP, CTA_CLASSES } from "../plugins/hero-classes.ts";
+import { CHIP, CTA_CLASSES, TITLE_MARK } from "../plugins/hero-classes.ts";
 
 /** The home page's top: the heading, the platforms in use, two ways in and the mascot card. */
 export function HomeHero({
@@ -36,7 +36,7 @@ export function HomeHero({
           id={headingId}
         >
           Open-source tooling for{" "}
-          <span className="my-1 inline-block -rotate-[1.5deg] rounded-base border-3 border-border bg-main px-2 text-main-foreground shadow-[3px_3px_0_0_var(--color-border)] md:my-1.5 md:rounded-[8px] md:px-3 md:shadow-[5px_5px_0_0_var(--color-border)]">
+          <span className={cn(TITLE_MARK, "my-1 bg-main md:my-1.5")}>
             coding agents.
           </span>
         </h1>

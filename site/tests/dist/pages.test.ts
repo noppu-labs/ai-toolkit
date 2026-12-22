@@ -92,6 +92,16 @@ describe("the home page", () => {
     expect(errors).toEqual([]);
   });
 
+  it("leaves the home page in place for /?skill=pr-review with JavaScript off", async () => {
+    const { page, errors } = track(
+      await openPage("/?skill=pr-review", { javaScript: false }),
+    );
+
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(await page.getByRole("main").isVisible()).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   it("has no skills section: the catalogue is at /skills", async () => {
     const { page, errors } = await open("/");
 
@@ -116,6 +126,15 @@ describe("the home page", () => {
           .textContent(),
       )
       .toContain("pr-review");
+    expect(errors).toEqual([]);
+  });
+
+  it("keeps an old link's #skills on the way to /skills", async () => {
+    const { page, errors } = await openRedirected("/?plugin=laravel#skills");
+    const url = new URL(page.url());
+
+    expect(url.search).toBe("?plugin=laravel");
+    expect(url.hash).toBe("#skills");
     expect(errors).toEqual([]);
   });
 

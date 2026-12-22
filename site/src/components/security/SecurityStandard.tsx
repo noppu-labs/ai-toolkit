@@ -1,7 +1,16 @@
 import type { ReactElement } from "react";
+import { CommandLine } from "@/components/CommandText";
+import { CopyButton } from "@/components/CopyButton";
+import { makeEyebrow } from "@/lib/eyebrows";
 import { GENERIC_VERIFY_COMMAND } from "@/lib/security";
-import { CardCommand } from "../plugins/CardParts.tsx";
+import { cn } from "@/lib/utils";
+import {
+  COPY_BUTTON,
+  COPY_RING_ON_TERMINAL,
+} from "../plugins/copy-button-classes.ts";
+import { CARD_TAG } from "../plugins/hero-classes.ts";
 import { PluginSection } from "../plugins/PluginSections.tsx";
+import { SECURITY_ACCENT } from "./accent.ts";
 
 interface Standard {
   label: string;
@@ -38,39 +47,65 @@ const STANDARDS: readonly Standard[] = [
 ];
 
 const CARD =
-  "flex flex-col gap-3 rounded-xl border-3 border-edge bg-secondary-background p-5 shadow-[5px_5px_0_0_var(--shadow-color)] md:p-6 md:shadow-shadow-lg";
+  "flex flex-col items-start gap-3 rounded-xl border-3 border-edge p-5 shadow-[5px_5px_0_0_var(--shadow-color)] md:p-6 md:shadow-shadow-lg";
 
-function Label({ children }: { children: string }): ReactElement {
+function Tag({ children }: { children: string }): ReactElement {
   return (
-    <p className="font-mono text-xs font-bold tracking-[0.08em] uppercase">
+    <p className={cn(CARD_TAG, SECURITY_ACCENT)} data-tag="">
       {children}
     </p>
   );
 }
 
-/** What a project is held to, as six cards. Each says what the standard asks, and none says every project meets it. */
+/** The last card is something to do, not a standard, so it is a dark terminal card. Its border is black in both themes. */
+function VerifyCard(): ReactElement {
+  return (
+    <li
+      className={cn(CARD, "border-border bg-terminal text-terminal-foreground")}
+    >
+      <Tag>verify</Tag>
+      <h3 className="text-2xl leading-[1.1]">Check it yourself</h3>
+      <CommandLine
+        className="text-[13px] leading-[1.6] md:text-sm"
+        command={GENERIC_VERIFY_COMMAND}
+        markerClassName="text-plugin-investigate"
+      />
+      <CopyButton
+        aria-label="Copy verify command"
+        className={cn(
+          COPY_BUTTON,
+          COPY_RING_ON_TERMINAL,
+          "mt-auto h-11 md:h-10 md:px-3",
+        )}
+        content={GENERIC_VERIFY_COMMAND}
+        copiedLabel="Copied!"
+        label="Copy"
+      />
+    </li>
+  );
+}
+
+/** What a project is held to, as five cards, and a sixth to check a release. Each card says what the standard asks, and none says every project meets it. */
 export function SecurityStandard(): ReactElement {
   return (
     <PluginSection
-      eyebrow="01 — The standard"
+      eyebrow={makeEyebrow(1, "The standard")}
       heading="What a release is held to."
     >
       <ul className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
         {STANDARDS.map((standard) => (
-          <li className={CARD} key={standard.label}>
-            <Label>{standard.label}</Label>
+          <li
+            className={cn(CARD, "bg-secondary-background")}
+            key={standard.label}
+          >
+            <Tag>{standard.label}</Tag>
             <h3 className="text-2xl leading-[1.1]">{standard.title}</h3>
-            <p className="leading-normal">{standard.body}</p>
+            <p className="leading-normal text-muted-foreground">
+              {standard.body}
+            </p>
           </li>
         ))}
-        <li className={CARD}>
-          <Label>verify</Label>
-          <h3 className="text-2xl leading-[1.1]">Check it yourself</h3>
-          <CardCommand
-            command={GENERIC_VERIFY_COMMAND}
-            copyLabel="Copy verify command"
-          />
-        </li>
+        <VerifyCard />
       </ul>
     </PluginSection>
   );
