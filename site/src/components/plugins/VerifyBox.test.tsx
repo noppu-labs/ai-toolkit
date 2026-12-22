@@ -15,8 +15,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function copyButton(): ReturnType<typeof page.getByRole> {
-  return page.getByRole("button", { name: "Copy verify command" });
+function copyButton(
+  name = "Copy verify commands",
+): ReturnType<typeof page.getByRole> {
+  return page.getByRole("button", { name, exact: true });
 }
 
 /** The framed box around the header bar and the commands. */
@@ -93,6 +95,18 @@ describe("VerifyBox", () => {
     const { container } = await render(<VerifyBox commands={COMMANDS} />);
 
     expect(boxOf(container).nextElementSibling).toBeNull();
+  });
+
+  it("names the Copy button in the singular for one command", async () => {
+    await render(<VerifyBox commands={COMMANDS.slice(0, 1)} />);
+
+    await expect.element(copyButton("Copy verify command")).toBeInTheDocument();
+  });
+
+  it("names the Copy button in the plural for several commands", async () => {
+    await render(<VerifyBox commands={COMMANDS} />);
+
+    await expect.element(copyButton()).toBeInTheDocument();
   });
 
   it("scrolls a long word inside the box instead of widening it", async () => {

@@ -19,7 +19,11 @@ export function VerifyBox({
           <h3 className="text-base">Verify a release</h3>
           {/* The ring is black in both themes: the dark theme's light ring would vanish on the white bar. */}
           <CopyButton
-            aria-label="Copy verify command"
+            aria-label={
+              commands.length > 1
+                ? "Copy verify commands"
+                : "Copy verify command"
+            }
             className="h-11 shrink-0 border-border bg-white px-2.5 text-[13px] font-heading text-black shadow-none hover:translate-x-0 hover:translate-y-0 focus-visible:ring-black focus-visible:ring-offset-white md:h-10 md:px-3 [&>svg]:hidden"
             content={commands.join("\n")}
             copiedLabel="Copied!"
