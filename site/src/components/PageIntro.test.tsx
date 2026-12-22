@@ -22,4 +22,24 @@ describe("PageIntro", () => {
     expect(container.querySelector("code")?.textContent).toBe("npx skills");
     expect(container.textContent).toContain("after");
   });
+
+  it("boxes the marked end of the title, and names the region by the whole title", async () => {
+    const { container } = await render(
+      <PageIntro
+        crumbs={[{ label: "Security" }]}
+        lede="Lede."
+        mark={{ text: "meets.", accentClass: "bg-plugin-investigate" }}
+        title="The standard every project"
+      />,
+    );
+
+    await expect
+      .element(
+        page.getByRole("region", {
+          name: "The standard every project meets.",
+        }),
+      )
+      .toBeInTheDocument();
+    expect(container.querySelector("h1 span")?.textContent).toBe("meets.");
+  });
 });

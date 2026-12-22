@@ -2,7 +2,9 @@ import type { ReactElement, ReactNode } from "react";
 import { makeEyebrow } from "@/lib/eyebrows";
 import type { SecurityRow } from "@/lib/security";
 import { pluginSecurityPath } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { PluginSection } from "../plugins/PluginSections.tsx";
+import { SECURITY_ACCENT } from "./accent.ts";
 
 type SecurityPlugin = SecurityRow["plugins"][number];
 
@@ -11,7 +13,15 @@ const CAPTION = "Where each plugin's evidence lives";
 const LINK =
   "rounded-sm font-bold text-foreground underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden";
 
-const CELL = "border-b-2 border-edge px-3 py-3 align-top";
+const COLUMNS = [
+  "Repo",
+  "Plugins",
+  "Scorecard",
+  "Best Practices",
+  "Panel",
+] as const;
+
+const CELL = "px-4 py-4 align-top leading-normal md:px-4.5";
 
 function External({
   href,
@@ -22,7 +32,9 @@ function External({
 }): ReactElement {
   return (
     <a className={LINK} href={href} rel="noreferrer" target="_blank">
-      {children} <span aria-hidden="true">↗</span>
+      {children}
+      {/* A no-break space, so the arrow never wraps to a line of its own. */}
+      <span aria-hidden="true">{"\u00a0↗"}</span>
     </a>
   );
 }
@@ -35,7 +47,7 @@ function PluginLinks({
   render: (plugin: SecurityPlugin) => ReactNode;
 }): ReactElement {
   return (
-    <ul className="flex flex-col gap-1.5">
+    <ul className="flex flex-col gap-2">
       {plugins.map((plugin) => (
         <li key={plugin.name}>{render(plugin)}</li>
       ))}
@@ -55,22 +67,29 @@ function panelLink(plugin: SecurityPlugin): ReactElement {
   return (
     <a className={LINK} href={pluginSecurityPath(plugin.name)}>
       {plugin.name}
-      <span className="sr-only"> security panel</span>{" "}
-      <span aria-hidden="true">→</span>
+      <span className="sr-only"> security panel</span>
+      <span aria-hidden="true">{"\u00a0→"}</span>
     </a>
   );
 }
 
 function NotPublished(): ReactElement {
-  return <span className="text-muted-foreground">Not published</span>;
+  return (
+    <span className="whitespace-nowrap text-muted-foreground">
+      Not published
+    </span>
+  );
 }
 
 function Row({ row }: { row: SecurityRow }): ReactElement {
   const { bestPractices, scorecardUrl } = row;
 
   return (
-    <tr>
-      <th className={`${CELL} text-left font-mono text-sm`} scope="row">
+    <tr className="border-edge not-last:border-b-2">
+      <th
+        className={`${CELL} text-left font-mono text-sm leading-[1.6] max-md:min-w-50 md:whitespace-nowrap`}
+        scope="row"
+      >
         <External href={row.repoUrl}>{row.repo}</External>
       </th>
       <td className={CELL}>
@@ -124,25 +143,19 @@ export function SecurityProjects({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region must take focus so the keyboard can scroll it
           tabIndex={0}
         >
-          <table className="w-full border-collapse text-left text-sm break-words md:text-[15px]">
+          <table className="w-full min-w-195 border-collapse text-left text-[15px] md:min-w-245">
             <caption className="sr-only">{CAPTION}</caption>
             <thead>
-              <tr className="border-b-3 border-edge font-mono text-xs tracking-[0.08em] uppercase">
-                <th className="px-3 py-3" scope="col">
-                  Repo
-                </th>
-                <th className="px-3 py-3" scope="col">
-                  Plugins
-                </th>
-                <th className="px-3 py-3" scope="col">
-                  Scorecard
-                </th>
-                <th className="px-3 py-3" scope="col">
-                  Best Practices
-                </th>
-                <th className="px-3 py-3" scope="col">
-                  Panel
-                </th>
+              <tr className={cn(SECURITY_ACCENT, "text-black")}>
+                {COLUMNS.map((column) => (
+                  <th
+                    className="border-b-3 border-border px-4 py-3.5 font-heading whitespace-nowrap md:px-4.5"
+                    key={column}
+                    scope="col"
+                  >
+                    {column}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>

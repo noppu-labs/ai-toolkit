@@ -77,9 +77,9 @@ Best Practices project, and a `gh attestation verify` command for the plugin's t
 
 ## The security page
 
-`/security` (`site/src/pages/security.astro`) has two parts. The standard is six cards, each
-worded as what a project is held to, with the generic `gh attestation verify <file> --repo
-<owner/repo>` command and a copy button. The table lists one row per repo: the plugins it
+`/security` (`site/src/pages/security.astro`) has two parts. The standard is five cards, each
+worded as what a project is held to, and a dark sixth card with the generic `gh attestation
+verify <file> --repo <owner/repo>` command and a copy button. The table lists one row per repo: the plugins it
 holds, its Scorecard and Best Practices links, or "Not published", and a link to each plugin's
 panel. `securityRows` in `site/src/lib/security.ts` builds the rows, and the build fails when
 two plugins of one repo declare a different Scorecard or Best Practices project.
