@@ -2,7 +2,7 @@ import type { Loader, LoaderContext } from "astro/loaders";
 import { z } from "astro/zod";
 import { list, text } from "./manifest-fields.ts";
 import { seoV2Schema } from "./page-manifest.ts";
-import { isPlatformId, PLATFORM_IDS, PLATFORMS } from "./platforms.ts";
+import { hasPage, isPlatformId, PLATFORM_IDS, PLATFORMS } from "./platforms.ts";
 
 const BLOCK_KINDS = ["built-for", "also-on", "skills"] as const;
 
@@ -59,10 +59,10 @@ function problemsOf(
 ): string[] {
   const problems: string[] = [];
   if (RESERVED_PATHS.some((reserved) => reserved === id)) {
-    problems.push(`platform page "${id}" is a reserved top-level path`);
+    return [`platform page "${id}" is a reserved top-level path`];
   }
   if (!isPlatformId(id)) {
-    return [...problems, `platform page "${id}" is not a platform id`];
+    return [`platform page "${id}" is not a platform id`];
   }
   const platform = PLATFORMS[id];
   if (platform.pagePath !== `/${id}`) {
@@ -97,7 +97,7 @@ export function checkPlatformPages(
 ): void {
   const problems = ids.flatMap((id) => problemsOf(id, copies));
   for (const id of PLATFORM_IDS) {
-    if (PLATFORMS[id].pagePath !== undefined && !ids.includes(id)) {
+    if (hasPage(PLATFORMS[id]) && !ids.includes(id)) {
       problems.push(
         `platform page "${id}": the registry gives it ${PLATFORMS[id].pagePath} but no page exists`,
       );

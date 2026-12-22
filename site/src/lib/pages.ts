@@ -1,7 +1,7 @@
 import type { CatalogSkill } from "./catalog.ts";
 import type { SocialImage } from "./head.ts";
 import type { PlatformPageCopy } from "./platform-page.ts";
-import { PLATFORMS, type PlatformId } from "./platforms.ts";
+import type { PlatformWithPage } from "./platforms.ts";
 import { pluralize } from "./pluralize.ts";
 import {
   PLUGINS_PATH,
@@ -40,7 +40,7 @@ export type SitePage =
     };
 
 const HOME_DESCRIPTION =
-  "Plugins and skills for Claude Code, OpenCode and any agent that reads skills: deep code review, grounded investigation, Laravel and React conventions.";
+  "Plugins and skills for Claude Code, OpenCode, Orca and any agent that reads skills: code review, investigation, Laravel and React conventions, PHP editing.";
 
 /** The home page's head; `tests/dist/head.test.ts` checks the built page against it. */
 export const HOME_HEAD: PageHead = {
@@ -119,9 +119,12 @@ export function pluginHead(plugin: SitePlugin, image?: SocialImage): PageHead {
   };
 }
 
-/** The head of a platform's page, at `/<id>`. */
-export function platformHead(id: PlatformId, copy: PlatformPageCopy): PageHead {
-  const path = `/${id}`;
+/** The head of a platform's page, at the platform's `pagePath`. */
+export function platformHead(
+  platform: PlatformWithPage,
+  copy: PlatformPageCopy,
+): PageHead {
+  const path = platform.pagePath;
 
   return {
     title: `${copy.seo.title} · AI Toolkit`,
@@ -130,7 +133,7 @@ export function platformHead(id: PlatformId, copy: PlatformPageCopy): PageHead {
     jsonLd: [
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
-        { name: PLATFORMS[id].label, path },
+        { name: platform.label, path },
       ]),
     ],
   };

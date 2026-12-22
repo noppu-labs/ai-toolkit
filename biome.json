@@ -103,6 +103,12 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["site/public/platforms/orca.svg"],
+      "linter": { "rules": { "style": { "noHexColors": "off" } } }
+    }
+  ],
   "files": {
     "includes": ["**", "!review/workflows", "!site/src/content/synced"]
   }

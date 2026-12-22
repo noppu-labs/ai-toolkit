@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURE_CATALOG } from "@/test/fixture-catalog";
 import { FIXTURE_SITE_PLUGINS } from "@/test/site-plugins";
 import { type CatalogSkill, catalogSkills } from "./catalog.ts";
-import type { SocialImage } from "./head.ts";
+import { canonicalUrl, type SocialImage } from "./head.ts";
 import {
   HOME_HEAD,
   pageHead,
@@ -14,6 +14,12 @@ import {
   skillsLede,
 } from "./pages.ts";
 import type { PlatformPageCopy } from "./platform-page.ts";
+import {
+  hasPage,
+  PLATFORMS,
+  type PlatformId,
+  type PlatformWithPage,
+} from "./platforms.ts";
 import type { SitePlugin } from "./site-plugins.ts";
 import {
   breadcrumbJsonLd,
@@ -70,6 +76,7 @@ describe("HOME_HEAD", () => {
     expect(HOME_HEAD.description.length).toBeGreaterThanOrEqual(70);
     expect(HOME_HEAD.description.length).toBeLessThanOrEqual(160);
     expect(HOME_HEAD.description).toContain("Claude Code, OpenCode");
+    expect(HOME_HEAD.description).toContain("Orca");
   });
 
   it("carries the site's WebSite node as its only JSON-LD", () => {
@@ -80,7 +87,7 @@ describe("HOME_HEAD", () => {
         name: "Noppu Labs AI Toolkit",
         url: "https://toolkit.noppu.com/",
         description:
-          "Plugins and skills for Claude Code, OpenCode and any agent that reads skills: deep code review, grounded investigation, Laravel and React conventions.",
+          "Plugins and skills for Claude Code, OpenCode, Orca and any agent that reads skills: code review, investigation, Laravel and React conventions, PHP editing.",
         publisher: {
           "@type": "Organization",
           "@id": "https://noppu.com/#organization",
@@ -223,6 +230,15 @@ describe("pluginHead", () => {
   });
 });
 
+function pageOf(id: PlatformId): PlatformWithPage {
+  const platform = PLATFORMS[id];
+  if (!hasPage(platform)) {
+    throw new Error(`the platform "${id}" has no page`);
+  }
+
+  return platform;
+}
+
 describe("platformHead", () => {
   const copy: PlatformPageCopy = {
     title: "Plugins for OpenCode.",
@@ -238,14 +254,21 @@ describe("platformHead", () => {
   };
 
   it("takes the title and description from the page's seo", () => {
-    const head = platformHead("opencode", copy);
+    const head = platformHead(pageOf("opencode"), copy);
 
     expect(head.title).toBe("Plugins for OpenCode · AI Toolkit");
     expect(head.description).toBe(copy.seo.description);
   });
 
+  it("takes the canonical path from the platform's pagePath", () => {
+    expect(platformHead(pageOf("orca"), copy).path).toBe("/orca");
+    expect(canonicalUrl(platformHead(pageOf("orca"), copy).path)).toBe(
+      "https://toolkit.noppu.com/orca",
+    );
+  });
+
   it("is the page at /<id>, with a Home > label breadcrumb", () => {
-    const head = platformHead("opencode", copy);
+    const head = platformHead(pageOf("opencode"), copy);
 
     expect(head.path).toBe("/opencode");
     expect(head.jsonLd?.map((text) => JSON.parse(text))).toEqual([

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogSkills } from "../../src/lib/catalog.ts";
+import { platformsWithPages } from "../../src/lib/platforms.ts";
 import { PLUGIN_ORDER } from "../../src/lib/plugins.ts";
 import {
   PLUGINS_PATH,
@@ -47,7 +48,7 @@ describe("the built site's files", () => {
     ).toEqual([]);
   });
 
-  it("lists the home page, the privacy page, the plugin catalogue, the skills catalogue, the security page, the OpenCode hub, every in-repo and synced plugin's page and every skill's page in the sitemap, none past the root with a trailing slash and none under /opencode/", () => {
+  it("lists the home page, the privacy page, the plugin catalogue, the skills catalogue, the security page, the platform pages (/claude-code, /opencode, /orca), every in-repo and synced plugin's page and every skill's page in the sitemap, none past the root with a trailing slash and none under /opencode/", () => {
     const urls = locs(built("sitemap-0.xml"));
 
     expect(SYNCED_PLUGIN_NAMES.length).toBeGreaterThan(0);
@@ -58,7 +59,7 @@ describe("the built site's files", () => {
         `${SITE_URL}${PLUGINS_PATH}`,
         `${SITE_URL}${SKILLS_PATH}`,
         `${SITE_URL}${SECURITY_PATH}`,
-        `${SITE_URL}${OPENCODE_PATH}`,
+        ...platformsWithPages().map(({ pagePath }) => `${SITE_URL}${pagePath}`),
         ...PLUGIN_ORDER.map((name) => `${SITE_URL}${pluginPath(name)}`),
         ...SKILL_NAMES.map((name) => `${SITE_URL}${skillPath(name)}`),
         ...SYNCED_PLUGIN_NAMES.map((name) => `${SITE_URL}${pluginPath(name)}`),
@@ -114,6 +115,17 @@ describe("the built site's files", () => {
         `/opencode/${name}/ ${pluginPath(name)} 301`,
       ]),
     ]);
+  });
+
+  it("lists orca-phpantom's page in the sitemap without a date, and gives it no legacy OpenCode redirect", () => {
+    const url = `${SITE_URL}${pluginPath("orca-phpantom")}`;
+    const entry = built("sitemap-0.xml")
+      .split("<url>")
+      .find((chunk) => chunk.includes(`<loc>${url}</loc>`));
+
+    expect(entry).toBeDefined();
+    expect(entry).not.toContain("<lastmod>");
+    expect(built("_redirects")).not.toContain("/opencode/orca-phpantom");
   });
 
   it("has the 404 page, which Cloudflare serves for unknown paths", () => {

@@ -6,7 +6,11 @@ import {
   platformCommand,
   skillsOn,
 } from "../../src/lib/platform-pages.ts";
-import { PLATFORMS, platformsWithPages } from "../../src/lib/platforms.ts";
+import {
+  PLATFORMS,
+  type PlatformId,
+  platformsWithPages,
+} from "../../src/lib/platforms.ts";
 import {
   PLUGINS_PATH,
   pluginPath,
@@ -18,6 +22,19 @@ import { openPage, pastTheRightEdge, settle, trackPages } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 
 const PLUGINS = distSitePlugins();
+
+/** The page path of a platform that has one; throws when the registry gives it none. */
+function pagePathOf(id: PlatformId): string {
+  const { pagePath } = PLATFORMS[id];
+  if (pagePath === undefined) {
+    throw new Error(`the platform "${id}" has no pagePath`);
+  }
+
+  return pagePath;
+}
+
+const ORCA_PATH: string = pagePathOf("orca");
+const CLAUDE_CODE_PATH: string = pagePathOf("claude-code");
 const REVIEWER = "opencode-permission-reviewer";
 const BUILT_FOR = builtFor(PLUGINS, "opencode");
 const ALSO_ON = alsoOn(PLUGINS, "opencode");
@@ -193,6 +210,139 @@ describe("the OpenCode platform page", () => {
   });
 });
 
+describe("the Orca platform page", () => {
+  const BUILT_FOR_ORCA = builtFor(PLUGINS, "orca");
+
+  it("has an h1 with Orca, a Built for section with the orca-phpantom card and no skills section", async () => {
+    const { page, response } = track(
+      await openPage(ORCA_PATH, { javaScript: false }),
+    );
+    const hrefs = await page
+      .locator("main article h3 a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(response?.status()).toBe(200);
+    expect(await page.locator("h1").textContent()).toContain("Orca");
+    expect(BUILT_FOR_ORCA.map(({ name }) => name)).toEqual(["orca-phpantom"]);
+    expect(hrefs).toEqual([pluginPath("orca-phpantom")]);
+    expect(
+      await page.locator("main section > p.uppercase").allTextContents(),
+    ).toEqual(["01 — Built for Orca"]);
+    expect(
+      await page.locator("main a", { hasText: "Skills you can load" }).count(),
+    ).toBe(0);
+    expect(await page.locator("main section ul a").count()).toBe(0);
+  });
+
+  it("shows the install command of the orca-phpantom card", async () => {
+    const { page } = track(await openPage(ORCA_PATH, { javaScript: false }));
+    const commands = await page.locator("main article code").allTextContents();
+
+    expect(commands).toContain("orca plugin install noppu-labs/orca-phpantom");
+  });
+
+  it("colours the hero chip dot with the orca-phpantom accent", async () => {
+    const { page } = track(await openPage(ORCA_PATH, { javaScript: false }));
+
+    expect(
+      await page
+        .locator("main section:has(h1) span.bg-plugin-orca-phpantom")
+        .count(),
+    ).toBeGreaterThan(0);
+  });
+
+  it("has the canonical URL https://toolkit.noppu.com/orca", async () => {
+    const { page } = track(await openPage(ORCA_PATH, { javaScript: false }));
+
+    expect(
+      await page.locator('link[rel="canonical"]').getAttribute("href"),
+    ).toBe(canonicalUrl(ORCA_PATH));
+  });
+});
+
+describe("the Claude Code platform page", () => {
+  const ALSO_ON_CLAUDE = alsoOn(PLUGINS, "claude-code");
+  const SKILLS_CLAUDE = skillsOn(PLUGINS, "claude-code");
+
+  it("has an h1 with Claude Code, and no Built for section", async () => {
+    const { page, response } = track(
+      await openPage(CLAUDE_CODE_PATH, { javaScript: false }),
+    );
+
+    expect(response?.status()).toBe(200);
+    expect(await page.locator("h1").textContent()).toContain("Claude Code");
+    expect(builtFor(PLUGINS, "claude-code")).toEqual([]);
+    expect(
+      await page.locator("main section > p.uppercase").allTextContents(),
+    ).toEqual(["01 — Also on Claude Code", "02 — Skills you can load"]);
+    expect(
+      (await page.locator("main h2").allTextContents()).filter(
+        (text) => text.trim() === "",
+      ),
+    ).toEqual([]);
+  });
+
+  it("lists the four in-repo plugins under Also on, and the skills they load", async () => {
+    const { page } = track(
+      await openPage(CLAUDE_CODE_PATH, { javaScript: false }),
+    );
+    const hrefs = await page
+      .locator("main article h3 a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const skillHrefs = await page
+      .locator("main ul a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(ALSO_ON_CLAUDE.map(({ name }) => name).toSorted()).toEqual(
+      ["inertia-react", "investigate", "laravel", "review"].toSorted(),
+    );
+    expect(hrefs).toEqual(ALSO_ON_CLAUDE.map(({ name }) => pluginPath(name)));
+    expect(SKILLS_CLAUDE.length).toBeGreaterThan(0);
+    expect(skillHrefs).toEqual(
+      SKILLS_CLAUDE.map(({ name }) => skillPath(name)),
+    );
+  });
+
+  it("keeps the hero chip dot neutral", async () => {
+    const { page } = track(
+      await openPage(CLAUDE_CODE_PATH, { javaScript: false }),
+    );
+    const dot = page.locator("main section:has(h1) span.bg-main");
+
+    expect(await dot.count()).toBeGreaterThan(0);
+    expect(
+      await page
+        .locator('main section:has(h1) span[class*="bg-plugin-"]')
+        .count(),
+    ).toBe(0);
+  });
+});
+
+describe("the plugin pages' More for links", () => {
+  it("names Orca on /plugins/orca-phpantom, and Claude Code and OpenCode on /plugins/review", async () => {
+    const orca = track(
+      await openPage(pluginPath("orca-phpantom"), { javaScript: false }),
+    );
+    const review = track(
+      await openPage(pluginPath("review"), { javaScript: false }),
+    );
+
+    expect(
+      await orca.page.getByRole("link", { name: "More for Orca" }).count(),
+    ).toBe(1);
+    expect(
+      await review.page
+        .getByRole("link", { name: "More for Claude Code" })
+        .count(),
+    ).toBe(1);
+    expect(
+      await review.page
+        .getByRole("link", { name: "More for OpenCode" })
+        .count(),
+    ).toBe(1);
+  });
+});
+
 describe("the footer on every page", () => {
   it.each([
     "/",
@@ -202,16 +352,20 @@ describe("the footer on every page", () => {
     pluginPath("review"),
   ])("links each platform page under Platforms on %s", async (path) => {
     const { page } = track(await openPage(path, { javaScript: false }));
-    const hrefs = await page
-      .locator("footer")
-      .getByRole("link", { name: "OpenCode", exact: true })
-      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const column = page.locator("footer").getByRole("link", {
+      name: /^(Claude Code|OpenCode|Orca)$/,
+    });
 
-    expect(platformsWithPages().map(({ pagePath }) => pagePath)).toContain(
-      OPENCODE_PATH,
-    );
-    expect(hrefs).toEqual([OPENCODE_PATH]);
-    expect(PLATFORMS.opencode.label).toBe("OpenCode");
+    expect(await column.allTextContents()).toEqual([
+      "Claude Code",
+      "OpenCode",
+      "Orca",
+    ]);
+    expect(
+      await column.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")),
+      ),
+    ).toEqual(platformsWithPages().map(({ pagePath }) => pagePath));
   });
 
   it.each(["/", OPENCODE_PATH, pluginPath(REVIEWER)])(
@@ -232,7 +386,7 @@ describe("the footer on every page", () => {
 describe("every page type", () => {
   const PHONE = { width: 390, height: 844 } as const;
   const PHONE_PATHS = [
-    OPENCODE_PATH,
+    ...platformsWithPages().map(({ pagePath }) => pagePath),
     ...PLUGINS.map(({ name }) => pluginPath(name)),
     "/",
     PLUGINS_PATH,

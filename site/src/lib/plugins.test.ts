@@ -110,6 +110,7 @@ describe("plugin colours", () => {
     expect(pluginColorClass("opencode-cache-manager")).toBe(
       "bg-plugin-opencode-cache-manager",
     );
+    expect(pluginColorClass("orca-phpantom")).toBe("bg-plugin-orca-phpantom");
     expect(pluginColorClass("unknown")).toBe("bg-main");
   });
 
@@ -119,6 +120,9 @@ describe("plugin colours", () => {
     );
     expect(pluginPressedColorClass("opencode-cache-manager")).toBe(
       "aria-pressed:bg-plugin-opencode-cache-manager data-pressed:bg-plugin-opencode-cache-manager",
+    );
+    expect(pluginPressedColorClass("orca-phpantom")).toBe(
+      "aria-pressed:bg-plugin-orca-phpantom data-pressed:bg-plugin-orca-phpantom",
     );
     expect(pluginPressedColorClass("unknown")).toContain(
       "data-pressed:bg-main",

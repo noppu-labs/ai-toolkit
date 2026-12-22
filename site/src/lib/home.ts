@@ -118,7 +118,7 @@ export function homeProps(
 
   return {
     hero: {
-      lede: `Plugins and skills for ${platformPhrase(inUse)}: code review, grounded investigation, Laravel and React conventions, permission review and prompt caching.`,
+      lede: `Plugins and skills for ${platformPhrase(inUse)}: code review, grounded investigation, Laravel and React conventions, PHP editing, permission review and prompt caching.`,
       platformTags: inUse.map((id) => PLATFORMS[id].tagLabel),
       pluginCount: plugins.length,
       skillCount: skills.length,
@@ -142,7 +142,7 @@ export function platformCards(
 ): PlatformCardProps[] {
   return platformsWithPages().map(({ id, label, pagePath, logo }) => {
     const line: string | undefined = lines[id];
-    if (line === undefined || pagePath === undefined) {
+    if (line === undefined) {
       throw new Error(
         `the platform "${id}" has a page but no card line for the home page`,
       );
@@ -153,7 +153,7 @@ export function platformCards(
       label,
       href: pagePath,
       line,
-      ...(logo === undefined ? {} : { logo }),
+      logo,
     };
   });
 }

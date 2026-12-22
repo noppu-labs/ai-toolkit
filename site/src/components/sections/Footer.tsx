@@ -34,9 +34,8 @@ const BROWSE_LINKS: FooterLink[] = [
   { label: "Security", href: SECURITY_PATH, external: false },
 ];
 
-const PLATFORM_LINKS: FooterLink[] = platformsWithPages().flatMap(
-  ({ label, pagePath }) =>
-    pagePath === undefined ? [] : [{ label, href: pagePath, external: false }],
+const PLATFORM_LINKS: FooterLink[] = platformsWithPages().map(
+  ({ label, pagePath }) => ({ label, href: pagePath, external: false }),
 );
 
 const PROJECT_LINKS: FooterLink[] = [

@@ -109,7 +109,9 @@ describe("the home page, before any script runs", () => {
         PLUGINS_PATH,
         SKILLS_PATH,
         SECURITY_PATH,
+        "/claude-code",
         "/opencode",
+        "/orca",
         ...FEATURED_PLUGINS.map(pluginPath),
         ...FEATURED_SKILLS.map(skillPath),
       ]),
@@ -133,10 +135,14 @@ describe("the home page, before any script runs", () => {
     ).toBe(0);
   });
 
-  it("shows the OpenCode logo beside the platform's title, loaded at 24 by 30", async () => {
-    const logo = opened.page.locator('main a[href="/opencode"] img');
+  it.each([
+    ["/claude-code", "/platforms/claude-code.svg"],
+    ["/opencode", "/platforms/opencode.svg"],
+    ["/orca", "/platforms/orca.svg"],
+  ])("shows the logo beside the title of the %s card", async (href, src) => {
+    const logo = opened.page.locator(`main a[href="${href}"] img`);
 
-    expect(await logo.getAttribute("src")).toBe("/platforms/opencode.svg");
+    expect(await logo.getAttribute("src")).toBe(src);
     expect(await logo.getAttribute("alt")).toBe("");
     expect(
       await logo.evaluate((image: HTMLImageElement) => image.naturalWidth),

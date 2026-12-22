@@ -11,6 +11,7 @@ import {
   homeProps,
   platformCards,
 } from "./home.ts";
+import type { SitePlugin } from "./site-plugins.ts";
 
 const SKILLS: CatalogSkill[] = catalogSkills(
   FIXTURE_IN_REPO_PAGES.map((page) => page.plugin),
@@ -63,6 +64,23 @@ describe("homeProps", () => {
     expect(hero.lede).toContain(
       "Claude Code, OpenCode and any agent that reads skills:",
     );
+  });
+
+  it("names Orca in the platforms once a plugin installs on Orca, with PHP editing in the topics as always", () => {
+    const [first, ...rest] = FIXTURE_SITE_PLUGINS;
+    if (first === undefined) {
+      throw new Error("no fixture plugins");
+    }
+    const orca: SitePlugin = {
+      ...first,
+      name: "orca-phpantom",
+      platforms: ["orca"],
+    };
+    const { hero } = homeProps([...rest, first, orca], SKILLS, FEATURED);
+
+    expect(hero.platformTags).toContain("Orca");
+    expect(hero.lede).toMatch(/Claude Code, OpenCode, Orca and /);
+    expect(hero.lede).toContain("PHP editing");
   });
 
   it("shows the featured plugins as cards, in the given order, with the catalogue's card props", () => {
@@ -123,18 +141,41 @@ describe("homeProps", () => {
 
 describe("platformCards", () => {
   it("makes one card per platform with a page, with its line, page and logo", () => {
-    expect(platformCards({ opencode: "A line." })).toEqual([
+    expect(
+      platformCards({
+        "claude-code": "A.",
+        opencode: "B.",
+        orca: "C.",
+      }),
+    ).toEqual([
+      {
+        id: "claude-code",
+        label: "Claude Code",
+        href: "/claude-code",
+        line: "A.",
+        logo: "/platforms/claude-code.svg",
+      },
       {
         id: "opencode",
         label: "OpenCode",
         href: "/opencode",
-        line: "A line.",
+        line: "B.",
         logo: "/platforms/opencode.svg",
+      },
+      {
+        id: "orca",
+        label: "Orca",
+        href: "/orca",
+        line: "C.",
+        logo: "/platforms/orca.svg",
       },
     ]);
   });
 
   it("throws for a platform with a page and no line", () => {
-    expect(() => platformCards({})).toThrow('the platform "opencode"');
+    expect(() => platformCards({})).toThrow('the platform "claude-code"');
+    expect(() => platformCards({ "claude-code": "A.", orca: "C." })).toThrow(
+      'the platform "opencode"',
+    );
   });
 });

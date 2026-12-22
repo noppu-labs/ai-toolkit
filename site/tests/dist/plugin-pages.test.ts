@@ -12,6 +12,7 @@ import { catalogSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl, SOCIAL_CARD } from "../../src/lib/head.ts";
 import type { RawSyncedManifest } from "../../src/lib/page-manifest.ts";
 import { pluginHead } from "../../src/lib/pages.ts";
+import { platformsWithPages } from "../../src/lib/platforms.ts";
 import {
   PLUGINS_PATH,
   pluginPath,
@@ -48,6 +49,18 @@ const SYNCED: SyncedSitePlugin<RawSyncedManifest>[] = PLUGINS.filter(
 /** Whether the plugin is a synced OpenCode one, which carries the OpenCode facts (operating systems, hub link, npm package). */
 function isSyncedOpenCode(plugin: SitePlugin<RawSyncedManifest>): boolean {
   return plugin.source === "synced" && plugin.platforms.includes("opencode");
+}
+
+const ORIGIN = "https://toolkit.example";
+
+/** The host of a link's href, read against a placeholder origin so relative links get the page's own. */
+function hostOf(href: string | null): string {
+  return new URL(href ?? "", ORIGIN).hostname;
+}
+
+/** The path of a link's href. */
+function pathOf(href: string | null): string {
+  return new URL(href ?? "", ORIGIN).pathname;
 }
 
 /** The file name an island loads its component from, without the build's hash. */
@@ -288,18 +301,25 @@ describe.each(PLUGINS)(
       expect(await npm.count()).toBe(plugin.packageName === undefined ? 0 : 1);
     });
 
-    it("links the plugin list, and More for OpenCode only when the plugin runs on OpenCode", async () => {
+    it("links the plugin list, and a More for link for each platform page the plugin runs on", async () => {
       const hrefs = await hrefsOf("main a");
 
       expect(hrefs).toContain(PLUGINS_PATH);
-      expect(hrefs.includes("/opencode")).toBe(
-        plugin.platforms.includes("opencode"),
+      const pages = platformsWithPages();
+      const counts = await Promise.all(
+        pages.map(({ label }) =>
+          opened()
+            .page.getByRole("link", { name: `More for ${label}` })
+            .count(),
+        ),
+      );
+
+      expect(counts).toEqual(
+        pages.map(({ id }) => (plugin.platforms.includes(id) ? 1 : 0)),
       );
       expect(
-        await opened()
-          .page.getByRole("link", { name: "More for OpenCode" })
-          .count(),
-      ).toBe(plugin.platforms.includes("opencode") ? 1 : 0);
+        pages.map(({ pagePath }) => hrefs.includes(pagePath ?? "")),
+      ).toEqual(pages.map(({ id }) => plugin.platforms.includes(id)));
     });
 
     it("has no More plugins list of the other plugins", async () => {
@@ -528,6 +548,120 @@ describe.each(SYNCED)(
   },
 );
 
+describe("the page for orca-phpantom, before any script runs", () => {
+  const plugin = SYNCED.find(({ name }) => name === "orca-phpantom");
+  const { opened, attribute, hrefsOf } = probe(pluginPath("orca-phpantom"));
+
+  it("is in the model, from a repo that publishes no npm package", () => {
+    expect(plugin?.packageName).toBeUndefined();
+    expect(plugin?.platforms).toEqual(["orca"]);
+  });
+
+  it("shows one install host, with no tab strip, its command and its note", async () => {
+    const { page } = opened();
+
+    expect(await page.getByRole("tab").count()).toBe(0);
+    expect(
+      await page
+        .getByText("orca plugin install noppu-labs/orca-phpantom", {
+          exact: true,
+        })
+        .count(),
+    ).toBeGreaterThan(0);
+    expect(await page.getByText("--approve", { exact: false }).count()).toBe(1);
+  });
+
+  it("has no npm button and no npm link", async () => {
+    const hrefs = await hrefsOf("main a");
+
+    expect(
+      hrefs.filter((href) =>
+        ["npmjs.com", "www.npmjs.com"].includes(hostOf(href)),
+      ),
+    ).toEqual([]);
+    expect(
+      await opened()
+        .page.locator("main")
+        .getByRole("link", { name: /npm/i })
+        .count(),
+    ).toBe(0);
+  });
+
+  it("shows the Scorecard link, Best Practices 17318 with its baseline link, the verify command and the on-your-machine items", async () => {
+    const section = opened().page.locator('main section[id="security"]');
+    const hrefs = await section
+      .locator("a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+
+    expect(
+      hrefs.some(
+        (href) =>
+          hostOf(href) === "scorecard.dev" &&
+          pathOf(href).startsWith("/viewer"),
+      ),
+    ).toBe(true);
+    expect(
+      hrefs.some(
+        (href) =>
+          hostOf(href) === "www.bestpractices.dev" &&
+          pathOf(href).startsWith("/projects/17318"),
+      ),
+    ).toBe(true);
+    expect(hrefs.some((href) => href?.includes("baseline"))).toBe(true);
+    const commands = plugin?.security.verify?.commands ?? [];
+
+    expect(commands.length).toBeGreaterThan(0);
+    expect(
+      commands.every((command) =>
+        command.endsWith("--repo noppu-labs/orca-phpantom"),
+      ),
+    ).toBe(true);
+    const counts = await Promise.all(
+      commands.map((command) =>
+        section.getByText(command, { exact: true }).count(),
+      ),
+    );
+
+    expect(counts.every((count) => count > 0)).toBe(true);
+    const items = (await section.locator("ul li").allTextContents()).map(
+      (text) => text.trim(),
+    );
+    const expected = (plugin?.security.onYourMachine ?? []).map((item) =>
+      item.replaceAll("`", ""),
+    );
+
+    expect(expected.length).toBeGreaterThan(0);
+    for (const text of expected) {
+      expect(items).toContain(text);
+    }
+  });
+
+  it("links More for Orca, and no other platform page", async () => {
+    expect(
+      await opened().page.getByRole("link", { name: "More for Orca" }).count(),
+    ).toBe(1);
+    expect(await attribute('main a[href="/orca"]', "href")).toBe("/orca");
+    expect(await attribute('main a[href="/claude-code"]', "href")).toBeNull();
+  });
+
+  it("describes the plugin without operating systems or an alternate name", async () => {
+    const scripts = await opened()
+      .page.locator('script[type="application/ld+json"]')
+      .allTextContents();
+    const application = JSON.parse(scripts[1] ?? "{}");
+
+    expect(application).not.toHaveProperty("operatingSystem");
+    expect(application).not.toHaveProperty("alternateName");
+    expect(application.sameAs).toEqual([
+      githubRepoUrl("noppu-labs/orca-phpantom"),
+    ]);
+  });
+
+  it("links no OpenCode hub", async () => {
+    expect(await attribute('main a[href="/opencode"]', "href")).toBeNull();
+  });
+});
+
 describe("a plugin page with scripts", () => {
   const opened: OpenedPage[] = [];
 
@@ -615,6 +749,21 @@ describe("a plugin page with scripts", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  it("hydrates /plugins/orca-phpantom with opencode stored and shows no tab strip", async () => {
+    const { page, errors } = await open(pluginPath("orca-phpantom"), {
+      storage: {
+        "ai-toolkit-preferences": JSON.stringify({
+          state: { installMethod: "opencode" },
+          version: 1,
+        }),
+      },
+    });
+
+    expect(await page.locator("astro-island[ssr]").count()).toBe(0);
+    expect(await page.getByRole("tab").count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
 
   it("hydrates /plugins/laravel with opencode stored, which it has no host for, and selects its first host", async () => {
     const laravel = IN_REPO.find(({ name }) => name === "laravel");

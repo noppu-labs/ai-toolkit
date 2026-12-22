@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, implemented except the Orca plugin and its platform pages, which a later change adds.
+Accepted, implemented.
 Amends [ADR-013](013-opencode-plugin-pages-from-plugin-manifests.md) (the manifest
 format and the `/opencode/<name>` pages) and [ADR-016](016-plugin-pages-with-authored-copy.md)
 (the second page schema). Builds on [ADR-012](012-astro-for-the-project-website.md).
@@ -92,14 +92,14 @@ describe theirs in `inside`. A kind with no entries shows no group.
 
 ### Delivery
 
-The work ships in three plans. The first, the foundation, adds the shared manifest, the
+The work shipped in three plans. The first, the foundation, added the shared manifest, the
 platform list, the catalog's reading of every component kind and the What's inside section on
-the existing plugin pages. The second moves every plugin to one page template and adds the
+the existing plugin pages. The second moved every plugin to one page template and added the
 catalogue, the skills page, the security page, the platform pages and the new home. The third
-adds the Orca plugin. A plan is written after the one before it merges.
+added the Orca plugin. Each plan was written after the one before it merged.
 
-The platform pages are built: `/opencode` is made from
-`site/src/content/platforms/opencode.yaml` and the plugin model, the footer's Platforms column
+The platform pages are built: `/claude-code`, `/opencode` and `/orca` are each made from a file
+in `site/src/content/platforms/` and the plugin model, the footer's Platforms column
 links each platform that has a page (the navigation no longer has an OpenCode entry), and the
 build fails, naming the id, when a platform page's id is a reserved top-level path or disagrees
 with the platform registry. The `/security` page is built: it states the standard a project is

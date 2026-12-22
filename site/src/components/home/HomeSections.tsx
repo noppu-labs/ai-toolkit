@@ -104,7 +104,7 @@ function SkillsSection({
   );
 }
 
-/** The logo tile keeps two strokes (half the logo's width) clear on every side, as OpenCode's brand rules ask. */
+/** A fixed 24x30 box centres each platform's logo, whatever its shape, with room around it. */
 function PlatformLogo({ src }: { src: string }): ReactElement {
   return (
     <span className="flex h-13.5 w-12 shrink-0 items-center justify-center rounded-base border-2 border-border bg-white shadow-[2px_2px_0_0_var(--color-border)]">

@@ -34,8 +34,8 @@ and `/opencode/opencode-cache-manager`, each with and without a trailing slash, 
 redirect line.
 
 "More for <platform>" has a link for each platform the plugin installs on that has a page of
-its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`. Only
-OpenCode does today.
+its own. A platform has one when its entry in `site/src/lib/platforms.ts` sets `pagePath`.
+Claude Code (`/claude-code`), OpenCode (`/opencode`) and Orca (`/orca`) have one today.
 
 The skills group inside What's inside has the id `skills`. No page links to it now, and every
 link to a plugin goes to the top of its page. The id stays so that older links to
@@ -454,9 +454,13 @@ links:
    no edit. Only authored text can go stale: a `tagline`, `card` or `heading` in
    `site/src/content/platforms/<id>.yaml` that counts or names the plugins, and the
    `description` in `PLUGINS_HEAD` in `site/src/lib/pages.ts`.
-6. Revisit the two home strings written by hand: the lede in `site/src/lib/home.ts`, which says
-   what the plugins do, and `HOME_DESCRIPTION` in `site/src/lib/pages.ts`, which lists the
-   platforms.
+6. Revisit the two home strings written by hand. The lede's platform list is derived from the
+   plugins, so a new platform appears there on its own; its topic words (code review, PHP
+   editing and so on) are in `site/src/lib/home.ts` and name what the plugins do. All of
+   `HOME_DESCRIPTION` in `site/src/lib/pages.ts` is hand-written, platform list included.
+   Give the plugin an accent too: a `--palette-<name>` in `site/src/css/tokens/primitives.css`,
+   its `--color-plugin-<plugin>` in `semantic.css` and both class entries in
+   `site/src/lib/plugins.ts`. Without them its chip and tags fall back to the brand pink.
 
 The sync stops with an error that names the plugin and the field when something is wrong,
 and it writes nothing for that plugin.
@@ -487,7 +491,7 @@ from the lock and every entry that isn't on its release tag.
 
 ## Platform pages
 
-A platform that has its own page, `/opencode` today, gets it from one file:
+A platform that has its own page (`/opencode`, `/orca` and `/claude-code` today) gets it from one file:
 `site/src/content/platforms/<id>.yaml`, where `<id>` is a platform id from
 `site/src/lib/platforms.ts`. `site/src/pages/[platform].astro` builds a page for each file.
 The cards on the page come from the plugin model, so the file holds only the words around
@@ -521,12 +525,29 @@ out, with the numbering closing up:
 To add a platform page:
 
 1. Give the platform a `pagePath` of `/<id>` in `site/src/lib/platforms.ts`. The footer's
-   Platforms column and the plugin pages' "More for <label>" links follow from it.
-2. Write `site/src/content/platforms/<id>.yaml`.
+   Platforms column and the plugin pages' "More for <label>" links follow from it. Its `logo`
+   is optional.
+2. Write `site/src/content/platforms/<id>.yaml`. Do this in the same change as step 1: the
+   build fails when one exists without the other.
 3. Build. The build fails, naming the id, when the file has no registry `pagePath` or the
    registry has a `pagePath` and no file, when the `pagePath` is not `/<id>`, and when `<id>`
    is a path another page or the Worker owns: `api`, `plugins`, `privacy`, `security`,
    `skills` or `tools` (`RESERVED_PATHS`).
+
+### Logos
+
+Each `logo` keeps its owner's paths and colours; only a `<title>` is added, and Orca's white mark
+sits on a `#0a0a0a` tile:
+
+- `site/public/platforms/claude-code.svg` is the Claude mark from `https://claude.ai/favicon.svg`.
+- `site/public/platforms/orca.svg` is Orca's mark from `https://orca.dev/logo.svg`. It is white,
+  so it sits on a `#0a0a0a` rounded square, the way Orca's app icon shows it. `biome.json` turns
+  `noHexColors` off for this file because the mark keeps its hex fill.
+- `site/public/platforms/opencode.svg` is OpenCode's mark from `https://opencode.ai/brand`.
+  OpenCode is a trademark of Anomaly.
+
+The marks belong to their owners and are shown to name the platform, not to suggest an
+endorsement. Take a logo down, and drop the platform's `logo`, if its owner asks.
 
 ## Version 1
 
