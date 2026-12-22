@@ -337,3 +337,42 @@ describe("/skills", () => {
     expect(errors).toEqual([]);
   });
 });
+
+/** The focus ring and its offset, which reach this far outside the element. */
+const FOCUS_RING = 4;
+
+/** More Tab presses than it takes to get from the top of the page into the pane. */
+const TAB_LIMIT = 200;
+
+describe("/skills with the keyboard", () => {
+  it("leaves room for the focus ring of the pane's Part of link", async () => {
+    const { page } = await open(SKILLS_PATH, {
+      ...DESKTOP,
+      reducedMotion: true,
+    });
+    const link = page
+      .getByRole("complementary", { name: "Skill details" })
+      .getByRole("link", { name: /^Part of / });
+
+    for (
+      let presses = 0;
+      presses < TAB_LIMIT && !(await isFocused(link));
+      presses += 1
+    ) {
+      await page.keyboard.press("Tab");
+    }
+    expect(await isFocused(link)).toBe(true);
+
+    const room = await link.evaluate((node: Element) => {
+      const pane = node.closest("aside") as HTMLElement;
+      const top = pane.getBoundingClientRect().top + pane.clientTop;
+      const bottom = Math.min(top + pane.clientHeight, window.innerHeight);
+      const box = node.getBoundingClientRect();
+
+      return { above: box.top - top, below: bottom - box.bottom };
+    });
+
+    expect(room.below).toBeGreaterThanOrEqual(FOCUS_RING);
+    expect(room.above).toBeGreaterThanOrEqual(FOCUS_RING);
+  });
+});
