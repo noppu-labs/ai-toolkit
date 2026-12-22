@@ -62,7 +62,7 @@ the root ends in a slash.
 ### Negative
 
 - The site is no longer purely static files. A broken `site/worker/index.ts` can fail the
-  deploy, so the script stays small and is held to the same 95% coverage gate as the root
+  deploy, so the script stays small and is held to the same 98% coverage gate as the root
   scripts, through its own run (`npm run coverage:worker -w site`) in the tests workflow.
 - Hosting now depends on a Cloudflare account and its Git integration, configured outside
   this repository, where GitHub Pages needed only the workflow file.

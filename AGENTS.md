@@ -10,9 +10,10 @@ change most often misses.
 
 - Run what CI runs: `npm run lint`, `npm run typecheck`, `npm run coverage-ci`,
   `npm run sync -- verify`, and `npm run lint:python` when the comment-audit helper changed.
-  `coverage-ci` enforces the thresholds in `vitest.config.ts` (95% of branches), which plain
-  `npm test` does not. CI's fuzz job runs `npm run fuzz` (1,000 fast-check runs per property),
-  so a property that passes at the default run count can still fail there.
+  `coverage-ci` enforces the thresholds in `vitest.config.ts` (98% of statements, branches,
+  functions and lines), which plain `npm test` does not. CI's fuzz job runs `npm run fuzz`
+  (1,000 fast-check runs per property), so a property that passes at the default run count can
+  still fail there.
 - Any edit inside a skill directory, its scripts and references included, changes the hashes in
   that plugin's `skills-lock.json`. Run `npm run sync -- accept <plugin>/<skill>` after the
   edit, and regenerate the lock the same way when a merge conflicts on it; never merge it by

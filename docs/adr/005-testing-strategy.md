@@ -44,7 +44,7 @@ workflow runs the property suite at 1,000 runs per property on every push and PR
 weekly scheduled job runs the same suite at 10,000 runs. The deep run costs nothing on the
 PR critical path.
 
-**Coverage** is collected with the v8 provider and gated at 95% for statements, branches,
+**Coverage** is collected with the v8 provider and gated at 98% for statements, branches,
 functions, and lines across `scripts/` and the TypeScript OpenCode packages, and separately
 for the site's Worker (`site/worker/`, see [ADR-010](010-project-website-on-cloudflare-workers.md)).
 Both thresholds are enforced in the tests workflow, and each run comments its own coverage
@@ -66,7 +66,7 @@ organized as one `describe` per exported function.
   the input to a minimal counterexample, which makes the bug report almost free.
 - One runner means one watch mode, one coverage story, and one mental model. Removing the
   Jazzer.js experiment deleted an entire duplicate toolchain.
-- The 95% gate makes coverage regressions a CI failure rather than a code-review nitpick.
+- The 98% gate makes coverage regressions a CI failure rather than a code-review nitpick.
 
 ### Negative
 
@@ -76,7 +76,7 @@ organized as one `describe` per exported function.
   `it.prop([...])`, the price of dropping the connector.
 - A weekly deep-fuzz failure lands on `main` asynchronously, detached from whichever PR
   introduced it. Someone has to notice the red workflow and bisect.
-- The 95% threshold occasionally forces tests for trivial branches, and property tests are
+- The 98% threshold occasionally forces tests for trivial branches, and property tests are
   a skill: a weak arbitrary gives the confidence of fuzzing without the coverage of it.
 - fast-check explores randomly rather than being guided by coverage feedback, so it is
   weaker than a true fuzzer on deeply nested conditionals. For this codebase we judged the
