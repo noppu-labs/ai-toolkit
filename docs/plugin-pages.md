@@ -221,10 +221,10 @@ A plugin with no copy file, or a copy file with no plugin, fails the build with
 ## Plugins from other repos
 
 Each plugin that lives in its own repo gets a page at
-`https://toolkit.noppu.com/plugins/<repo-name>`, listed on `/plugins`. A platform page
-(`/opencode`, `/claude-code`, `/orca`) also lists it when that page has a `built-for` or
-`also-on` block that matches the plugin. For example,
-`https://toolkit.noppu.com/plugins/opencode-cache-manager`. The first two such pages were once
+`https://toolkit.noppu.com/plugins/<repo-name>`, for example
+`https://toolkit.noppu.com/plugins/opencode-cache-manager`, and is listed on `/plugins`. A
+platform page (`/opencode`, `/claude-code`, `/orca`) also lists it when that page has a
+`built-for` or `also-on` block that matches the plugin. The first two such pages were once
 under `/opencode/`, which still redirects to them. The page comes from one file in the plugin's
 own repo, `docs/toolkit-page.yaml`, and the images that file names. This repo copies both at each
 release of the plugin, from npm or from GitHub.
