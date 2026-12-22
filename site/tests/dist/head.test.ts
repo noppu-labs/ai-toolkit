@@ -38,7 +38,6 @@ async function attribute(
   return (await element.count()) === 0 ? null : element.getAttribute(name);
 }
 
-/** Each element of the page's head, in order, as far as the inline scripts are concerned. */
 function headElements({
   page,
 }: OpenedPage): Promise<
@@ -55,7 +54,6 @@ function headElements({
   );
 }
 
-/** The text of each inline script in the page's head, in order. */
 async function inlineScripts(
   target: OpenedPage,
 ): Promise<(string | undefined)[]> {
