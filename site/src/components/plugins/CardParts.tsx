@@ -4,6 +4,7 @@ import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { RING_OFFSET } from "./hero-classes.ts";
 
 /** A card's frame: an accent header with the mono name and a badge, then the body. */
 export function CardFrame({
@@ -97,12 +98,6 @@ export function CardCommand({
     </div>
   );
 }
-
-// Whole class names, so Tailwind generates them.
-const RING_OFFSET = {
-  background: "focus-visible:ring-offset-background",
-  "secondary-background": "focus-visible:ring-offset-secondary-background",
-} as const;
 
 /** The card's link, styled as in the home page's plugin cards. */
 export function CardLink({

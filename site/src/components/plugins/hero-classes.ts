@@ -19,3 +19,9 @@ export const LINK_BUTTON =
 /** A section's `h2`. */
 export const SECTION_H2 =
   "mt-2 text-[32px] leading-[1.05] tracking-[-0.03em] text-balance md:mt-3 md:text-[44px]";
+
+/** The focus ring's offset colour, by the surface behind the element. Whole class names, so Tailwind generates them. */
+export const RING_OFFSET = {
+  background: "focus-visible:ring-offset-background",
+  "secondary-background": "focus-visible:ring-offset-secondary-background",
+} as const;

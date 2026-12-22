@@ -19,7 +19,7 @@ describe("SkillDetailBody", () => {
     { surface: "pane", offset: "background" },
     { surface: "sheet", offset: "secondary-background" },
   ] as const)(
-    "offsets the plugin link's focus ring with the $surface's surface",
+    "offsets both page links' focus rings with the $surface's surface",
     async ({ surface, offset }) => {
       await render(
         <SkillDetailBody skill={skill} surface={surface} pageLink />,
@@ -27,6 +27,13 @@ describe("SkillDetailBody", () => {
 
       await expect
         .element(page.getByRole("link", { name: `Part of ${skill.plugin}` }))
+        .toHaveClass(`focus-visible:ring-offset-${offset}`);
+      await expect
+        .element(
+          page.getByRole("link", {
+            name: `Read the full skill of ${skill.name}`,
+          }),
+        )
         .toHaveClass(`focus-visible:ring-offset-${offset}`);
     },
   );

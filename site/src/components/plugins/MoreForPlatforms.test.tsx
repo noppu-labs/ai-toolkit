@@ -31,7 +31,9 @@ describe("MoreForPlatforms", () => {
       <MoreForPlatforms platforms={platformsWithPages(["opencode"])} />,
     );
 
-    for (const link of container.querySelectorAll("nav a")) {
+    const links = container.querySelectorAll("nav a");
+    expect(links).toHaveLength(2);
+    for (const link of links) {
       expect(link.classList).toContain("focus-visible:ring-offset-background");
     }
   });

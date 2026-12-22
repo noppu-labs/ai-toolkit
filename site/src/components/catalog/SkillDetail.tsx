@@ -10,6 +10,7 @@ import {
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { CardLink } from "@/components/plugins/CardParts";
+import { RING_OFFSET } from "@/components/plugins/hero-classes";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { CatalogSkill } from "@/lib/catalog";
 import {
@@ -175,6 +176,9 @@ export function SkillDetailBody({
   pageLink = false,
 }: SkillDetailBodyProps): ReactElement {
   const inPane = surface === "pane";
+  const offset: keyof typeof RING_OFFSET = inPane
+    ? "background"
+    : "secondary-background";
 
   return (
     <>
@@ -230,9 +234,7 @@ export function SkillDetailBody({
         <a
           className={cn(
             "mt-3 inline-flex min-h-8 items-center gap-1.5 rounded-sm text-sm font-bold text-foreground underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden",
-            inPane
-              ? "focus-visible:ring-offset-background"
-              : "focus-visible:ring-offset-secondary-background",
+            RING_OFFSET[offset],
           )}
           href={skillPath(skill.name)}
         >
@@ -242,10 +244,7 @@ export function SkillDetailBody({
       ) : null}
       {pageLink ? (
         <div className="mt-3">
-          <CardLink
-            href={pluginPath(skill.plugin)}
-            offset={inPane ? "background" : "secondary-background"}
-          >
+          <CardLink href={pluginPath(skill.plugin)} offset={offset}>
             Part of {skill.plugin}
           </CardLink>
         </div>
