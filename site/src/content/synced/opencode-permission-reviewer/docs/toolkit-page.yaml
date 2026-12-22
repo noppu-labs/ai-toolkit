@@ -1,11 +1,11 @@
 # The page for this plugin on toolkit.noppu.com:
-# https://toolkit.noppu.com/opencode/opencode-permission-reviewer
+# https://toolkit.noppu.com/plugins/opencode-permission-reviewer
 # noppu-labs/ai-toolkit copies this file, and the images it names, at each npm release.
-# Format: https://github.com/noppu-labs/ai-toolkit/blob/main/docs/opencode-pages.md
-schemaVersion: 1
+# Format: https://github.com/noppu-labs/ai-toolkit/blob/main/docs/plugin-pages.md#plugins-from-other-repos
+schemaVersion: 2
 title: OpenCode Permission Reviewer
 seo:
-  title: "OpenCode Permission Reviewer: auto-approve safe actions"
+  title: "OpenCode Permission Reviewer: auto-approve"
   description: >-
     An OpenCode plugin that sends permission prompts to an AI reviewer. Routine actions run,
     risky ones are blocked, and unclear ones come to you.
@@ -28,10 +28,12 @@ image:
     allows it, denies it or asks you.
 install:
   hosts:
-    - label: OpenCode V2
+    - platform: opencode
+      label: OpenCode V2
       commands:
         - opencode plugin add @noppu-labs/opencode-permission-reviewer
-    - label: OpenCode V1
+    - platform: opencode
+      label: OpenCode V1
       commands:
         - bunx @noppu-labs/opencode-permission-reviewer init --host auto --npm --tui --yes
       note: >-
@@ -111,6 +113,32 @@ requirements:
         "variant": "medium",
         "timeoutMs": 120000
       }
+security:
+  scorecard: true
+  bestPractices: 17186
+  verify:
+    commands:
+      - gh attestation verify noppu-labs-opencode-permission-reviewer-*.tgz --repo noppu-labs/opencode-permission-reviewer
+    note: Download the tarball from the latest GitHub release first.
+  onYourMachine:
+    - >-
+      A model review sends the reviewer the pending request, transcript excerpts, your messages and
+      Git, SSH and script facts, script contents included. Common credential formats are redacted.
+    - >-
+      The default reviewer, `openai/gpt-6-luna`, runs through OpenCode in a scratch session, which
+      the plugin then has OpenCode delete unless `retainReviewSessions` is on.
+    - >-
+      A System One reviewer is a request the plugin sends straight to that provider's API, with your
+      API key for that provider.
+    - >-
+      It starts `git` to read repository state, with hooks and fsmonitor turned off. `init` also
+      runs `opencode --version`, as does `doctor` when you pass `--binary`.
+    - >-
+      With `audit` on (the default), each completed review adds one record to the audit log, by
+      default `~/.local/share/opencode/permission-reviewer-audit.jsonl`, kept at mode 0600.
+    - >-
+      It makes reviewer folders under `~/.local/share/opencode/`. `init` edits your OpenCode config,
+      backing up an existing one, and the V2 settings menu writes `permission-reviewer.jsonc`.
 faq:
   - q: Does it replace my permission rules?
     a: >-

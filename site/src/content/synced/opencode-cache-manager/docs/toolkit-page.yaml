@@ -2,10 +2,10 @@
 # https://toolkit.noppu.com/plugins/opencode-cache-manager
 # noppu-labs/ai-toolkit copies this file, and the images it names, at each npm release.
 # Format: https://github.com/noppu-labs/ai-toolkit/blob/main/docs/plugin-pages.md#plugins-from-other-repos
-schemaVersion: 1
+schemaVersion: 2
 title: OpenCode Cache Manager
 seo:
-  title: 'OpenCode Cache Manager: prompt cache TTL and keepalive'
+  title: 'OpenCode Cache Manager: TTL and keepalive'
   description: >-
     An OpenCode plugin for Claude and GPT-5.6+ prompt caching: pick a 5m, 1h or hybrid TTL per
     session, and keep idle caches warm with pings.
@@ -28,7 +28,8 @@ image:
     pings keep it warm and the next prompt reads it at about 0.1x.
 install:
   hosts:
-    - label: OpenCode V2
+    - platform: opencode
+      label: OpenCode V2
       commands:
         - opencode plugin add @noppu-labs/opencode-cache-manager
   note: >-
@@ -112,6 +113,30 @@ requirements:
           }
         ]
       }
+security:
+  scorecard: true
+  bestPractices: 16186
+  verify:
+    commands:
+      - gh attestation verify noppu-labs-opencode-cache-manager-*.tgz --repo noppu-labs/opencode-cache-manager
+    note: Download the tarball from the latest GitHub release first.
+  onYourMachine:
+    - >-
+      It runs inside OpenCode, reads model requests and responses, and rewrites cache fields and
+      headers. Pings reuse your last request's messages. URLs and API keys are left unchanged.
+    - >-
+      Keepalive is on by default. It has OpenCode send paid pings to an idle session's model, at
+      most 5 per idle stretch unless you change `maxPings`.
+    - >-
+      The one network request it sends itself is a GET to `models.dev` for model prices, made only
+      if you set `modelsDevPrices`. It carries no user data.
+    - >-
+      Settings, model profiles, keepalive schedules, savings totals and any `models.dev` prices go
+      to OpenCode's plugin storage. Request messages kept for pings stay in memory.
+    - >-
+      With `debug` on (off by default) it appends a trace to `~/opencode-cache-manager-debug.jsonl`
+      or your path, created with mode 0600. Response excerpts also need `bodies`.
+    - It starts no process and opens no listening port.
 faq:
   - q: Do keepalive pings cost money?
     a: >-

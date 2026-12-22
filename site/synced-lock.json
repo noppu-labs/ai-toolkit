@@ -4,12 +4,12 @@
     "opencode-permission-reviewer": {
       "repo": "noppu-labs/opencode-permission-reviewer",
       "package": "@noppu-labs/opencode-permission-reviewer",
-      "version": "3.9.3",
-      "tag": "v3.9.3",
-      "commit": "da1322a220d2cb292cb0477725654fcfce857e14",
+      "version": "3.10.1",
+      "tag": "v3.10.1",
+      "commit": "914c131bbf84c694f05a6a7f038fd72688838f03",
       "license": "MIT AND Apache-2.0",
       "files": {
-        "docs/toolkit-page.yaml": "53e372bcf5658c9a009fbbc55775fcb93abf7c61780e78f05546335b2f725f7c",
+        "docs/toolkit-page.yaml": "325f9ab464e700daf632c48656747dd2934e12362544b13f8a7734aebbcd114e",
         "docs/images/social-preview.png": "2769e0e2c9778a9bf18e7442327cbf8d92cb58113de258c091cf11c927c6f5db",
         "docs/images/result-attribution.svg": "a7d36c7bbbce085ac5d642ff09f52bfbda175c447fa433605383e5c226ef7db8"
       }
@@ -17,24 +17,24 @@
     "opencode-cache-manager": {
       "repo": "noppu-labs/opencode-cache-manager",
       "package": "@noppu-labs/opencode-cache-manager",
-      "version": "0.11.1",
-      "tag": "v0.11.1",
-      "commit": "3fe82b09d2cb73b4346eec453d0b048a52ac5095",
+      "version": "0.12.2",
+      "tag": "v0.12.2",
+      "commit": "d1fda692bd86d3aba06d87d7646491f1746ccb93",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "9e78f2065c39fc21bf7f686588a328d0425ef6f16c702f85b639a471d4a309b2",
+        "docs/toolkit-page.yaml": "8d668265b8e434cf694a88039414df89bff2c44f3e2819db826225a512460eb1",
         "docs/images/social-preview.png": "04a4f1bcb338b2854c8e949aef0d343ae20e8ab4f7ff12a0045464ef1792e4e8",
         "docs/images/sidebar.svg": "1575a022996c630a9897e4033fd0ea65262db929fc0495d624a948d8c315adf5"
       }
     },
     "orca-phpantom": {
       "repo": "noppu-labs/orca-phpantom",
-      "version": "0.8.1",
-      "tag": "v0.8.1",
-      "commit": "361e9a6ccaec314c0e3239f0f81516435a5112d7",
+      "version": "0.8.2",
+      "tag": "v0.8.2",
+      "commit": "43ebcb66c493d95a800a4052940cbfb35d698953",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "5ed1e5b6ae7a76690cef31ecfb429eed7198c8e5e15f60146249bf897e446693",
+        "docs/toolkit-page.yaml": "68cf0f23bb010a1f48734c01e9759bf5b3b1f31e1d71fa6451fe038193a329c7",
         "docs/images/social-preview.png": "2465b144c98def1c5aecafd0055e9ed4ff548d125be4516ac1245dca6bfd9538"
       }
     }
