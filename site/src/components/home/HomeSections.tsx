@@ -5,10 +5,10 @@ import { pluginColorClass } from "@/lib/plugins";
 import { pluralize } from "@/lib/pluralize";
 import { PLUGINS_PATH, SECURITY_PATH, SKILLS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { LINK_BUTTON, SECTION_FRAME } from "../opencode/hero-classes.ts";
-import { PluginSection } from "../opencode/PluginSections.tsx";
-import { SectionHeader } from "../opencode/SectionHeader.tsx";
+import { LINK_BUTTON, SECTION_FRAME } from "../plugins/hero-classes.ts";
 import { PluginCard, type PluginCardProps } from "../plugins/PluginCard.tsx";
+import { PluginSection } from "../plugins/PluginSections.tsx";
+import { SectionHeader } from "../plugins/SectionHeader.tsx";
 
 const HOME_LINK_BUTTON = cn(
   LINK_BUTTON,

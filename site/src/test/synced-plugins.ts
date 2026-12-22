@@ -1,13 +1,13 @@
 import { parse } from "yaml";
 import cacheManagerYaml from "@/lib/__fixtures__/opencode-cache-manager.toolkit-page.yaml?raw";
 import reviewerYaml from "@/lib/__fixtures__/opencode-permission-reviewer.toolkit-page.yaml?raw";
-import type { OpenCodePage } from "@/lib/load-opencode";
-import type { OpenCodePlugin } from "@/lib/opencode";
+import type { SyncedPage } from "@/lib/load-synced";
 import {
   type RawSyncedManifest,
   rawSyncedManifestSchema,
   YAML_OPTIONS,
 } from "@/lib/page-manifest";
+import type { SyncedPlugin } from "@/lib/synced";
 
 /** What Astro's `image()` gives for a path: the emitted URL and the image's size. */
 function emitted(path: string, width: number, height: number): ImageMetadata {
@@ -20,8 +20,8 @@ function emitted(path: string, width: number, height: number): ImageMetadata {
   };
 }
 
-/** A manifest as the `opencode` collection reads it, with its images resolved. */
-function collectionPage(source: string): OpenCodePage {
+/** A manifest as the `synced` collection reads it, with its images resolved. */
+function collectionPage(source: string): SyncedPage {
   const raw: RawSyncedManifest = rawSyncedManifestSchema.parse(
     parse(source, YAML_OPTIONS),
   );
@@ -40,7 +40,7 @@ function collectionPage(source: string): OpenCodePage {
 }
 
 /** The permission reviewer's draft manifest: two install hosts, a figure, a config and a FAQ. */
-export const REVIEWER_PLUGIN: OpenCodePlugin<OpenCodePage> = {
+export const REVIEWER_PLUGIN: SyncedPlugin<SyncedPage> = {
   name: "opencode-permission-reviewer",
   repo: "noppu-labs/opencode-permission-reviewer",
   package: "@noppu-labs/opencode-permission-reviewer",
@@ -50,7 +50,7 @@ export const REVIEWER_PLUGIN: OpenCodePlugin<OpenCodePage> = {
 };
 
 /** The cache manager's draft manifest: one install host. */
-export const CACHE_MANAGER_PLUGIN: OpenCodePlugin<OpenCodePage> = {
+export const CACHE_MANAGER_PLUGIN: SyncedPlugin<SyncedPage> = {
   name: "opencode-cache-manager",
   repo: "noppu-labs/opencode-cache-manager",
   package: "@noppu-labs/opencode-cache-manager",

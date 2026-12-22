@@ -11,7 +11,7 @@ const BODY = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1"/></svg>';
 const declaration = (encoding: string): string =>
   `<?xml version="1.0" encoding="${encoding}"?>`;
 const SYNCED = fileURLToPath(
-  new URL("../../src/content/opencode", import.meta.url),
+  new URL("../../src/content/synced", import.meta.url),
 );
 
 describe("svgHasActiveContent", () => {

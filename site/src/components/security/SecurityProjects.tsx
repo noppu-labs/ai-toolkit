@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import type { SecurityRow } from "@/lib/security";
 import { pluginSecurityPath } from "@/lib/site";
-import { PluginSection } from "../opencode/PluginSections.tsx";
+import { PluginSection } from "../plugins/PluginSections.tsx";
 
 type SecurityPlugin = SecurityRow["plugins"][number];
 

@@ -230,7 +230,7 @@ explains why.
 
 ### What gets synced
 
-`npm run sync:opencode -w site` reads the `latest` dist-tag of the plugin's npm package and
+`npm run sync:plugins -w site` reads the `latest` dist-tag of the plugin's npm package and
 fetches the repo at the tag `v<version>`. That tag has to exist, and the `package.json` at
 the tag has to name the same package and carry the same version. The page shows the version
 and license from that `package.json`. A change to the manifest appears on the site after the
@@ -419,7 +419,7 @@ links:
    after the plugin: the page's URL and the lock key are the repo name, in lowercase letters,
    digits and single hyphens.
 2. Put `docs/toolkit-page.yaml` and its images in the plugin repo, and release them.
-3. Add an entry to `site/opencode-lock.json` with only the repo and the package:
+3. Add an entry to `site/synced-lock.json` with only the repo and the package:
 
    ```json
    "opencode-example": {
@@ -428,7 +428,7 @@ links:
    }
    ```
 
-4. Run `npm run sync:opencode -w site`. It fills in the rest of the entry and copies the
+4. Run `npm run sync:plugins -w site`. It fills in the rest of the entry and copies the
    files. Commit both.
 5. Check the copy that names the plugins. The sync doesn't touch it. The platform pages and the
    catalogue list plugins from the model, so a new plugin appears on its platforms' pages with
@@ -444,8 +444,8 @@ and it writes nothing for that plugin.
 
 ### Removing a plugin
 
-Delete the plugin's entry from `site/opencode-lock.json` and its folder under
-`site/src/content/opencode/`. The sync only writes the plugins the lock lists, so it never
+Delete the plugin's entry from `site/synced-lock.json` and its folder under
+`site/src/content/synced/`. The sync only writes the plugins the lock lists, so it never
 deletes a folder whose entry is gone. Until the folder is deleted, `--check` and the site
 build fail. Then check the same copy as in step 5 of adding one.
 
@@ -455,15 +455,15 @@ build fail. Then check the same copy as in step 5 of adding one.
 release:
 
 ```sh
-npm run sync:opencode -w site -- --ref opencode-cache-manager=docs/toolkit-page
+npm run sync:plugins -w site -- --ref opencode-cache-manager=docs/toolkit-page
 ```
 
 The lock entry then records the ref. Run `npm run dev -w site` to see the page. The sync
 only checks that the tag matches `package.json` when it follows npm, so a branch can carry
 any version. CI fails while an entry is pinned to a ref, so put it back with a plain
-`npm run sync:opencode -w site` before opening the pull request.
+`npm run sync:plugins -w site` before opening the pull request.
 
-`npm run sync:opencode -w site -- --check` runs offline. It lists every copy that differs
+`npm run sync:plugins -w site -- --check` runs offline. It lists every copy that differs
 from the lock and every entry that isn't on its release tag.
 
 ## Platform pages

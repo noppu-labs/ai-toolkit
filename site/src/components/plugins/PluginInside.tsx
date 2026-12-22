@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import type { PluginEntry } from "@/catalog-types";
-import { InlineText } from "@/components/opencode/InlineText";
-import { PluginSection } from "@/components/opencode/PluginSections";
+import { InlineText } from "@/components/plugins/InlineText";
+import { PluginSection } from "@/components/plugins/PluginSections";
 import {
   ROW_LIST_CLASS,
   ROW_NAME_CLASS,

@@ -1,6 +1,6 @@
 import { canonicalUrl, SITE_NAME } from "./head.ts";
-import { githubRepoUrl, npmPackageUrl } from "./opencode.ts";
 import type { SitePluginBase } from "./site-plugins.ts";
+import { githubRepoUrl, npmPackageUrl } from "./synced.ts";
 
 /** The organization node noppu.com publishes, referenced by its `@id` so both sites describe one entity. */
 export const NOPPU_LABS = {

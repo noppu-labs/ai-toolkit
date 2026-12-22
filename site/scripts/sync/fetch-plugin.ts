@@ -3,16 +3,13 @@ import { imageMetadata } from "astro/assets/utils";
 import { z } from "astro/zod";
 import { parse } from "yaml";
 import {
-  type LockEntry,
-  lockEntrySchema,
-} from "../../src/lib/opencode-lock.ts";
-import {
   MANIFEST_PATH,
   manifestImages,
   type RawSyncedManifest,
   rawSyncedManifestSchema,
   YAML_OPTIONS,
 } from "../../src/lib/page-manifest.ts";
+import { type LockEntry, lockEntrySchema } from "../../src/lib/synced-lock.ts";
 import { imageRepoPath } from "./paths.ts";
 import {
   type Fetcher,

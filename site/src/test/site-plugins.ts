@@ -3,8 +3,8 @@ import type { InRepoPageCopy } from "../lib/page-manifest.ts";
 import type { PluginPage } from "../lib/plugin-pages.ts";
 import { resolveSitePlugins, type SitePlugin } from "../lib/site-plugins.ts";
 import { EMPTY_INSIDE, FIXTURE_REVIEW_PLUGIN } from "./fixture-catalog.ts";
-import { CACHE_MANAGER_PLUGIN, REVIEWER_PLUGIN } from "./opencode-plugins.ts";
 import { FIXTURE_PLUGIN_COPY } from "./plugin-copy.ts";
+import { CACHE_MANAGER_PLUGIN, REVIEWER_PLUGIN } from "./synced-plugins.ts";
 
 function makeSkills(plugin: string, names: string[]): SkillEntry[] {
   return names.map((name) => ({

@@ -4,10 +4,10 @@ import {
   type LockSources,
   lockSchema,
   lockSourcesSchema,
-  type OpenCodeLock,
-} from "../../src/lib/opencode-lock.ts";
+  type SyncedLock,
+} from "../../src/lib/synced-lock.ts";
 
-export const LOCK_FILE = "opencode-lock.json";
+export const LOCK_FILE = "synced-lock.json";
 
 function readJson(siteDir: string): unknown {
   return JSON.parse(readFileSync(join(siteDir, LOCK_FILE), "utf8"));
@@ -19,7 +19,7 @@ export function readLockSources(siteDir: string): LockSources {
 }
 
 /** The full lock; throws while any entry is still a bare source. */
-export function readLock(siteDir: string): OpenCodeLock {
+export function readLock(siteDir: string): SyncedLock {
   return lockSchema.parse(readJson(siteDir));
 }
 

@@ -10,7 +10,6 @@ import {
 } from "vitest";
 import { catalogSkills } from "../../src/lib/catalog.ts";
 import { canonicalUrl, SOCIAL_CARD } from "../../src/lib/head.ts";
-import { githubRepoUrl, npmPackageUrl } from "../../src/lib/opencode.ts";
 import type { RawSyncedManifest } from "../../src/lib/page-manifest.ts";
 import { pluginHead } from "../../src/lib/pages.ts";
 import {
@@ -30,6 +29,7 @@ import {
   NOPPU_LABS,
   softwareApplicationJsonLd,
 } from "../../src/lib/structured-data.ts";
+import { githubRepoUrl, npmPackageUrl } from "../../src/lib/synced.ts";
 import { type OpenedPage, openPage, settle } from "./browser.ts";
 import { CATALOG, distSitePlugins } from "./site-model.ts";
 

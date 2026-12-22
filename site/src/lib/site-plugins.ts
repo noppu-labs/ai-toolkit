@@ -1,6 +1,5 @@
 import type { PluginEntry } from "../catalog-types.ts";
 import { type InstallHost, pluginInstallHosts } from "./install-methods.ts";
-import { githubRepoUrl, type OpenCodePlugin } from "./opencode.ts";
 import type { InRepoPageCopy, SyncedSecurity } from "./page-manifest.ts";
 import type { PlatformId } from "./platforms.ts";
 import type { PluginPage } from "./plugin-pages.ts";
@@ -18,6 +17,7 @@ import {
   resolveSecurity,
 } from "./security.ts";
 import { pluginPath } from "./site.ts";
+import { githubRepoUrl, type SyncedPlugin } from "./synced.ts";
 
 export interface SitePluginBase {
   name: string;
@@ -137,7 +137,7 @@ function resolveInRepo({
 }
 
 function resolveSynced<P extends SyncedPageFields>(
-  plugin: OpenCodePlugin<P>,
+  plugin: SyncedPlugin<P>,
 ): SyncedSitePlugin<P> {
   const { name, repo, page } = plugin;
   const site: SyncedSitePlugin<P> = {
@@ -173,7 +173,7 @@ function resolveSynced<P extends SyncedPageFields>(
  */
 export function resolveSitePlugins<P extends SyncedPageFields>(
   inRepo: readonly PluginPage<InRepoPageCopy>[],
-  synced: readonly OpenCodePlugin<P>[],
+  synced: readonly SyncedPlugin<P>[],
 ): SitePlugin<P>[] {
   const repoNames = new Set(inRepo.map((page) => page.plugin.name));
   for (const plugin of synced) {

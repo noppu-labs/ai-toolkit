@@ -1,8 +1,8 @@
 import { type ReactElement, useId } from "react";
 import { titleParts } from "@/lib/platform-pages";
 import { Breadcrumb } from "../Breadcrumb.tsx";
-import { CHIP } from "../opencode/hero-classes.ts";
-import { InlineText } from "../opencode/InlineText.tsx";
+import { CHIP } from "../plugins/hero-classes.ts";
+import { InlineText } from "../plugins/InlineText.tsx";
 
 /** The top of a platform's page: breadcrumb, a chip, the title with the platform label highlighted, and the tagline. */
 export function PlatformHero({

@@ -104,6 +104,6 @@
     }
   },
   "files": {
-    "includes": ["**", "!review/workflows", "!site/src/content/opencode"]
+    "includes": ["**", "!review/workflows", "!site/src/content/synced"]
   }
 }

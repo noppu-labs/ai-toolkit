@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   githubRepoUrl,
-  joinOpenCodePlugins,
+  joinSyncedPlugins,
   npmPackageUrl,
   OPENCODE_PATH,
-} from "./opencode.ts";
-import type { OpenCodeLock } from "./opencode-lock.ts";
+} from "./synced.ts";
+import type { SyncedLock } from "./synced-lock.ts";
 
-function lockEntry(name: string): OpenCodeLock["plugins"][string] {
+function lockEntry(name: string): SyncedLock["plugins"][string] {
   return {
     repo: `noppu-labs/${name}`,
     package: `@noppu-labs/${name}`,
@@ -19,14 +19,14 @@ function lockEntry(name: string): OpenCodeLock["plugins"][string] {
   };
 }
 
-function lockOf(...names: string[]): OpenCodeLock {
+function lockOf(...names: string[]): SyncedLock {
   return {
     lockfileVersion: 1,
     plugins: Object.fromEntries(names.map((n) => [n, lockEntry(n)])),
   };
 }
 
-describe("opencode urls", () => {
+describe("platform urls", () => {
   it("builds the hub, npm and GitHub URLs", () => {
     expect(OPENCODE_PATH).toBe("/opencode");
     expect(npmPackageUrl("@noppu-labs/opencode-x")).toBe(
@@ -38,9 +38,9 @@ describe("opencode urls", () => {
   });
 });
 
-describe("joinOpenCodePlugins", () => {
+describe("joinSyncedPlugins", () => {
   it("joins pages to the lock and puts the permission reviewer first", () => {
-    const joined = joinOpenCodePlugins(
+    const joined = joinSyncedPlugins(
       [
         { id: "opencode-cache-manager", data: "cache" },
         { id: "opencode-permission-reviewer", data: "reviewer" },
@@ -62,7 +62,7 @@ describe("joinOpenCodePlugins", () => {
   });
 
   it("sorts plugins outside the fixed order by name, after it", () => {
-    const joined = joinOpenCodePlugins(
+    const joined = joinSyncedPlugins(
       [
         { id: "opencode-zed", data: 1 },
         { id: "opencode-cache-manager", data: 2 },
@@ -79,18 +79,16 @@ describe("joinOpenCodePlugins", () => {
 
   it("throws when the lock has a plugin with no entry", () => {
     expect(() =>
-      joinOpenCodePlugins(
+      joinSyncedPlugins(
         [{ id: "opencode-cache-manager", data: 1 }],
         lockOf("opencode-cache-manager", "opencode-gone"),
       ),
-    ).toThrow(
-      "opencode collection and opencode-lock.json disagree: opencode-gone",
-    );
+    ).toThrow("synced collection and synced-lock.json disagree: opencode-gone");
   });
 
   it("throws when an entry has no lock", () => {
     expect(() =>
-      joinOpenCodePlugins(
+      joinSyncedPlugins(
         [
           { id: "opencode-cache-manager", data: 1 },
           { id: "opencode-extra", data: 2 },
@@ -98,7 +96,7 @@ describe("joinOpenCodePlugins", () => {
         lockOf("opencode-cache-manager"),
       ),
     ).toThrow(
-      "opencode collection and opencode-lock.json disagree: opencode-extra",
+      "synced collection and synced-lock.json disagree: opencode-extra",
     );
   });
 });

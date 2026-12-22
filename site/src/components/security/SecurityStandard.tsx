@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { GENERIC_VERIFY_COMMAND } from "@/lib/security";
-import { CardCommand } from "../opencode/CardParts.tsx";
-import { PluginSection } from "../opencode/PluginSections.tsx";
+import { CardCommand } from "../plugins/CardParts.tsx";
+import { PluginSection } from "../plugins/PluginSections.tsx";
 
 interface Standard {
   label: string;

@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
 import type { PluginSecurity } from "@/lib/security";
 import { SECURITY_PATH } from "@/lib/site";
-import { CardCommand, CardLink } from "../opencode/CardParts.tsx";
-import { CHIP } from "../opencode/hero-classes.ts";
-import { InlineText } from "../opencode/InlineText.tsx";
-import { PluginSection } from "../opencode/PluginSections.tsx";
+import { CardCommand, CardLink } from "./CardParts.tsx";
+import { CHIP } from "./hero-classes.ts";
+import { InlineText } from "./InlineText.tsx";
+import { PluginSection } from "./PluginSections.tsx";
 
 const SECURITY_ID = "security";
 

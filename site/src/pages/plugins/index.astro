@@ -5,13 +5,13 @@ import {
   PluginCatalogue,
 } from "../../components/plugins/PluginCatalogue.tsx";
 import Base from "../../layouts/Base.astro";
-import type { OpenCodePage } from "../../lib/load-opencode.ts";
 import { loadSitePlugins } from "../../lib/load-site-plugins.ts";
+import type { SyncedPage } from "../../lib/load-synced.ts";
 import { PLUGINS_HEAD } from "../../lib/pages.ts";
 import { pluginCardProps } from "../../lib/plugin-card.ts";
 import type { SitePlugin } from "../../lib/site-plugins.ts";
 
-const plugins: SitePlugin<OpenCodePage>[] = await loadSitePlugins();
+const plugins: SitePlugin<SyncedPage>[] = await loadSitePlugins();
 const cards: CatalogueCard[] = plugins.map(pluginCardProps);
 ---
 

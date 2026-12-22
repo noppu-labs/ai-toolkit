@@ -1,30 +1,30 @@
 ---
 import { getImage } from "astro:assets";
 import type { GetImageResult } from "astro";
-import { InstallBox } from "../../components/opencode/InstallBox.tsx";
+import { InstallBox } from "../../components/plugins/InstallBox.tsx";
+import { MoreForPlatforms } from "../../components/plugins/MoreForPlatforms.tsx";
+import { PluginHero } from "../../components/plugins/PluginHero.tsx";
+import { PluginInside } from "../../components/plugins/PluginInside.tsx";
 import {
   Highlights,
   HowItWorks,
   Questions,
   Requirements,
-} from "../../components/opencode/PluginSections.tsx";
-import { MoreForPlatforms } from "../../components/plugins/MoreForPlatforms.tsx";
-import { PluginHero } from "../../components/plugins/PluginHero.tsx";
-import { PluginInside } from "../../components/plugins/PluginInside.tsx";
+} from "../../components/plugins/PluginSections.tsx";
 import { SecurityPanel } from "../../components/plugins/SecurityPanel.tsx";
 import Base from "../../layouts/Base.astro";
 import { type CatalogSkill, catalogSkills } from "../../lib/catalog.ts";
 import { makeEyebrows } from "../../lib/eyebrows.ts";
 import { canonicalUrl, type SocialImage } from "../../lib/head.ts";
-import type { OpenCodePage } from "../../lib/load-opencode.ts";
 import { loadSitePlugins } from "../../lib/load-site-plugins.ts";
+import type { SyncedPage } from "../../lib/load-synced.ts";
 import type { InRepoPageCopy } from "../../lib/page-manifest.ts";
 import { pluginHead } from "../../lib/pages.ts";
 import { platformsWithPages } from "../../lib/platforms.ts";
 import type { SitePlugin } from "../../lib/site-plugins.ts";
 
 interface Props {
-  plugin: SitePlugin<OpenCodePage>;
+  plugin: SitePlugin<SyncedPage>;
 }
 
 type Eyebrows = Record<
@@ -51,15 +51,15 @@ export async function getStaticPaths(): Promise<PluginPath[]> {
 }
 
 const { plugin }: Props = Astro.props;
-const { name, accentClass }: SitePlugin<OpenCodePage> = plugin;
-const content: InRepoPageCopy | OpenCodePage =
+const { name, accentClass }: SitePlugin<SyncedPage> = plugin;
+const content: InRepoPageCopy | SyncedPage =
   plugin.source === "in-repo" ? plugin.copy : plugin.page;
-const synced: OpenCodePage | undefined =
+const synced: SyncedPage | undefined =
   plugin.source === "synced" ? plugin.page : undefined;
 const skills: CatalogSkill[] =
   plugin.source === "in-repo" ? catalogSkills([plugin.entry]) : [];
-const insideItems: NonNullable<OpenCodePage["inside"]> = synced?.inside ?? [];
-const faq: NonNullable<OpenCodePage["faq"]> = content.faq ?? [];
+const insideItems: NonNullable<SyncedPage["inside"]> = synced?.inside ?? [];
+const faq: NonNullable<SyncedPage["faq"]> = content.faq ?? [];
 
 const eyebrows: Eyebrows = makeEyebrows([
   { id: "highlights", label: "What it does", present: true },

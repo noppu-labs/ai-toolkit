@@ -50,5 +50,5 @@ export const lockSchema = lockOf(lockEntrySchema);
 export const lockSourcesSchema = lockOf(lockSourceSchema);
 
 export type LockEntry = z.infer<typeof lockEntrySchema>;
-export type OpenCodeLock = z.infer<typeof lockSchema>;
+export type SyncedLock = z.infer<typeof lockSchema>;
 export type LockSources = z.infer<typeof lockSourcesSchema>;

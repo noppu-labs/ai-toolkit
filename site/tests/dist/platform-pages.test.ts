@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { canonicalUrl } from "../../src/lib/head.ts";
-import { OPENCODE_PATH } from "../../src/lib/opencode.ts";
 import {
   alsoOn,
   builtFor,
@@ -14,6 +13,7 @@ import {
   SKILLS_PATH,
   skillPath,
 } from "../../src/lib/site.ts";
+import { OPENCODE_PATH } from "../../src/lib/synced.ts";
 import { openPage, pastTheRightEdge, settle, trackPages } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 

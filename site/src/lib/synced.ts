@@ -1,14 +1,14 @@
-import type { OpenCodeLock } from "./opencode-lock.ts";
+import type { SyncedLock } from "./synced-lock.ts";
 
 export const OPENCODE_PATH = "/opencode";
 
 /** The plugins the hub lists first, in this order; any other follows by name. */
-export const OPENCODE_PLUGIN_ORDER: readonly string[] = [
+export const SYNCED_PLUGIN_ORDER: readonly string[] = [
   "opencode-permission-reviewer",
   "opencode-cache-manager",
 ];
 
-export interface OpenCodePlugin<P> {
+export interface SyncedPlugin<P> {
   name: string;
   repo: string;
   package: string;
@@ -26,15 +26,15 @@ export function githubRepoUrl(repo: string): string {
 }
 
 function rank(name: string): number {
-  const index = OPENCODE_PLUGIN_ORDER.indexOf(name);
-  return index === -1 ? OPENCODE_PLUGIN_ORDER.length : index;
+  const index = SYNCED_PLUGIN_ORDER.indexOf(name);
+  return index === -1 ? SYNCED_PLUGIN_ORDER.length : index;
 }
 
 /** Joins each synced page to its lock entry, so a page never ships without a pinned version. */
-export function joinOpenCodePlugins<P>(
+export function joinSyncedPlugins<P>(
   entries: readonly { id: string; data: P }[],
-  lock: OpenCodeLock,
-): OpenCodePlugin<P>[] {
+  lock: SyncedLock,
+): SyncedPlugin<P>[] {
   const ids = new Set(entries.map((entry) => entry.id));
   const locked = new Set(Object.keys(lock.plugins));
   const unmatched = [
@@ -43,14 +43,14 @@ export function joinOpenCodePlugins<P>(
   ];
   if (unmatched.length > 0) {
     throw new Error(
-      `opencode collection and opencode-lock.json disagree: ${unmatched.join(", ")}`,
+      `synced collection and synced-lock.json disagree: ${unmatched.join(", ")}`,
     );
   }
   return entries
-    .map((entry): OpenCodePlugin<P> => {
+    .map((entry): SyncedPlugin<P> => {
       const locks = lock.plugins[entry.id];
       if (locks === undefined) {
-        throw new Error(`opencode-lock.json has no entry for ${entry.id}`);
+        throw new Error(`synced-lock.json has no entry for ${entry.id}`);
       }
       return {
         name: entry.id,

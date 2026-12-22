@@ -9,7 +9,7 @@ import {
 } from "react";
 import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
-import { CardLink } from "@/components/opencode/CardParts";
+import { CardLink } from "@/components/plugins/CardParts";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { CatalogSkill } from "@/lib/catalog";
 import {

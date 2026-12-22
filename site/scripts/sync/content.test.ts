@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { LockEntry, OpenCodeLock } from "../../src/lib/opencode-lock.ts";
+import type { LockEntry, SyncedLock } from "../../src/lib/synced-lock.ts";
 import {
   checkContent,
   checkReleased,
@@ -51,8 +51,8 @@ function entry(
   };
 }
 
-function setup(): { lock: OpenCodeLock; dir: string } {
-  siteDir = mkdtempSync(join(tmpdir(), "opencode-content-"));
+function setup(): { lock: SyncedLock; dir: string } {
+  siteDir = mkdtempSync(join(tmpdir(), "synced-content-"));
   return {
     dir: siteDir,
     lock: {
@@ -88,8 +88,8 @@ describe("writePlugin", () => {
     ).toBe("c");
   });
 
-  it("puts a plugin under src/content/opencode", () => {
-    expect(contentDir("/s", "p")).toBe("/s/src/content/opencode/p");
+  it("puts a plugin under src/content/synced", () => {
+    expect(contentDir("/s", "p")).toBe("/s/src/content/synced/p");
   });
 });
 
@@ -122,7 +122,7 @@ describe("checkContent", () => {
     );
   });
 
-  it("reports a file or symlink directly under src/content/opencode", async () => {
+  it("reports a file or symlink directly under src/content/synced", async () => {
     const { dir, lock } = setup();
     await writeAll(dir);
     const root = dirname(contentDir(dir, "opencode-x"));
@@ -216,6 +216,6 @@ describe("readSyncedPlugins", () => {
     expect(plugin?.manifest.install.hosts.map((host) => host.platform)).toEqual(
       ["opencode", "opencode"],
     );
-    expect(dirname(contentDir(dir, "opencode-x"))).toContain("opencode");
+    expect(dirname(contentDir(dir, "opencode-x"))).toContain("synced");
   });
 });
