@@ -4,7 +4,7 @@ import { CommandLine } from "@/components/CommandText";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { RING_OFFSET } from "./hero-classes.ts";
+import { RING_OFFSET } from "./ring-offset.ts";
 
 /** A card's frame: an accent header with the mono name and a badge, then the body. */
 export function CardFrame({
