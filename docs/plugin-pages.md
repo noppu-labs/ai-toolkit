@@ -220,12 +220,12 @@ A plugin with no copy file, or a copy file with no plugin, fails the build with
 
 ## Plugins from other repos
 
-Each plugin that lives in its own repo gets a page at `https://toolkit.noppu.com/plugins/<repo-name>`,
-listed on the hub at `https://toolkit.noppu.com/opencode`. For example,
-`https://toolkit.noppu.com/plugins/opencode-cache-manager`. The first two such pages were once
-under `/opencode/`, which still redirects to them. The page comes from
-one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file names.
-This repo copies both at each release of the plugin, from npm or from GitHub.
+Each plugin that lives in its own repo gets a page at
+`https://toolkit.noppu.com/plugins/<repo-name>`, listed on `/plugins` and on a platform page for
+each of its platforms. For example, `https://toolkit.noppu.com/plugins/opencode-cache-manager`.
+The first two such pages were once under `/opencode/`, which still redirects to them. The page
+comes from one file in the plugin's own repo, `docs/toolkit-page.yaml`, and the images that file
+names. This repo copies both at each release of the plugin, from npm or from GitHub.
 [ADR-013](adr/013-opencode-plugin-pages-from-plugin-manifests.md) explains why.
 
 ### What gets synced

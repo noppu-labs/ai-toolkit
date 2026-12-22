@@ -1,12 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { canonicalUrl } from "../../src/lib/head.ts";
 import { PLUGINS_HEAD } from "../../src/lib/pages.ts";
+import { PLATFORM_IDS, PLATFORMS } from "../../src/lib/platforms.ts";
 import { PLUGINS_PATH, pluginPath } from "../../src/lib/site.ts";
 import { type OpenedPage, openPage, settle } from "./browser.ts";
 import { distSitePlugins } from "./site-model.ts";
 
 const PLUGINS = distSitePlugins();
 const CARD_LINKS = "main article h3 a";
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 function hrefsOf(opened: OpenedPage): Promise<(string | null)[]> {
   return opened.page
@@ -65,6 +70,29 @@ describe("/plugins before any script runs", () => {
         all.every((card) => card.getClientRects().length > 0),
       ),
     ).toBe(true);
+  });
+
+  it("counts every platform chip on /plugins", async () => {
+    const chips = opened.page
+      .getByRole("group", { name: "Filter plugins by agent" })
+      .getByRole("button");
+    const perPlatform = PLATFORM_IDS.map((id) => ({
+      label: PLATFORMS[id].tagLabel,
+      count: PLUGINS.filter(({ platforms }) => platforms.includes(id)).length,
+    })).filter(({ count }) => count > 0);
+    const expected = [{ label: "All", count: PLUGINS.length }, ...perPlatform];
+
+    const matches = await Promise.all(
+      expected.map(async ({ label, count }) => {
+        const name = new RegExp(`^${escapeRegExp(label)}\\s*${count}$`);
+        const chip = chips.and(opened.page.getByRole("button", { name }));
+
+        return [label, await chip.count()];
+      }),
+    );
+
+    expect(matches).toEqual(expected.map(({ label }) => [label, 1]));
+    expect(await chips.count()).toBe(expected.length);
   });
 
   it("marks Plugins as the current page in the header", async () => {

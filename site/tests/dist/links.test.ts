@@ -39,7 +39,7 @@ function hrefsIn(html: string): string[] {
 
 function idsIn(html: string): Set<string> {
   return new Set(
-    [...html.matchAll(/\sid=(?:"([^"]*)"|'([^']*)')/g)].map(
+    [...html.matchAll(/\sid=(?:"([^"\s]+)"|'([^'\s]+)')/g)].map(
       ([, double, single]) => double ?? single ?? "",
     ),
   );
@@ -136,6 +136,12 @@ function internalLinks(): Link[] {
       .map((href) => ({ page, href }));
   });
 }
+
+describe("idsIn", () => {
+  it("collects only valid ids", () => {
+    expect(idsIn('<a id=""><b id="a b"><c id="ok">')).toEqual(new Set(["ok"]));
+  });
+});
 
 describe("internal links in the built site", () => {
   it("scans the built pages", () => {

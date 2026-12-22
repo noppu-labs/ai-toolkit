@@ -6,6 +6,7 @@ import {
 } from "../../src/lib/page-manifest.ts";
 import { fetchPlugin } from "./fetch-plugin.ts";
 import {
+  BEST_PRACTICES_FIXTURE_ID,
   commitOf,
   FIGURE_PATH,
   figureSvg,
@@ -150,7 +151,11 @@ describe("fetchPlugin", () => {
   it("fetches and locks a version 2 manifest like a version 1 one", async () => {
     const manifest = fixtureManifestV2();
     const world = released({ "docs/toolkit-page.yaml": manifest });
-    setBestPractices(world, 16186, `https://github.com/${SOURCE.repo}`);
+    setBestPractices(
+      world,
+      BEST_PRACTICES_FIXTURE_ID,
+      `https://github.com/${SOURCE.repo}`,
+    );
     const { entry, files } = await run(world);
     expect(entry.files["docs/toolkit-page.yaml"]).toBe(
       sha256(new TextEncoder().encode(manifest)),
@@ -282,7 +287,7 @@ describe("fetchPlugin without an npm package", () => {
 describe("fetchPlugin Best Practices check", () => {
   const withProject = (repoUrl: string | undefined): World => {
     const world = released({ "docs/toolkit-page.yaml": fixtureManifestV2() });
-    setBestPractices(world, 16186, repoUrl);
+    setBestPractices(world, BEST_PRACTICES_FIXTURE_ID, repoUrl);
     return world;
   };
 
@@ -298,18 +303,21 @@ describe("fetchPlugin Best Practices check", () => {
     await expect(
       run(withProject("https://github.com/noppu-labs/other")),
     ).rejects.toThrow(
-      `${NAME}: security.bestPractices: project 16186 is for https://github.com/noppu-labs/other, not https://github.com/${SOURCE.repo}`,
+      `${NAME}: security.bestPractices: project ${BEST_PRACTICES_FIXTURE_ID} is for https://github.com/noppu-labs/other, not https://github.com/${SOURCE.repo}`,
     );
   });
 
-  it("fails the plugin when the project cannot be read", async () => {
+  it("fails the plugin when the project is unreadable", async () => {
     await expect(run(withProject(undefined))).rejects.toThrow(
       `${NAME}: security.bestPractices: `,
     );
+  });
+
+  it("fails the plugin when bestpractices.dev answers 404", async () => {
     await expect(
       run(released({ "docs/toolkit-page.yaml": fixtureManifestV2() })),
     ).rejects.toThrow(
-      `${NAME}: security.bestPractices: Best Practices project 16186 returned 404`,
+      `${NAME}: security.bestPractices: Best Practices project ${BEST_PRACTICES_FIXTURE_ID} returned 404`,
     );
   });
 
@@ -323,7 +331,7 @@ describe("fetchPlugin Best Practices check", () => {
       }) as typeof fetch,
     });
     const noProject = fixtureManifestV2().replace(
-      "  bestPractices: 16186\n",
+      `  bestPractices: ${BEST_PRACTICES_FIXTURE_ID}\n`,
       "",
     );
     await run(watching(released()));
