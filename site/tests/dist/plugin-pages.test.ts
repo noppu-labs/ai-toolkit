@@ -31,7 +31,12 @@ import {
   softwareApplicationJsonLd,
 } from "../../src/lib/structured-data.ts";
 import { githubRepoUrl, npmPackageUrl } from "../../src/lib/synced.ts";
-import { type OpenedPage, openPage, settle } from "./browser.ts";
+import {
+  type OpenedPage,
+  type OpenPageOptions,
+  openPage,
+  settle,
+} from "./browser.ts";
 import { CATALOG, distSitePlugins } from "./site-model.ts";
 
 /** The console error Chromium logs for the 404 status of the page's own document. */
@@ -675,10 +680,8 @@ describe("a plugin page with scripts", () => {
     {
       settled = true,
       ...options
-    }: {
+    }: Pick<OpenPageOptions, "storage" | "colorScheme"> & {
       settled?: boolean;
-      storage?: Record<string, string>;
-      colorScheme?: "dark";
     } = {},
   ): Promise<OpenedPage> {
     const page = await openPage(path, options);
@@ -850,6 +853,20 @@ describe("a plugin page with scripts", () => {
         document.documentElement.classList.contains("dark"),
       ),
     ).toBe(true);
+    // The header bar stays white with black text in the dark theme.
+    expect(
+      await box
+        .getByRole("heading", { name: "Verify a release" })
+        .evaluate((heading: Element): string[] => {
+          const bar = heading.parentElement;
+          if (bar === null) {
+            throw new Error("the heading has no header bar");
+          }
+          const { backgroundColor, color } = getComputedStyle(bar);
+
+          return [backgroundColor, color];
+        }),
+    ).toEqual(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
     expect(
       await box.getByRole("button", { name: "Copy verify command" }).count(),
     ).toBe(1);

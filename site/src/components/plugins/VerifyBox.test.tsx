@@ -131,11 +131,14 @@ describe("VerifyBox", () => {
     );
     const frame = container.querySelector(".grid");
     const list = container.querySelector("ol");
+    if (list === null) {
+      throw new Error("the box has no command list");
+    }
 
     expect(boxOf(container).getBoundingClientRect().right).toBeLessThanOrEqual(
       frame?.getBoundingClientRect().right ?? 0,
     );
-    expect(list?.scrollWidth).toBeGreaterThan(list?.clientWidth ?? 0);
-    expect(getComputedStyle(list as Element).overflowX).toBe("auto");
+    expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    expect(getComputedStyle(list).overflowX).toBe("auto");
   });
 });

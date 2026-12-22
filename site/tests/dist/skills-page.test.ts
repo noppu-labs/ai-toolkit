@@ -348,9 +348,47 @@ const TAB_LIMIT = 200;
 interface Room {
   above: number;
   below: number;
+  /** How far the pane is scrolled. */
+  scrollTop: number;
 }
 
-/** Presses Tab until `target` has focus, giving up after `presses`. */
+/**
+ * The room around `link` inside the pane that `selector` matches. With `straddle`, it first
+ * scrolls that pane until the link sits half below its bottom edge, so focusing it must scroll.
+ */
+function measureRoom(
+  link: Locator,
+  selector: string,
+  straddle = false,
+): Promise<Room> {
+  return link.evaluate(
+    (node: Element, options: { selector: string; straddle: boolean }): Room => {
+      const pane = node.closest(options.selector);
+      if (pane === null) {
+        throw new Error(`the link is not inside ${options.selector}`);
+      }
+      if (options.straddle) {
+        pane.scrollIntoView({ block: "end", behavior: "instant" });
+      }
+      const getBottom = (): number =>
+        pane.getBoundingClientRect().top + pane.clientTop + pane.clientHeight;
+      if (options.straddle) {
+        const box = node.getBoundingClientRect();
+        pane.scrollTop += box.bottom - getBottom() - box.height / 2;
+      }
+      const top = pane.getBoundingClientRect().top + pane.clientTop;
+      const box = node.getBoundingClientRect();
+
+      return {
+        above: box.top - top,
+        below: Math.min(getBottom(), window.innerHeight) - box.bottom,
+        scrollTop: pane.scrollTop,
+      };
+    },
+    { selector, straddle },
+  );
+}
+
 async function tabTo(
   page: Page,
   target: Locator,
@@ -365,28 +403,41 @@ async function tabTo(
 }
 
 describe("/skills with the keyboard", () => {
-  it("leaves room for the focus ring of the pane's Part of link", async () => {
-    const { page } = await open(SKILLS_PATH, {
-      ...DESKTOP,
-      reducedMotion: true,
-    });
-    const link = page
-      .getByRole("complementary", { name: "Skill details" })
-      .getByRole("link", { name: /^Part of / });
+  it.each([
+    {
+      name: "pane",
+      size: { width: 1440, height: 600 },
+      path: SKILLS_PATH,
+      role: "complementary",
+      selector: "aside",
+    },
+    {
+      name: "sheet",
+      size: { width: 390, height: 500 },
+      path: `${SKILLS_PATH}?skill=${SKILLS[0]?.name}`,
+      role: "dialog",
+      selector: '[role="dialog"]',
+    },
+  ] as const)(
+    "scrolls the $name far enough to leave room for the focus ring of its Part of link",
+    async ({ size, path, role, selector }) => {
+      const { page } = await open(path, { ...size, reducedMotion: true });
+      const link = page
+        .getByRole(role)
+        .getByRole("link", { name: /^Part of / });
 
-    await tabTo(page, link, TAB_LIMIT);
-    expect(await isFocused(link)).toBe(true);
+      await tabTo(page, link, TAB_LIMIT);
+      expect(await isFocused(link)).toBe(true);
+      await page.keyboard.press("Shift+Tab");
+      const before = await measureRoom(link, selector, true);
+      await page.keyboard.press("Tab");
+      expect(await isFocused(link)).toBe(true);
+      const room = await measureRoom(link, selector);
 
-    const room = await link.evaluate((node: Element): Room => {
-      const pane = node.closest("aside") as HTMLElement;
-      const top = pane.getBoundingClientRect().top + pane.clientTop;
-      const bottom = Math.min(top + pane.clientHeight, window.innerHeight);
-      const box = node.getBoundingClientRect();
-
-      return { above: box.top - top, below: bottom - box.bottom };
-    });
-
-    expect(room.below).toBeGreaterThanOrEqual(FOCUS_RING);
-    expect(room.above).toBeGreaterThanOrEqual(FOCUS_RING);
-  });
+      expect(before.below).toBeLessThan(0);
+      expect(room.scrollTop).toBeGreaterThan(before.scrollTop);
+      expect(room.below).toBeGreaterThanOrEqual(FOCUS_RING);
+      expect(room.above).toBeGreaterThanOrEqual(FOCUS_RING);
+    },
+  );
 });
