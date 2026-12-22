@@ -23,8 +23,7 @@ describe("makeEyebrow", () => {
           const eyebrow = makeEyebrow(position, label);
           const prefix = `${String(position).padStart(2, "0")} / `;
 
-          expect(eyebrow.startsWith(prefix)).toBe(true);
-          expect(eyebrow.endsWith(label)).toBe(true);
+          expect(eyebrow).toBe(prefix + label);
           expect(eyebrow).not.toMatch(/[—–]/);
         },
       ),
