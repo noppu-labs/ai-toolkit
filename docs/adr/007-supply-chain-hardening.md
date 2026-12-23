@@ -26,8 +26,9 @@ trailing comment; tags are mutable, SHAs are not. Workflow-level permissions def
 permissions go only where they are used: `contents`, `id-token` and `attestations` to the
 release job, scoped as described in [ADR-006](006-release-automation-and-provenance.md),
 and to the one-off backfill-release-assets job; `id-token` to the npm publish jobs;
-`security-events` and `id-token` to the Scorecard job; `pull-requests` to the tests
-workflow, for its coverage comments; and `statuses` to the preview checks job.
+`security-events` and `id-token` to the Scorecard job; `security-events` to the CodeQL
+job; `pull-requests` to the tests workflow, for its coverage comments; and `statuses` to
+the preview checks job.
 
 **Dependencies.** Dependabot runs weekly for both `github-actions` and `npm` ecosystems.
 Because actions are SHA-pinned, action updates flow through reviewable PRs like any other
