@@ -106,7 +106,7 @@ graph TB
 | `plugin-sync` workflow | Daily, and by hand | Copies the plugin pages from other repositories and opens a pull request with them. It reads versions from npm or the `releases/latest` redirect on github.com, files from raw.githubusercontent.com, and Best Practices projects from `www.bestpractices.dev` |
 | `preview-checks` workflow | Runs when Cloudflare's check on a pull request completes | Tests the Cloudflare preview and posts a commit status |
 | `scorecard` workflow | Weekly, on pushes to `main`, and when branch protection changes | Runs OpenSSF Scorecard and uploads the result to code scanning |
-| CodeQL | GitHub's default setup, for Actions, JavaScript/TypeScript and Python | Posts a check on pull requests and alerts in code scanning |
+| `codeql` workflow | On pull requests, on pushes to `main`, and weekly | Scans JavaScript/TypeScript, Python and the workflows with CodeQL. Posts a check on pull requests and alerts in code scanning |
 | SonarCloud and Snyk | Third-party analysis connected to the repository | Each posts a check on pull requests |
 | Dependabot | Configured in `.github/dependabot.yml` | Opens pull requests that update dependencies and pinned actions |
 | Cloudflare Workers Builds | Cloudflare's Git integration | Builds the site and deploys it on every push to `main`, and deploys a preview for each pull request |
