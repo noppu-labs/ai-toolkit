@@ -109,7 +109,7 @@ security:
   bestPractices: 17318
   verify:
     commands:
-      - gh attestation verify orca-phpantom-0.8.2.tar.gz --repo noppu-labs/orca-phpantom
+      - gh attestation verify orca-phpantom-0.8.3.tar.gz --repo noppu-labs/orca-phpantom
     note: Download the tarball from the GitHub release first.
   onYourMachine:
     - >-

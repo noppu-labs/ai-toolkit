@@ -161,6 +161,11 @@ faq:
     a: >-
       Yes, on V1 from 1.18.29 and V2 from 2.0.22. On V1, install with the package's own CLI so the
       TUI overlay is registered too.
+  - q: Can an agent edit the reviewer config?
+    a: >-
+      By default, requests that could change the global config go to you instead of automatic
+      approval. Set `protectedConfigEscalation: false` in trusted global config to send them through
+      the normal reviewer.
 links:
   - label: Configuration
     href: https://github.com/noppu-labs/opencode-permission-reviewer/blob/main/docs/CONFIGURATION.md

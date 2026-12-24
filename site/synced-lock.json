@@ -4,12 +4,12 @@
     "opencode-permission-reviewer": {
       "repo": "noppu-labs/opencode-permission-reviewer",
       "package": "@noppu-labs/opencode-permission-reviewer",
-      "version": "3.11.0",
-      "tag": "v3.11.0",
-      "commit": "0f96616f40200b513c5770a77e71d380a33eb46f",
+      "version": "3.12.0",
+      "tag": "v3.12.0",
+      "commit": "7c1ce490f7cc405e3e1f02c8a29697e10a7ecf30",
       "license": "MIT AND Apache-2.0",
       "files": {
-        "docs/toolkit-page.yaml": "325f9ab464e700daf632c48656747dd2934e12362544b13f8a7734aebbcd114e",
+        "docs/toolkit-page.yaml": "3aa4b3f7bda6027077ee8110d314711722fd31da7f9055ec41f3eccc125f0f7c",
         "docs/images/social-preview.png": "2769e0e2c9778a9bf18e7442327cbf8d92cb58113de258c091cf11c927c6f5db",
         "docs/images/result-attribution.svg": "a7d36c7bbbce085ac5d642ff09f52bfbda175c447fa433605383e5c226ef7db8"
       }
@@ -29,12 +29,12 @@
     },
     "orca-phpantom": {
       "repo": "noppu-labs/orca-phpantom",
-      "version": "0.8.2",
-      "tag": "v0.8.2",
-      "commit": "43ebcb66c493d95a800a4052940cbfb35d698953",
+      "version": "0.8.3",
+      "tag": "v0.8.3",
+      "commit": "dfa747a67ca2064d7d8e53df8d903821aea188d8",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "68cf0f23bb010a1f48734c01e9759bf5b3b1f31e1d71fa6451fe038193a329c7",
+        "docs/toolkit-page.yaml": "f8a51e50aa3f6d4c9139c794fecd43c4db606559661726d870f2bb548aec4b1a",
         "docs/images/social-preview.png": "2465b144c98def1c5aecafd0055e9ed4ff548d125be4516ac1245dca6bfd9538"
       }
     }
