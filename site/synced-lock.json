@@ -4,9 +4,9 @@
     "opencode-permission-reviewer": {
       "repo": "noppu-labs/opencode-permission-reviewer",
       "package": "@noppu-labs/opencode-permission-reviewer",
-      "version": "3.12.0",
-      "tag": "v3.12.0",
-      "commit": "7c1ce490f7cc405e3e1f02c8a29697e10a7ecf30",
+      "version": "3.13.0",
+      "tag": "v3.13.0",
+      "commit": "f87b42f2dedbebb9de8cf093e332e0677ba25ddf",
       "license": "MIT AND Apache-2.0",
       "files": {
         "docs/toolkit-page.yaml": "3aa4b3f7bda6027077ee8110d314711722fd31da7f9055ec41f3eccc125f0f7c",
@@ -17,24 +17,24 @@
     "opencode-cache-manager": {
       "repo": "noppu-labs/opencode-cache-manager",
       "package": "@noppu-labs/opencode-cache-manager",
-      "version": "0.12.2",
-      "tag": "v0.12.2",
-      "commit": "d1fda692bd86d3aba06d87d7646491f1746ccb93",
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "commit": "13495d2c5530ad1962bbedf354e9ab3579db8f2a",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "8d668265b8e434cf694a88039414df89bff2c44f3e2819db826225a512460eb1",
+        "docs/toolkit-page.yaml": "61a848749db681e61df5ac77ae4f53bed05b2bba43222b13d4fb9dde8bf1f71d",
         "docs/images/social-preview.png": "04a4f1bcb338b2854c8e949aef0d343ae20e8ab4f7ff12a0045464ef1792e4e8",
         "docs/images/sidebar.svg": "1575a022996c630a9897e4033fd0ea65262db929fc0495d624a948d8c315adf5"
       }
     },
     "orca-phpantom": {
       "repo": "noppu-labs/orca-phpantom",
-      "version": "0.8.3",
-      "tag": "v0.8.3",
-      "commit": "dfa747a67ca2064d7d8e53df8d903821aea188d8",
+      "version": "0.8.4",
+      "tag": "v0.8.4",
+      "commit": "5374a8cb18550f7a23c5789e6e5b9f46d28a0fd0",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "f8a51e50aa3f6d4c9139c794fecd43c4db606559661726d870f2bb548aec4b1a",
+        "docs/toolkit-page.yaml": "442c18c262a851b320b462b876f5caefc845f732cfd46d94ebbf8c6a78dfc763",
         "docs/images/social-preview.png": "2465b144c98def1c5aecafd0055e9ed4ff548d125be4516ac1245dca6bfd9538"
       }
     }
