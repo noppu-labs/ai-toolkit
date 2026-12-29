@@ -17,9 +17,9 @@
     "opencode-cache-manager": {
       "repo": "noppu-labs/opencode-cache-manager",
       "package": "@noppu-labs/opencode-cache-manager",
-      "version": "1.0.0",
-      "tag": "v1.0.0",
-      "commit": "13495d2c5530ad1962bbedf354e9ab3579db8f2a",
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "commit": "7e73509c5b499bec90cf0c3051d257b9e48d4777",
       "license": "MIT",
       "files": {
         "docs/toolkit-page.yaml": "61a848749db681e61df5ac77ae4f53bed05b2bba43222b13d4fb9dde8bf1f71d",
@@ -29,12 +29,12 @@
     },
     "orca-phpantom": {
       "repo": "noppu-labs/orca-phpantom",
-      "version": "0.8.4",
-      "tag": "v0.8.4",
-      "commit": "5374a8cb18550f7a23c5789e6e5b9f46d28a0fd0",
+      "version": "0.8.5",
+      "tag": "v0.8.5",
+      "commit": "36ca0f7f9857130c534d2c8fa39aa7730a1d88f8",
       "license": "MIT",
       "files": {
-        "docs/toolkit-page.yaml": "442c18c262a851b320b462b876f5caefc845f732cfd46d94ebbf8c6a78dfc763",
+        "docs/toolkit-page.yaml": "3f269bc4d2f613b4a8d786177721e8d6dd369537d4c0967d3fd2c7d233807563",
         "docs/images/social-preview.png": "2465b144c98def1c5aecafd0055e9ed4ff548d125be4516ac1245dca6bfd9538"
       }
     }
