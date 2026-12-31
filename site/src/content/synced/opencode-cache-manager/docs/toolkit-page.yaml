@@ -157,8 +157,10 @@ faq:
       providers to HTTP from the next turn.
   - q: Can I use it with OpenCode's `warming` option?
     a: >-
-      Use one or the other. With `warming: true` on as well, both would ping the same session and
-      you'd pay for every ping twice.
+      Use one or the other. The plugin stays within `maxPings`, but each of its pings restarts
+      OpenCode's warming window (30 minutes by default), so an idle session is pinged for far longer
+      than with either alone. On GPT-5.6+ use the plugin's keepalive: the plugin sends warming
+      requests there with caching off, so they cost money and keep nothing warm.
   - q: What about OpenCode's `cache.ttl` setting?
     a: >-
       On Claude the plugin sets every breakpoint to the session's mode, so a `cache.ttl` of `1h`
