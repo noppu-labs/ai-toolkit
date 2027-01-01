@@ -19,16 +19,16 @@
     "typecheck": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
@@ -38,15 +38,15 @@
     "@babel/parser": "^7.29.9",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/browser-playwright": "^5.0.0",
     "astro": "^7.4.13",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.1",
     "satteri": "^0.11.7",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.1",
+    "vite": "^8.4.6",
     "vitest": "^5.0.0",
     "vitest-browser-react": "^2.3.0",
     "yaml": "^2.9.1"
